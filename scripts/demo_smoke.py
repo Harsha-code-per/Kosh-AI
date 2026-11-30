@@ -8,7 +8,7 @@ import urllib.request
 
 API = (sys.argv[1] if len(sys.argv) > 1 else "https://taxsetu-ai.vercel.app").rstrip("/")
 WEB = (sys.argv[2] if len(sys.argv) > 2 else "https://taxsetu-workbench.vercel.app").rstrip("/")
-PAGES = ["/welcome", "/signin", "/signup", "/", "/owner", "/impact", "/clients/ca-001", "/books", "/books/summary", "/books/statements", "/books/ledgers", "/books/journal", "/books/checks", "/books/saved", "/tally", "/tally/bank", "/tally/approvals", "/tally/setup", "/tally/connection", "/compliance/calendar", "/compliance/notices", "/compliance/msme", "/cash/forecast", "/cash/discounting", "/vendors", "/audit"]
+PAGES = ["/welcome", "/signin", "/signup", "/", "/owner", "/impact", "/clients/ca-001", "/books", "/books/summary", "/books/statements", "/books/ledgers", "/books/journal", "/books/checks", "/books/saved", "/tally", "/tally/bank", "/tally/approvals", "/tally/setup", "/tally/connection", "/compliance/calendar", "/compliance/notices", "/compliance/msme", "/cash/forecast", "/cash/discounting", "/vendors", "/audit", "/import", "/reconcile", "/privacy", "/terms"]
 
 
 def call(url, body=None, token=None):
@@ -54,6 +54,9 @@ if token:
     s, r = call(f"{API}/api/v1/gst/{me}/reconcile-2b", {"return_period": "102026", "purchases": [inv("A1", "180.00"), inv("A2", "180.00")], "gstr2b": [inv("A1", "180.00")]}, token)
     st = {x["inv_no"]: x["status"] for x in r["rows"]} if s == 200 else {}
     step("reconcile-2b: exact + missing, ITC split", st == {"A1": "EXACT", "A2": "MISSING_2B"} and r["eligible_itc"] == "180.00" and r["deferred_itc"] == "180.00", str(r))
+    s, r = call(f"{API}/api/v1/gst/{me}/reconcile-2b", {"return_period": "102026", "purchases": [inv("A1", "180.00"), inv("A2", "180.00")], "gstr2b": [inv("A1", "180.00"), inv("Z9", "90.00")]}, token)
+    ok = s == 200 and r.get("counts", {}).get("exact") == 1 and r["counts"].get("missing_2b") == 1 and r["counts"].get("unmatched_2b") == 1 and r["rows"][1].get("reason") and len(r.get("unmatched_2b", [])) == 1
+    step("reconcile-2b: reasons, matched values, only-in-2B and counts", ok, str(r)[:200])
     s, r = call(f"{API}/api/v1/gst/{me[:-1]}0/reconcile-2b", {"return_period": "102026", "purchases": [], "gstr2b": []}, token)
     step("reconcile-2b: bad GSTIN checksum rejected", s == 422, f"status {s}")
     s, r = call(f"{API}/api/v1/books", token=token)

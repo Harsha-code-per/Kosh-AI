@@ -214,6 +214,8 @@ None. All entries passed the non-empty text, placeholder and script checks.
 | tallySetup | Setup | सेटअप | ಸೆಟಪ್ | | |
 | connection | Connection | कनेक्शन | ಸಂಪರ್ಕ | | |
 | auditTrail | Audit trail | ऑडिट ट्रेल | ಆಡಿಟ್ ಜಾಡು | | |
+| importData | Import data | डेटा आयात | ಡೇಟಾ ಆಮದು | | |
+| gstr2bMatch | GSTR-2B match | GSTR-2B मिलान | GSTR-2B ಹೊಂದಾಣಿಕೆ | | |
 | signOut | Sign out | साइन आउट | ಸೈನ್ ಔಟ್ | | |
 | demoTag | demo | डेमो | ಡೆಮೊ | | |
 | noticeSandbox | Sandbox data. This console cannot file returns. | सैंडबॉक्स डेटा। यह कंसोल रिटर्न दाखिल नहीं कर सकता। | ಸ್ಯಾಂಡ್‌ಬಾಕ್ಸ್ ಡೇಟಾ. ಈ ಕನ್ಸೋಲ್ ರಿಟರ್ನ್ ಸಲ್ಲಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. | | |
@@ -661,6 +663,108 @@ None. All entries passed the non-empty text, placeholder and script checks.
 | steps | The MSME uploads an invoice and the buyer accepts it. Financiers submit bids. After a bid is accepted, the MSME typically receives cash in about a day. The buyer pays the financier on the due date. | MSME इनवॉइस अपलोड करता है और खरीदार उसे स्वीकार करता है। वित्तदाता बोलियाँ देते हैं। बोली स्वीकार होने पर आम तौर पर करीब एक दिन में MSME को नकदी मिलती है। खरीदार देय तारीख पर वित्तदाता को भुगतान करता है। | MSME ಇನ್‌ವಾಯ್ಸ್ ಅಪ್‌ಲೋಡ್ ಮಾಡುತ್ತದೆ ಮತ್ತು ಖರೀದಿದಾರ ಅದನ್ನು ಸ್ವೀಕರಿಸುತ್ತಾನೆ. ಹಣಕಾಸುದಾರರು ಬಿಡ್ ಸಲ್ಲಿಸುತ್ತಾರೆ. ಬಿಡ್ ಸ್ವೀಕರಿಸಿದ ಬಳಿಕ ಸಾಮಾನ್ಯವಾಗಿ ಸುಮಾರು ಒಂದು ದಿನದಲ್ಲಿ MSMEಗೆ ನಗದು ಸಿಗುತ್ತದೆ. ಖರೀದಿದಾರ ಗಡುವಿನ ದಿನ ಹಣಕಾಸುದಾರರಿಗೆ ಪಾವತಿಸುತ್ತಾನೆ. | | |
 | caveat | Figures are indicative. Kosh AI does not arrange financing. | आँकड़े सांकेतिक हैं। Kosh AI वित्तपोषण की व्यवस्था नहीं करता। | ಅಂಕಿಅಂಶಗಳು ಸೂಚಕ ಮಾತ್ರ. Kosh AI ಹಣಕಾಸು ವ್ಯವಸ್ಥೆ ಮಾಡುವುದಿಲ್ಲ. | | |
 | forecastNote | The lowest balance uses daily cash movements. Total shortfall is the peak amount below zero. | सबसे कम शेष दैनिक नकदी लेनदेन पर आधारित है। कुल कमी शून्य से नीचे की सबसे बड़ी राशि है। | ಕನಿಷ್ಠ ಶಿಲ್ಕನ್ನು ದಿನದ ನಗದು ಚಲನೆಯಿಂದ ಅಳೆಯಲಾಗುತ್ತದೆ. ಒಟ್ಟು ಕೊರತೆ ಶೂನ್ಯಕ್ಕಿಂತ ಕೆಳಗಿನ ಗರಿಷ್ಠ ಮೊತ್ತ. | | |
+
+## `importText.ts`
+
+| key | English | Hindi | Kannada | Reviewer verdict (OK / change) | Suggested wording |
+| --- | --- | --- | --- | --- | --- |
+| importTitle | Import your data | अपना डेटा आयात करें | ನಿಮ್ಮ ಡೇಟಾವನ್ನು ಆಮದು ಮಾಡಿ | | |
+| reconcileTitle | GSTR-2B match | GSTR-2B मिलान | GSTR-2B ಹೊಂದಾಣಿಕೆ | | |
+| home | Reconcile your own books: import GSTR-2B and your purchase register | अपनी किताबें मिलाएँ। GSTR-2B और खरीद रजिस्टर आयात करें। | ನಿಮ್ಮ ಲೆಕ್ಕಗಳನ್ನು ಹೊಂದಿಸಿ. GSTR-2B ಮತ್ತು ಖರೀದಿ ರಿಜಿಸ್ಟರ್ ಆಮದು ಮಾಡಿ. | | |
+| intro | Compare a detailed GSTR-2B JSON with your purchase register. Export your register as CSV from Tally, Busy, Zoho or Excel. | विस्तृत GSTR-2B JSON की तुलना खरीद रजिस्टर से करें। Tally, Busy, Zoho या Excel से रजिस्टर CSV में निर्यात करें। | ವಿವರವಾದ GSTR-2B JSON ಅನ್ನು ನಿಮ್ಮ ಖರೀದಿ ರಿಜಿಸ್ಟರ್‌ಗೆ ಹೋಲಿಸಿ. Tally, Busy, Zoho ಅಥವಾ Excel ನಿಂದ CSV ಆಗಿ ರಫ್ತು ಮಾಡಿ. | | |
+| privacy | Files stay in this browser tab. Reconciliation sends only normalized invoice rows, your GSTIN and the period to Kosh AI for comparison. The server does not store your files or invoice rows. | फ़ाइलें इसी ब्राउज़र टैब में रहती हैं। मिलान के लिए केवल मानकीकृत बिल, आपका GSTIN और अवधि Kosh AI को भेजे जाते हैं। सर्वर फ़ाइलें या बिल नहीं रखता। | ಫೈಲ್‌ಗಳು ಈ ಬ್ರೌಸರ್ ಟ್ಯಾಬ್‌ನಲ್ಲೇ ಇರುತ್ತವೆ. ಹೋಲಿಕೆಗಾಗಿ ಸಾಮಾನ್ಯೀಕರಿಸಿದ ಬಿಲ್ ಸಾಲುಗಳು, ನಿಮ್ಮ GSTIN ಮತ್ತು ಅವಧಿ ಮಾತ್ರ Kosh AI ಗೆ ಹೋಗುತ್ತವೆ. ಸರ್ವರ್ ಫೈಲ್‌ಗಳನ್ನು ಅಥವಾ ಬಿಲ್ ಸಾಲುಗಳನ್ನು ಸಂಗ್ರಹಿಸುವುದಿಲ್ಲ. | | |
+| period | Return period | रिटर्न अवधि | ರಿಟರ್ನ್ ಅವಧಿ | | |
+| buyer | Your GSTIN | आपका GSTIN | ನಿಮ್ಮ GSTIN | | |
+| gstr2b | GSTR-2B JSON | GSTR-2B JSON (जीएसटीआर-2बी) | GSTR-2B JSON (ಜಿಎಸ್‌ಟಿಆರ್-2ಬಿ) | | |
+| purchases | Purchase register CSV | खरीद रजिस्टर CSV | ಖರೀದಿ ರಿಜಿಸ್ಟರ್ CSV | | |
+| drop | Drop one file here or choose a file (10 MB max). | एक फ़ाइल यहाँ छोड़ें या चुनें (अधिकतम 10 MB)। | ಒಂದು ಫೈಲ್ ಇಲ್ಲಿ ಬಿಡಿ ಅಥವಾ ಆಯ್ಕೆ ಮಾಡಿ (ಗರಿಷ್ಠ 10 MB). | | |
+| sample | Use sample files | नमूना फ़ाइलें इस्तेमाल करें | ಮಾದರಿ ಫೈಲ್‌ಗಳನ್ನು ಬಳಸಿ | | |
+| downloadSample | Download a sample | नमूना डाउनलोड करें | ಮಾದರಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ | | |
+| preview | Invoice preview | बिलों की झलक | ಬಿಲ್‌ಗಳ ಮುನ್ನೋಟ | | |
+| readyRows | Invoices ready | तैयार बिल | ಸಿದ್ಧ ಬಿಲ್‌ಗಳು | | |
+| skipped | Rows skipped | छोड़ी गई पंक्तियाँ | ಬಿಟ್ಟ ಸಾಲುಗಳು | | |
+| ignored | Ignored sections | छोड़े गए भाग | ಬಿಟ್ಟ ವಿಭಾಗಗಳು | | |
+| issues | Rows to review | जाँचने वाली पंक्तियाँ | ಪರಿಶೀಲಿಸಬೇಕಾದ ಸಾಲುಗಳು | | |
+| row | Row | पंक्ति | ಸಾಲು | | |
+| unavailableItc | GSTR-2B invoices marked ITC not available | GSTR-2B में ITC उपलब्ध नहीं वाले बिल | ITC ಲಭ್ಯವಿಲ್ಲ ಎಂದು ಗುರುತಿಸಿದ GSTR-2B ಬಿಲ್‌ಗಳು | | |
+| map | Map purchase register columns | खरीद रजिस्टर के कॉलम चुनें | ಖರೀದಿ ರಿಜಿಸ್ಟರ್ ಕಾಲಮ್‌ಗಳನ್ನು ಹೊಂದಿಸಿ | | |
+| mapHelp | Choose GSTIN, invoice, taxable value and either total tax or the available tax components. Map optional fields if present. | GSTIN, बिल और कर योग्य राशि चुनें। कुल कर या उपलब्ध कर घटक चुनें। वैकल्पिक कॉलम मौजूद हों तो चुनें। | GSTIN, ಬಿಲ್ ಮತ್ತು ತೆರಿಗೆ ಮೌಲ್ಯ ಆಯ್ಕೆ ಮಾಡಿ. ಒಟ್ಟು ತೆರಿಗೆ ಅಥವಾ ಲಭ್ಯವಿರುವ ತೆರಿಗೆ ಅಂಶಗಳನ್ನು ಆಯ್ಕೆ ಮಾಡಿ. ಐಚ್ಛಿಕ ಕಾಲಮ್ ಇದ್ದರೆ ಆಯ್ಕೆ ಮಾಡಿ. | | |
+| omit | Choose a column | कॉलम चुनें | ಕಾಲಮ್ ಆಯ್ಕೆ ಮಾಡಿ | | |
+| apply | Apply mapping | मैपिंग लागू करें | ಹೊಂದಾಣಿಕೆ ಅನ್ವಯಿಸಿ | | |
+| supplierGstin | Supplier GSTIN | आपूर्तिकर्ता GSTIN | ಪೂರೈಕೆದಾರ GSTIN | | |
+| invoice | Invoice no. | बिल संख्या | ಬಿಲ್ ಸಂಖ್ಯೆ | | |
+| date | Invoice date | बिल की तारीख | ಬಿಲ್ ದಿನಾಂಕ | | |
+| name | Supplier name | आपूर्तिकर्ता का नाम | ಪೂರೈಕೆದಾರರ ಹೆಸರು | | |
+| taxable | Taxable value | कर योग्य राशि | ತೆರಿಗೆ ಮೌಲ್ಯ | | |
+| cgst | CGST | CGST (केंद्रीय जीएसटी) | CGST (ಕೇಂದ್ರ ಜಿಎಸ್‌ಟಿ) | | |
+| sgst | SGST / UTGST | SGST / UTGST (राज्य जीएसटी) | SGST / UTGST (ರಾಜ್ಯ ಜಿಎಸ್‌ಟಿ) | | |
+| igst | IGST | IGST (एकीकृत जीएसटी) | IGST (ಸಂಯೋಜಿತ ಜಿಎಸ್‌ಟಿ) | | |
+| totalTax | Total tax | कुल कर | ಒಟ್ಟು ತೆರಿಗೆ | | |
+| pos | Place of supply | आपूर्ति का स्थान | ಪೂರೈಕೆ ಸ್ಥಳ | | |
+| run | Run reconciliation | मिलान चलाएँ | ಹೊಂದಾಣಿಕೆ ಪ್ರಾರಂಭಿಸಿ | | |
+| signIn | Sign in to reconcile. You can use the demo button on the sign-in page. | मिलान के लिए साइन इन करें। साइन-इन पेज का डेमो बटन भी इस्तेमाल कर सकते हैं। | ಹೊಂದಾಣಿಕೆಗಾಗಿ ಸೈನ್ ಇನ್ ಮಾಡಿ. ಸೈನ್-ಇನ್ ಪುಟದ ಡೆಮೊ ಬಟನ್ ಬಳಸಬಹುದು. | | |
+| signInLink | Go to sign in | साइन इन करें | ಸೈನ್ ಇನ್ ಪುಟಕ್ಕೆ ಹೋಗಿ | | |
+| reading | Reading files… | फ़ाइलें पढ़ रहे हैं… | ಫೈಲ್‌ಗಳನ್ನು ಓದುತ್ತಿದೆ… | | |
+| running | Reconciling invoices… | बिलों का मिलान हो रहा है… | ಬಿಲ್‌ಗಳನ್ನು ಹೊಂದಿಸಲಾಗುತ್ತಿದೆ… | | |
+| loading | Loading results… | नतीजे लोड हो रहे हैं… | ಫಲಿತಾಂಶಗಳನ್ನು ಲೋಡ್ ಮಾಡುತ್ತಿದೆ… | | |
+| emptyFile | This file is empty. | यह फ़ाइल खाली है। | ಈ ಫೈಲ್ ಖಾಲಿಯಾಗಿದೆ. | | |
+| badJson | This file is not valid JSON. | यह मान्य JSON फ़ाइल नहीं है। | ಈ ಫೈಲ್ ಮಾನ್ಯ JSON ಅಲ್ಲ. | | |
+| detailRequired | This file has no invoice-level data. Download the detailed GSTR-2B JSON from the GST portal. | इस फ़ाइल में बिल स्तर का डेटा नहीं है। GST पोर्टल से विस्तृत GSTR-2B JSON डाउनलोड करें। | ಈ ಫೈಲ್‌ನಲ್ಲಿ ಬಿಲ್ ಮಟ್ಟದ ಡೇಟಾ ಇಲ್ಲ. GST ಪೋರ್ಟಲ್‌ನಿಂದ ವಿವರವಾದ GSTR-2B JSON ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ. | | |
+| badCsv | This file could not be read as CSV. Check the quotes and export it again as CSV. | फ़ाइल को CSV के रूप में पढ़ नहीं सके। उद्धरण चिह्न जाँचें और फिर CSV निर्यात करें। | ಫೈಲ್ ಅನ್ನು CSV ಆಗಿ ಓದಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಉದ್ಧರಣ ಚಿಹ್ನೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ CSV ರಫ್ತು ಮಾಡಿ. | | |
+| rowLimit | This file exceeds 5,000 invoices. Choose a file within that limit. | इस फ़ाइल में 5,000 से अधिक बिल हैं। सीमा के भीतर की फ़ाइल चुनें। | ಈ ಫೈಲ್‌ನಲ್ಲಿ 5,000 ಕ್ಕಿಂತ ಹೆಚ್ಚು ಬಿಲ್‌ಗಳಿವೆ. ಮಿತಿಯೊಳಗಿನ ಫೈಲ್ ಆಯ್ಕೆ ಮಾಡಿ. | | |
+| badMapping | Use a different column for each field and fill all required fields. | हर फ़ील्ड के लिए अलग कॉलम चुनें और सभी ज़रूरी फ़ील्ड भरें। | ಪ್ರತಿ ಕ್ಷೇತ್ರಕ್ಕೆ ಬೇರೆ ಕಾಲಮ್ ಬಳಸಿ ಮತ್ತು ಅಗತ್ಯ ಕ್ಷೇತ್ರಗಳನ್ನು ಭರ್ತಿ ಮಾಡಿ. | | |
+| invalidBuyer | Enter a valid GSTIN. | मान्य GSTIN दर्ज करें। | ಮಾನ್ಯ GSTIN ನಮೂದಿಸಿ. | | |
+| invalidPeriod | Choose a return month and year. | रिटर्न का माह और वर्ष चुनें। | ರಿಟರ್ನ್ ತಿಂಗಳು ಮತ್ತು ವರ್ಷ ಆಯ್ಕೆ ಮಾಡಿ. | | |
+| buyerMismatch | Your GSTIN differs from the buyer GSTIN in the GSTR-2B file. | आपका GSTIN फ़ाइल के खरीदार GSTIN से अलग है। | ನಿಮ್ಮ GSTIN ಫೈಲ್‌ನ ಖರೀದಿದಾರರ GSTIN ಗಿಂತ ಬೇರೆಯಾಗಿದೆ. | | |
+| periodMismatch | The selected period differs from the period in the GSTR-2B file. | चुनी गई अवधि फ़ाइल की अवधि से अलग है। | ಆಯ್ಕೆ ಮಾಡಿದ ಅವಧಿ ಫೈಲ್‌ನ ಅವಧಿಗಿಂತ ಬೇರೆಯಾಗಿದೆ. | | |
+| noPurchases | The register needs at least one valid purchase invoice. | रजिस्टर में कम से कम एक मान्य खरीद बिल चाहिए। | ರಿಜಿಸ್ಟರ್‌ನಲ್ಲಿ ಕನಿಷ್ಠ ಒಂದು ಮಾನ್ಯ ಖರೀದಿ ಬಿಲ್ ಇರಬೇಕು. | | |
+| noGstr2b | No usable invoices were found. Review the GSTR-2B file issues. | कोई मान्य बिल नहीं मिला। GSTR-2B फ़ाइल की समस्याएँ जाँचें। | ಬಳಸಬಹುದಾದ ಬಿಲ್‌ಗಳು ಸಿಗಲಿಲ್ಲ. GSTR-2B ಫೈಲ್‌ನ ಸಮಸ್ಯೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ. | | |
+| fileSize | Choose a file no larger than 10 MB. | अधिकतम 10 MB की फ़ाइल चुनें। | 10 MB ವರೆಗಿನ ಫೈಲ್ ಆಯ್ಕೆ ಮಾಡಿ. | | |
+| fileType | Choose the expected file type. Export spreadsheets as CSV. | सही प्रकार की फ़ाइल चुनें। स्प्रेडशीट को CSV में निर्यात करें। | ಸರಿಯಾದ ಫೈಲ್ ಪ್ರಕಾರ ಆಯ್ಕೆ ಮಾಡಿ. ಸ್ಪ್ರೆಡ್‌ಶೀಟ್‌ಗಳನ್ನು CSV ಆಗಿ ರಫ್ತು ಮಾಡಿ. | | |
+| fileRead | Could not read this file. Use UTF-8 or UTF-16 with a BOM. | फ़ाइल नहीं पढ़ सके। UTF-8 या BOM के साथ UTF-16 इस्तेमाल करें। | ಫೈಲ್ ಓದಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. UTF-8 ಅಥವಾ BOM ಇರುವ UTF-16 ಬಳಸಿ. | | |
+| sampleError | Sample files could not be loaded. Try again. | नमूना फ़ाइलें लोड नहीं हो सकीं। फिर कोशिश करें। | ಮಾದರಿ ಫೈಲ್‌ಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. | | |
+| forbidden | Your account does not have permission to reconcile this data. | आपके खाते को इस डेटा के मिलान की अनुमति नहीं है। | ಈ ಡೇಟಾವನ್ನು ಹೊಂದಿಸಲು ನಿಮ್ಮ ಖಾತೆಗೆ ಅನುಮತಿ ಇಲ್ಲ. | | |
+| unprocessable | The server rejected the data. Check your GSTIN, period and invoice values. | सर्वर ने डेटा स्वीकार नहीं किया। GSTIN, अवधि और बिल की राशि जाँचें। | ಸರ್ವರ್ ಡೇಟಾವನ್ನು ತಿರಸ್ಕರಿಸಿದೆ. GSTIN, ಅವಧಿ ಮತ್ತು ಬಿಲ್ ಮೊತ್ತಗಳನ್ನು ಪರಿಶೀಲಿಸಿ. | | |
+| network | Reconciliation is unavailable. Check your connection and try again. | मिलान अभी उपलब्ध नहीं है। कनेक्शन जाँचकर फिर कोशिश करें। | ಹೊಂದಾಣಿಕೆ ಲಭ್ಯವಿಲ್ಲ. ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. | | |
+| issue\_gstin | Invalid supplier GSTIN checksum. | आपूर्तिकर्ता GSTIN का चेकसम अमान्य है। | ಪೂರೈಕೆದಾರ GSTIN ಚೆಕ್‌ಸಮ್ ಅಮಾನ್ಯವಾಗಿದೆ. | | |
+| issue\_invoice | Missing or invalid invoice number. | बिल संख्या गायब या अमान्य है। | ಬಿಲ್ ಸಂಖ್ಯೆ ಇಲ್ಲ ಅಥವಾ ಅಮಾನ್ಯವಾಗಿದೆ. | | |
+| issue\_amount | Amounts are missing, invalid, negative or have zero taxable value. | राशि गायब, अमान्य, ऋणात्मक या कर योग्य राशि शून्य है। | ಮೊತ್ತ ಕಾಣೆಯಾಗಿದೆ, ಅಮಾನ್ಯವಾಗಿದೆ, ಋಣಾತ್ಮಕವಾಗಿದೆ ಅಥವಾ ತೆರಿಗೆ ಮೌಲ್ಯ ಶೂನ್ಯವಾಗಿದೆ. | | |
+| issue\_zeroTax | Tax is zero. The invoice is included. | कर शून्य है। बिल शामिल है। | ತೆರಿಗೆ ಶೂನ್ಯವಾಗಿದೆ. ಬಿಲ್ ಸೇರಿಸಲಾಗಿದೆ. | | |
+| issue\_duplicate | Duplicate GSTIN and invoice number. The first valid row is used. | GSTIN और बिल संख्या दोहराई गई हैं। पहली मान्य पंक्ति ली गई है। | GSTIN ಮತ್ತು ಬಿಲ್ ಸಂಖ್ಯೆ ಪುನರಾವರ್ತಿತವಾಗಿದೆ. ಮೊದಲ ಮಾನ್ಯ ಸಾಲನ್ನು ಬಳಸಲಾಗಿದೆ. | | |
+| issue\_date | The invoice date could not be read. | बिल की तारीख पढ़ी नहीं जा सकी। | ಬಿಲ್ ದಿನಾಂಕವನ್ನು ಓದಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. | | |
+| issue\_outside | Invoice date is outside the selected period. The invoice is included. | बिल की तारीख चुनी अवधि से बाहर है। बिल शामिल है। | ಬಿಲ್ ದಿನಾಂಕ ಆಯ್ದ ಅವಧಿಯ ಹೊರಗಿದೆ. ಬಿಲ್ ಸೇರಿಸಲಾಗಿದೆ. | | |
+| issue\_record | This record could not be read. | यह रिकॉर्ड पढ़ा नहीं जा सका। | ಈ ದಾಖಲೆಯನ್ನು ಓದಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. | | |
+| issue\_columns | The number of columns differs from the header. | कॉलम की संख्या हेडर से अलग है। | ಕಾಲಮ್‌ಗಳ ಸಂಖ್ಯೆ ಶೀರ್ಷಿಕೆಯಿಂದ ಭಿನ್ನವಾಗಿದೆ. | | |
+| matched | Matched | मिलान हुआ | ಹೊಂದಿಕೆಯಾಗಿದೆ | | |
+| differences | Differences | अंतर | ವ್ಯತ್ಯಾಸಗಳು | | |
+| missing | Missing in 2B | 2B में गायब | 2B ಯಲ್ಲಿ ಕಾಣೆಯಾಗಿದೆ | | |
+| only2b | Only in GSTR-2B | केवल GSTR-2B में | GSTR-2B ಯಲ್ಲಿ ಮಾತ್ರ | | |
+| eligible | ITC eligible | पात्र ITC | ಅರ್ಹ ITC | | |
+| deferred | ITC deferred | स्थगित ITC | ಮುಂದೂಡಿದ ITC | | |
+| memoryOnly | These results are held in memory and will be lost on refresh. | नतीजे मेमोरी में हैं और रिफ़्रेश पर मिट जाएँगे। | ಫಲಿತಾಂಶಗಳು ಮೆಮೊರಿಯಲ್ಲಿವೆ ಮತ್ತು ರಿಫ್ರೆಶ್ ಮಾಡಿದರೆ ಕಳೆದುಹೋಗುತ್ತವೆ. | | |
+| itcNote | The match totals come from the reconciliation API. Review invoices marked ITC not available separately before claiming credit. | मिलान के कुल API से आते हैं। क्रेडिट लेने से पहले ITC उपलब्ध नहीं वाले बिल अलग से जाँचें। | ಹೊಂದಾಣಿಕೆಯ ಒಟ್ಟುಗಳು API ಯಿಂದ ಬರುತ್ತವೆ. ಕ್ರೆಡಿಟ್ ಪಡೆಯುವ ಮೊದಲು ITC ಲಭ್ಯವಿಲ್ಲದ ಬಿಲ್‌ಗಳನ್ನು ಪ್ರತ್ಯೇಕವಾಗಿ ಪರಿಶೀಲಿಸಿ. | | |
+| askPrivacy | If you ask Kosh about this run, it receives the totals and top supplier shown here. | इस मिलान के बारे में Kosh से पूछने पर उसे यहाँ दिखाए गए कुल और शीर्ष आपूर्तिकर्ता की जानकारी मिलेगी। | ಈ ಫಲಿತಾಂಶದ ಬಗ್ಗೆ Kosh ಅನ್ನು ಕೇಳಿದರೆ, ಇಲ್ಲಿನ ಒಟ್ಟುಗಳು ಮತ್ತು ಅಗ್ರ ಪೂರೈಕೆದಾರರ ಮಾಹಿತಿ ಅದಕ್ಕೆ ಸಿಗುತ್ತದೆ. | | |
+| results | Invoice results | बिलों के नतीजे | ಬಿಲ್ ಫಲಿತಾಂಶಗಳು | | |
+| status | Status | स्थिति | ಸ್ಥಿತಿ | | |
+| all | All statuses | सभी स्थितियाँ | ಎಲ್ಲ ಸ್ಥಿತಿಗಳು | | |
+| search | Search by supplier or invoice | आपूर्तिकर्ता या बिल खोजें | ಪೂರೈಕೆದಾರ ಅಥವಾ ಬಿಲ್ ಹುಡುಕಿ | | |
+| yourTax | Register tax | रजिस्टर का कर | ರಿಜಿಸ್ಟರ್ ತೆರಿಗೆ | | |
+| portalTax | GSTR-2B tax | GSTR-2B कर | GSTR-2B ತೆರಿಗೆ | | |
+| reason | Reason | कारण | ಕಾರಣ | | |
+| more | Show more | और दिखाएँ | ಇನ್ನಷ್ಟು ತೋರಿಸಿ | | |
+| none | No invoices match your filters. | फ़िल्टर से कोई बिल नहीं मिला। | ಫಿಲ್ಟರ್‌ಗಳಿಗೆ ಹೊಂದುವ ಬಿಲ್‌ಗಳು ಇಲ್ಲ. | | |
+| chase | Chase list | फ़ॉलो-अप सूची | ನೆನಪಿಸುವ ಪಟ್ಟಿ | | |
+| noChase | There are no suppliers to chase. | किसी आपूर्तिकर्ता से संपर्क की ज़रूरत नहीं है। | ನೆನಪಿಸಬೇಕಾದ ಪೂರೈಕೆದಾರರು ಇಲ್ಲ. | | |
+| noExtra | Every GSTR-2B invoice was matched to the register. | सभी GSTR-2B बिलों का रजिस्टर से मिलान हुआ। | ಎಲ್ಲ GSTR-2B ಬಿಲ್‌ಗಳು ರಿಜಿಸ್ಟರ್‌ಗೆ ಹೊಂದಿವೆ. | | |
+| extraUnavailable | This API response did not include the list of invoices only in GSTR-2B. | इस API जवाब में केवल GSTR-2B वाले बिलों की सूची नहीं है। | ಈ API ಉತ್ತರದಲ್ಲಿ GSTR-2B ಯಲ್ಲಿ ಮಾತ್ರ ಇರುವ ಬಿಲ್‌ಗಳ ಪಟ್ಟಿ ಇಲ್ಲ. | | |
+| downloadResults | Download results CSV | नतीजों की CSV डाउनलोड करें | ಫಲಿತಾಂಶಗಳ CSV ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ | | |
+| downloadChase | Download chase CSV | फ़ॉलो-अप CSV डाउनलोड करें | ನೆನಪಿಸುವ ಪಟ್ಟಿಯ CSV ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ | | |
+| emptyResults | Import a GSTR-2B file and a purchase register to see your first reconciliation. | पहला मिलान देखने के लिए GSTR-2B और खरीद रजिस्टर आयात करें। | ಮೊದಲ ಹೊಂದಾಣಿಕೆ ನೋಡಲು GSTR-2B ಮತ್ತು ಖರೀದಿ ರಿಜಿಸ್ಟರ್ ಆಮದು ಮಾಡಿ. | | |
+| dataSource | Data source | डेटा स्रोत | ಡೇಟಾ ಮೂಲ | | |
+| demo | Demo data | डेमो डेटा | ಡೆಮೊ ಡೇಟಾ | | |
+| mine | My data | मेरा डेटा | ನನ್ನ ಡೇಟಾ | | |
+| uploaded | Your uploaded data | आपका अपलोड किया डेटा | ನೀವು ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ ಡೇಟಾ | | |
+| topSupplier | Top supplier at risk | सबसे अधिक जोखिम वाला आपूर्तिकर्ता | ಅತಿ ಹೆಚ್ಚು ಅಪಾಯದ ಪೂರೈಕೆದಾರ | | |
 
 ## `auditText.ts`
 

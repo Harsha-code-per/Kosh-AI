@@ -37,3 +37,5 @@ export const ChevronIcon = () => <Icon><path d="m6 8 4 4 4-4" /></Icon>;
 export const BellIcon = () => <Icon><path d="M5 8.25a5 5 0 0 1 10 0c0 4 1.5 5.25 1.5 5.25h-13S5 12.25 5 8.25Z" /><path d="M8.5 16.5a1.75 1.75 0 0 0 3 0" /></Icon>;
 export const TrendIcon = () => <Icon><path d="M3 16.5h14M3.5 12.5l4-4 3 3 6-6.25" /><path d="M12.5 5.25h4v4" /></Icon>;
 export const PercentIcon = () => <Icon><path d="m15.5 4.5-11 11" /><circle cx="6" cy="6" r="2" /><circle cx="14" cy="14" r="2" /></Icon>;
+export const UploadIcon = () => <Icon><path d="M10 13V3.5M6.5 7 10 3.5 13.5 7" /><path d="M3.5 12.5v2.25c0 .97.78 1.75 1.75 1.75h9.5c.97 0 1.75-.78 1.75-1.75V12.5" /></Icon>;
+export const MatchIcon = () => <Icon><path d="M3 6.5h11M11 3.5l3 3-3 3" /><path d="M17 13.5H6M9 10.5l-3 3 3 3" /></Icon>;
