@@ -216,3 +216,74 @@ None. All entries passed the non-empty text, placeholder and script checks.
 | speechError | Reading aloud stopped. Try again or read the card. | पढ़ना रुक गया। फिर कोशिश करें या कार्ड पढ़ें। | ಓದುವುದು ನಿಂತಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಕಾರ್ಡ್ ಓದಿ. | | |
 | speechUnavailable | Reading aloud needs a phone or browser that supports speech. The text is the same. | सुनने के लिए बोलने की सुविधा वाला फ़ोन या ब्राउज़र चाहिए। लिखी बात वही है। | ಕೇಳಲು ಮಾತಿನ ಸೌಲಭ್ಯವಿರುವ ಫೋನ್ ಅಥವಾ ಬ್ರೌಸರ್ ಬೇಕು. ಪಠ್ಯ ಅದೇ ಆಗಿದೆ. | | |
 | ownerNote | Hindi and Kannada wording is a first draft pending review by a native speaker. Sandbox data. | हिंदी और कन्नड़ का मसौदा मूल वक्ता की समीक्षा की प्रतीक्षा में है। सैंडबॉक्स डेटा। | ಹಿಂದಿ ಮತ್ತು ಕನ್ನಡದ ಮೊದಲ ಕರಡು ಮೂಲಭಾಷಿಕರ ಪರಿಶೀಲನೆಗಾಗಿ ಕಾಯುತ್ತಿದೆ. ಸ್ಯಾಂಡ್‌ಬಾಕ್ಸ್ ದತ್ತಾಂಶ. | | |
+
+## `assistantText.ts`
+
+| key | English | Hindi | Kannada | Reviewer verdict (OK / change) | Suggested wording |
+| --- | --- | --- | --- | --- | --- |
+| title | Ask Kosh | Kosh से पूछें | Kosh ಅನ್ನು ಕೇಳಿ | | |
+| close | Close | बंद करें | ಮುಚ್ಚಿ | | |
+| topic | Answering from: {topic} | जवाब का आधार: {topic} | ಉತ್ತರದ ಆಧಾರ: {topic} | | |
+| noFacts | There are no figures to explain here yet. Open a client or load your books to ask about those figures. | यहाँ अभी समझाने के लिए कोई आँकड़े नहीं हैं। सवाल पूछने के लिए किसी ग्राहक का रिकॉर्ड या अपनी बही खोलें। | ವಿವರಿಸಲು ಇಲ್ಲಿ ಇನ್ನೂ ಅಂಕಿಅಂಶಗಳಿಲ್ಲ. ಪ್ರಶ್ನೆ ಕೇಳಲು ಗ್ರಾಹಕರ ದಾಖಲೆ ಅಥವಾ ನಿಮ್ಮ ಲೆಕ್ಕಪುಸ್ತಕವನ್ನು ತೆರೆಯಿರಿ. | | |
+| question | Your question | आपका सवाल | ನಿಮ್ಮ ಪ್ರಶ್ನೆ | | |
+| starters | Suggested questions | सुझाए गए सवाल | ಸೂಚಿಸಿದ ಪ್ರಶ್ನೆಗಳು | | |
+| starter | What does this figure show: {label}? | यह आँकड़ा क्या बताता है: {label}? | ಈ ಅಂಕಿ ಏನನ್ನು ತೋರಿಸುತ್ತದೆ: {label}? | | |
+| send | Send | भेजें | ಕಳುಹಿಸಿ | | |
+| asking | Reading the figures… | आँकड़े देख रहे हैं… | ಅಂಕಿಅಂಶಗಳನ್ನು ನೋಡುತ್ತಿದ್ದೇವೆ… | | |
+| mic | Speak | बोलें | ಮಾತನಾಡಿ | | |
+| micStop | Stop recording | रिकॉर्डिंग रोकें | ರೆಕಾರ್ಡಿಂಗ್ ನಿಲ್ಲಿಸಿ | | |
+| listening | Listening… | सुन रहे हैं… | ಆಲಿಸುತ್ತಿದ್ದೇವೆ… | | |
+| micUnsupported | Voice input is unavailable in this browser or language. | इस ब्राउज़र या भाषा में बोलकर सवाल पूछने की सुविधा उपलब्ध नहीं है। | ಈ ಬ್ರೌಸರ್ ಅಥವಾ ಭಾಷೆಯಲ್ಲಿ ಧ್ವನಿ ಮೂಲಕ ಪ್ರಶ್ನೆ ಕೇಳಲು ಸಾಧ್ಯವಿಲ್ಲ. | | |
+| micPermission | Allow microphone access in your browser to speak your question. | बोलकर सवाल पूछने के लिए ब्राउज़र में माइक्रोफ़ोन की अनुमति दें। | ಮಾತನಾಡಲು ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಮೈಕ್ರೊಫೋನ್‌ಗೆ ಅನುಮತಿ ನೀಡಿ. | | |
+| noSpeech | No speech heard. Try speaking again or type your question. | कोई आवाज़ सुनाई नहीं दी। फिर बोलें या सवाल टाइप करें। | ಮಾತು ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೆ ಮಾತನಾಡಿ ಅಥವಾ ಪ್ರಶ್ನೆಯನ್ನು ಟೈಪ್ ಮಾಡಿ. | | |
+| micFailed | Voice input failed. Try again or type your question. | आवाज़ दर्ज नहीं हो सकी। फिर कोशिश करें या सवाल टाइप करें। | ಧ್ವನಿ ದಾಖಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಪ್ರಶ್ನೆಯನ್ನು ಟೈಪ್ ಮಾಡಿ. | | |
+| listen | Listen | सुनें | ಕೇಳಿ | | |
+| stop | Stop | रोकें | ನಿಲ್ಲಿಸಿ | | |
+| autoRead | Read answers aloud | जवाब बोलकर सुनाएँ | ಉತ್ತರಗಳನ್ನು ಓದಿ ಹೇಳಿ | | |
+| noVoice | Your device has no voice for this language. | आपके डिवाइस में इस भाषा की आवाज़ उपलब्ध नहीं है। | ನಿಮ್ಮ ಸಾಧನದಲ್ಲಿ ಈ ಭಾಷೆಯ ಧ್ವನಿ ಲಭ್ಯವಿಲ್ಲ. | | |
+| speechUnavailable | Read-aloud is unavailable in this browser. | इस ब्राउज़र में जवाब सुनने की सुविधा उपलब्ध नहीं है। | ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಉತ್ತರವನ್ನು ಓದಿ ಹೇಳುವ ಸೌಲಭ್ಯವಿಲ್ಲ. | | |
+| speechFailed | Read-aloud failed. Try listening again. | जवाब सुनाया नहीं जा सका। फिर कोशिश करें। | ಉತ್ತರವನ್ನು ಓದಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. | | |
+| signIn | Sign in to ask Kosh. | Kosh से पूछने के लिए साइन इन करें। | Kosh ಅನ್ನು ಕೇಳಲು ಸೈನ್ ಇನ್ ಮಾಡಿ. | | |
+| signInLink | Sign in | साइन इन करें | ಸೈನ್ ಇನ್ ಮಾಡಿ | | |
+| forbidden | Your account doesn’t have access to Ask Kosh. | आपके खाते को Kosh से सवाल पूछने की अनुमति नहीं है। | ನಿಮ್ಮ ಖಾತೆಗೆ Kosh ಅನ್ನು ಕೇಳಲು ಅನುಮತಿಯಿಲ್ಲ. | | |
+| invalid | Ask a question of up to 500 characters about the figures shown. | दिखाए गए आँकड़ों पर अधिकतम 500 अक्षरों का सवाल पूछें। | ತೋರಿಸಿರುವ ಅಂಕಿಅಂಶಗಳ ಕುರಿತು 500 ಅಕ್ಷರಗಳ ಒಳಗೆ ಪ್ರಶ್ನೆ ಕೇಳಿ. | | |
+| rateLimited | Too many questions. Wait a moment and try again. | बहुत सारे सवाल भेजे गए हैं। थोड़ी देर बाद फिर कोशिश करें। | ಹಲವು ಪ್ರಶ್ನೆಗಳನ್ನು ಕಳುಹಿಸಲಾಗಿದೆ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. | | |
+| network | Couldn’t reach Kosh AI. Check your connection and try again. | Kosh AI से संपर्क नहीं हो सका। इंटरनेट जाँचें और फिर कोशिश करें। | Kosh AI ಸಂಪರ್ಕಿಸಲು ಆಗಲಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. | | |
+| timeout | The answer took too long. Try again. | जवाब आने में बहुत देर लगी। फिर कोशिश करें। | ಉತ್ತರಕ್ಕೆ ಹೆಚ್ಚು ಸಮಯ ಹಿಡಿಯಿತು. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. | | |
+| unavailable | An answer is unavailable right now. Try again. | अभी जवाब उपलब्ध नहीं है। फिर कोशिश करें। | ಸದ್ಯಕ್ಕೆ ಉತ್ತರ ಲಭ್ಯವಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. | | |
+| used | Figures used | इस्तेमाल किए गए आँकड़े | ಬಳಸಿದ ಅಂಕಿಅಂಶಗಳು | | |
+| footer | Answers come only from the figures on this screen. Not tax advice. Kosh AI never files. | जवाब सिर्फ़ इस स्क्रीन के आँकड़ों पर आधारित हैं। ये टैक्स की सलाह नहीं हैं। Kosh AI कभी रिटर्न नहीं भरता। | ಉತ್ತರಗಳು ಈ ಪರದೆಯ ಅಂಕಿಅಂಶಗಳನ್ನು ಮಾತ್ರ ಆಧರಿಸಿವೆ. ಇದು ತೆರಿಗೆ ಸಲಹೆಯಲ್ಲ. Kosh AI ಎಂದಿಗೂ ರಿಟರ್ನ್ ಸಲ್ಲಿಸುವುದಿಲ್ಲ. | | |
+| topics.owner | GST status · generated demo data | GST की स्थिति · बनाया गया डेमो डेटा | GST ಸ್ಥಿತಿ · ಸೃಷ್ಟಿಸಿದ ಡೆಮೊ ದತ್ತಾಂಶ | | |
+| topics.books | Books results | बही के नतीजे | ಲೆಕ್ಕಪುಸ್ತಕದ ಫಲಿತಾಂಶ | | |
+| topics.client | Client record · generated demo data | ग्राहक का रिकॉर्ड · बनाया गया डेमो डेटा | ಗ್ರಾಹಕರ ದಾಖಲೆ · ಸೃಷ್ಟಿಸಿದ ಡೆಮೊ ದತ್ತಾಂಶ | | |
+| topics.matrix | Visible Matrix clients · generated demo data | दिख रहे ग्राहक · बनाया गया डेमो डेटा | ಕಾಣಿಸುವ ಗ್ರಾಹಕರು · ಸೃಷ್ಟಿಸಿದ ಡೆಮೊ ದತ್ತಾಂಶ | | |
+| labels.tax\_payable | Tax payable | देय टैक्स | ಪಾವತಿಸಬೇಕಾದ ತೆರಿಗೆ | | |
+| labels.due\_date | GST due date | GST की आख़िरी तारीख़ | GST ಕೊನೆಯ ದಿನಾಂಕ | | |
+| labels.days\_left | Days left to file | रिटर्न भरने के लिए बचे दिन | ರಿಟರ್ನ್ ಸಲ್ಲಿಸಲು ಉಳಿದ ದಿನಗಳು | | |
+| labels.missing\_bills | Missing supplier bills | गायब सप्लायर बिल | ಕಾಣದ ಪೂರೈಕೆದಾರರ ಬಿಲ್‌ಗಳು | | |
+| labels.mismatched\_bills | Mismatched bills | मेल न खाने वाले बिल | ಹೊಂದಿಕೆಯಾಗದ ಬಿಲ್‌ಗಳು | | |
+| labels.cash\_coverage | Cash ledger coverage | नकद खाते से चुकाया जा सकने वाला हिस्सा | ನಗದು ಖಾತೆಯಿಂದ ಪಾವತಿಸಬಹುದಾದ ಭಾಗ | | |
+| labels.client\_name | Client name | ग्राहक का नाम | ಗ್ರಾಹಕರ ಹೆಸರು | | |
+| labels.gstin | GSTIN number | GSTIN नंबर | GSTIN ಸಂಖ್ಯೆ | | |
+| labels.net\_gst\_payable | Net GST payable | कुल देय GST | ನಿವ್ವಳ GST ಬಾಕಿ | | |
+| labels.exceptions | Open exceptions | खुली समस्याएँ | ಬಗೆಹರಿಯದ ಸಮಸ್ಯೆಗಳು | | |
+| labels.ready\_to\_file | Ready to file | रिटर्न भरने के लिए तैयार | ರಿಟರ್ನ್ ಸಲ್ಲಿಸಲು ಸಿದ್ಧ | | |
+| labels.exact | Exact matches | पूरी तरह मेल खाते बिल | ಸರಿಯಾಗಿ ಹೊಂದಿದ ಬಿಲ್‌ಗಳು | | |
+| labels.fuzzy | Invoice typos | बिल नंबर में टाइपो | ಬಿಲ್ ಸಂಖ್ಯೆಯಲ್ಲಿ ಟೈಪಿಂಗ್ ತಪ್ಪು | | |
+| labels.mismatch | Tax mismatches | मेल न खाने वाला टैक्स | ತೆರಿಗೆ ಮೊತ್ತ ಹೊಂದಿಕೆಯಾಗದ ಬಿಲ್‌ಗಳು | | |
+| labels.missing\_2b | Invoices missing in 2B | 2B में गायब बिल | 2B ನಲ್ಲಿ ಕಾಣದ ಬಿಲ್‌ಗಳು | | |
+| labels.eligible\_itc | Eligible ITC | योग्य ITC | ಅರ್ಹ ITC | | |
+| labels.deferred\_itc | Deferred ITC | रुका हुआ ITC | ಮುಂದೂಡಿದ ITC | | |
+| labels.visible\_clients | Visible clients | दिख रहे ग्राहक | ಕಾಣಿಸುವ ಗ್ರಾಹಕರು | | |
+| labels.ready\_clients | Clients ready to file | रिटर्न भरने के लिए तैयार ग्राहक | ರಿಟರ್ನ್ ಸಲ್ಲಿಸಲು ಸಿದ್ಧವಿರುವ ಗ್ರಾಹಕರು | | |
+| labels.trial\_balance | Trial balance balanced | ट्रायल बैलेंस का मिलान | ಟ್ರಯಲ್ ಬ್ಯಾಲೆನ್ಸ್ ಹೊಂದಾಣಿಕೆ | | |
+| labels.net\_profit | Net profit or loss | शुद्ध लाभ या नुकसान | ನಿವ್ವಳ ಲಾಭ ಅಥವಾ ನಷ್ಟ | | |
+| labels.surplus | Surplus or deficit | अधिशेष या घाटा | ಹೆಚ್ಚುವರಿ ಅಥವಾ ಕೊರತೆ | | |
+| labels.savings | Savings or shortfall | बचत या कमी | ಉಳಿತಾಯ ಅಥವಾ ಕೊರತೆ | | |
+| labels.total\_income | Total income | कुल आय | ಒಟ್ಟು ಆದಾಯ | | |
+| labels.total\_expenses | Total expenses | कुल खर्च | ಒಟ್ಟು ವೆಚ್ಚ | | |
+| labels.closing\_stock | Closing stock | बचा हुआ स्टॉक | ಉಳಿದ ದಾಸ್ತಾನು | | |
+| labels.cash\_bank | Cash and bank balance | नकद और बैंक बैलेंस | ನಗದು ಮತ್ತು ಬ್ಯಾಂಕ್ ಬಾಕಿ | | |
+| labels.total\_assets | Total assets | कुल संपत्ति | ಒಟ್ಟು ಆಸ್ತಿಗಳು | | |
+| labels.total\_liabilities | Total liabilities | कुल देनदारियाँ | ಒಟ್ಟು ಹೊಣೆಗಾರಿಕೆಗಳು | | |
+| labels.capital | Capital or net worth | पूँजी या शुद्ध संपत्ति | ಬಂಡವಾಳ ಅಥವಾ ನಿವ್ವಳ ಆಸ್ತಿ | | |

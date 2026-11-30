@@ -1,14 +1,17 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { clients } from "../lib/mock";
 import { LANGS, LISTEN, ownerCards, ownerTitle, type Lang } from "../lib/ownerText";
+import { useAssistantFacts, useWorkbenchLanguage } from "../lib/assistantContext";
+import { ownerFacts } from "../lib/assistantFacts";
+import { speechLanguage, speechUtterance } from "../lib/speech";
 import { WORKBENCH } from "../lib/workbenchText";
 import { ViewState } from "./app/ViewState";
 
 /** The shop owner's page: big type, one idea per card, three languages, spoken aloud on request. One small bundle, with no map, chart or table. */
 export function OwnerView() {
-  const [lang, setLang] = useState<Lang>("en");
+  const { lang, setLang } = useWorkbenchLanguage();
   return <ViewState lang={lang}><OwnerContent lang={lang} setLang={setLang} /></ViewState>;
 }
 function OwnerContent({ lang, setLang }: { lang: Lang; setLang: (lang: Lang) => void }) {
@@ -17,12 +20,13 @@ function OwnerContent({ lang, setLang }: { lang: Lang; setLang: (lang: Lang) => 
   const [canSpeak, setCanSpeak] = useState(false), [speaking, setSpeaking] = useState("");
   const [failed, setFailed] = useState<{ id: string; text: string } | null>(null);
   useEffect(() => { setCanSpeak("speechSynthesis" in window); return () => { utterance.current = null; if ("speechSynthesis" in window) window.speechSynthesis.cancel(); }; }, []);
-  const c = clients[idx], speech = LANGS.find(l => l.code === lang)!.speech;
+  const c = clients[idx];
+  useAssistantFacts(useMemo(() => ownerFacts(c, today), [c, today]));
   function stop() { utterance.current = null; window.speechSynthesis?.cancel(); setSpeaking(""); setFailed(null); }
   function listen(id: string, text: string) {
     const wasSpeaking = speaking === id; stop(); if (wasSpeaking) return;
     try {
-      const u = new SpeechSynthesisUtterance(text); u.lang = speech; utterance.current = u;
+      const u = speechUtterance(text, speechLanguage(lang)); utterance.current = u;
       u.onend = () => { if (utterance.current === u) setSpeaking(""); };
       u.onerror = () => { if (utterance.current === u) { setSpeaking(""); setFailed({ id, text }); } };
       setSpeaking(id); window.speechSynthesis.speak(u);

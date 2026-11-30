@@ -33,12 +33,17 @@ export { T as OWNER };
 
 export type Card = { id: string; act: boolean; text: string };
 
-/** What a shop owner needs to hear, in their language: when, what to do, how much, and that a human files. Facts come from the same client record the CA sees. */
-export function ownerCards(c: Client, lang: Lang, today: Date): Card[] {
-  const t = T[lang], speech = LANGS.find(l => l.code === lang)!.speech;
+export function ownerFigures(c: Client, today: Date) {
   const due = new Date(c.deadline + "T00:00:00");
   const days = Math.max(0, Math.ceil((due.getTime() - today.getTime()) / 86400000));
   const mismatched = c.invoices.filter(i => i.status === "MISMATCH" || i.status === "FUZZY").length;
+  return { due, days, mismatched };
+}
+
+/** What a shop owner needs to hear, in their language: when, what to do, how much, and that a human files. Facts come from the same client record the CA sees. */
+export function ownerCards(c: Client, lang: Lang, today: Date): Card[] {
+  const t = T[lang], speech = LANGS.find(l => l.code === lang)!.speech;
+  const { due, days, mismatched } = ownerFigures(c, today);
   const cards: Card[] = [{ id: "due", act: days <= 7, text: t.due(days, due.toLocaleDateString(speech, { day: "numeric", month: "long", year: "numeric" })) }];
   if (c.pendingVendor2b) cards.push({ id: "missing", act: true, text: t.missing(c.pendingVendor2b) });
   if (mismatched) cards.push({ id: "mismatch", act: false, text: t.mismatch(mismatched) });

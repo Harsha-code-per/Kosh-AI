@@ -1,6 +1,8 @@
 "use client";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useAssistantFacts } from "../lib/assistantContext";
+import { clientFacts } from "../lib/assistantFacts";
 import type { Client } from "../lib/mock";
 import { formatMoney } from "../lib/money";
 import { verifyReconciliation } from "../lib/reconApi";
@@ -16,6 +18,7 @@ export function ClientDetail({ client }: { client: Client }) {
   const [verification, setVerification] = useState<Awaited<ReturnType<typeof verifyReconciliation>>>();
   const [verifying, setVerifying] = useState(false);
   const result = verification && "result" in verification ? verification.result : undefined;
+  useAssistantFacts(useMemo(() => clientFacts(client, result), [client, result]));
   async function verify() {
     setVerifying(true);
     setVerification(undefined);

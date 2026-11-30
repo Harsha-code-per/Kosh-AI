@@ -3,6 +3,7 @@ import { AUTH } from "../apps/ca-workbench-web/lib/authText.ts";
 import { LAND, LAND_LANGS } from "../apps/ca-workbench-web/lib/landingText.ts";
 import { OWNER, LANGS, LISTEN } from "../apps/ca-workbench-web/lib/ownerText.ts";
 import { WORKBENCH } from "../apps/ca-workbench-web/lib/workbenchText.ts";
+import { ASSISTANT } from "../apps/ca-workbench-web/lib/assistantText.ts";
 
 const languages = ["en", "hi", "kn"];
 const labels = (choices, lang) => choices.find(({ code }) => code === lang)?.label;
@@ -14,6 +15,7 @@ const catalogs = {
   "landingText.ts": withExtras(LAND, lang => ({ LAND_LANGS: { label: labels(LAND_LANGS, lang) } })),
   "authText.ts": AUTH,
   "workbenchText.ts": WORKBENCH,
+  "assistantText.ts": ASSISTANT,
 };
 
 // Owner formatters interpolate their arguments directly. Pass named markers to show the templates.
