@@ -1,46 +1,55 @@
 "use client";
-import { Fragment, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useAssistantFacts, useWorkbenchLanguage } from "../../lib/assistantContext";
 import type { AssistantFact, AssistantFacts } from "../../lib/assistantFacts";
+import { readDataSource, saveDataSource, useImportRun } from "../../lib/importer/sessionRun";
+import { IMPORT_TEXT } from "../../lib/importText";
 import { clients } from "../../lib/mock";
 import { decimalPaise, formatMoney } from "../../lib/money";
 import { VENDOR_TEXT } from "../../lib/vendorText";
 import { aggregateVendors, vendorReminder, vendorTiers, type Vendor } from "../../lib/vendors";
 import styles from "./vendors.module.css";
 
-const vendors = aggregateVendors(clients);
-const itcAtRisk = vendors.reduce((sum, vendor) => sum + vendor.atRiskPaise, 0);
-const highRisk = vendors.filter(vendor => vendor.tier === "High risk").length;
-const clientsAffected = new Set(vendors.flatMap(vendor => vendor.affectedClients.map(client => client.id))).size;
+const demoVendors = aggregateVendors(clients);
 const tierChips = { Reliable: ["success", "✓"], Watch: ["neutral", "◉"], "High risk": ["warning", "!"] };
 
 export function VendorScorecard() {
   const { lang } = useWorkbenchLanguage();
   const t = VENDOR_TEXT[lang];
+  const source = IMPORT_TEXT[lang];
+  const { result } = useImportRun();
+  const [mine, setMine] = useState(false);
+  useEffect(() => setMine(readDataSource()), []);
+  const usingMine = !!result && mine;
+  const vendors = usingMine ? result.toVendors() : demoVendors;
+  const itcAtRisk = vendors.reduce((sum, vendor) => sum + vendor.atRiskPaise, 0);
+  const highRisk = vendors.filter(vendor => vendor.tier === "High risk").length;
+  const clientsAffected = new Set(vendors.flatMap(vendor => vendor.affectedClients.map(client => client.id))).size;
   const [search, setSearch] = useState("");
   const [tier, setTier] = useState("");
   const [limit, setLimit] = useState(25);
   const [open, setOpen] = useState<string | null>(null);
-  const [draft, setDraft] = useState<Vendor | null>(null);
+  const [selectedDraft, setDraft] = useState<Vendor | null>(null);
+  const draft = selectedDraft && vendors.includes(selectedDraft) ? selectedDraft : null;
   const [copyState, setCopyState] = useState<"copied" | "copyFailed" | null>(null);
   const draftText = useRef<HTMLTextAreaElement>(null);
   const visible = vendors.filter(vendor => (!tier || vendor.tier === tier) &&
     `${vendor.name} ${vendor.gstin}`.toLowerCase().includes(search.trim().toLowerCase()));
   const reminder = draft ? vendorReminder(draft, lang) : "";
   useAssistantFacts(useMemo<AssistantFacts>(() => ({
-    topic: `${VENDOR_TEXT.en.title} (${VENDOR_TEXT.en.demo})`,
+    topic: `${VENDOR_TEXT.en.title} (${usingMine ? IMPORT_TEXT.en.uploaded : VENDOR_TEXT.en.demo})`,
     items: [
       { key: "vendors_tracked", label: VENDOR_TEXT.en.tracked, value: vendors.length, unit: "count" },
       { key: "itc_at_risk", label: VENDOR_TEXT.en.atRisk, value: decimalPaise(itcAtRisk), unit: "INR" },
       { key: "high_risk_vendors", label: VENDOR_TEXT.en.highRisk, value: highRisk, unit: "count" },
       { key: "clients_affected", label: VENDOR_TEXT.en.clients, value: clientsAffected, unit: "count" },
       ...vendors.filter(vendor => vendor.atRiskPaise > 0).slice(0, 10).map((vendor, index): AssistantFact => ({
-        key: `vendor_${index + 1}_itc_at_risk`, label: `${vendor.name} ITC at risk`,
+        key: `vendor_${index + 1}_itc_at_risk`, label: `${vendor.name.slice(0, 68)} ITC at risk`,
         value: decimalPaise(vendor.atRiskPaise), unit: "INR",
       })),
     ],
-  }), []));
+  }), [vendors, itcAtRisk, highRisk, clientsAffected, usingMine]));
 
   async function copyReminder() {
     try {
@@ -53,7 +62,13 @@ export function VendorScorecard() {
   }
 
   return <div lang={lang}>
-    <section className="page-heading"><div><p className="eyebrow">{t.demo}</p><h1>{t.title}</h1><p className="muted">{t.description}</p></div></section>
+    <section className="page-heading">
+      <div><p className="eyebrow">{usingMine ? source.uploaded : t.demo}</p><h1>{t.title}</h1><p className="muted">{t.description}</p></div>
+      {result && <label>{source.dataSource}<select value={mine ? "mine" : "demo"} onChange={event => {
+        const next = event.target.value === "mine";
+        setMine(next); saveDataSource(next); setOpen(null); setDraft(null); setCopyState(null); setLimit(25);
+      }}><option value="demo">{source.demo}</option><option value="mine">{source.mine}</option></select></label>}
+    </section>
     <section className="summary" aria-label={t.title}>
       {[[t.tracked, vendors.length], [t.atRisk, formatMoney(itcAtRisk)], [t.highRisk, highRisk], [t.clients, clientsAffected]].map(([label, value], i) =>
         <div className={`tile tile-${i}`} key={label}><span>{label}</span><strong className={i === 1 ? "amount" : undefined}>{value}</strong></div>)}
@@ -73,7 +88,7 @@ export function VendorScorecard() {
         </select></div>
       </div>
       {visible.length ? <div className={`table-region ${styles.table}`} role="region" aria-labelledby="vendor-ranking" tabIndex={0}>
-        <table><thead><tr>
+        <table><caption className="sr-only">{t.ranking}</caption><thead><tr>
           <th scope="col">{t.vendor}</th><th scope="col">{t.invoices}</th><th scope="col">{t.taxable}</th><th scope="col">{t.tax}</th>
           <th scope="col" aria-sort="descending">{t.atRisk}</th><th scope="col">{t.score}</th><th scope="col">{t.actions}</th>
         </tr></thead><tbody>{visible.slice(0, limit).map(vendor => {
@@ -99,7 +114,7 @@ export function VendorScorecard() {
             </tr>
             {vendor.affectedClients.length > 0 && <tr hidden={!expanded} id={detailId}><td colSpan={7} className={styles.details}>
               {expanded && <><h3>{t.details}</h3><ul>{vendor.affectedClients.map(client => <li key={client.id}>
-                <Link className="client-link" href={`/clients/${client.id}`}>{client.name}</Link>
+                {usingMine ? <span>{client.name}</span> : <Link className="client-link" href={`/clients/${client.id}`}>{client.name}</Link>}
                 <ul>{client.invoices.map(invoice => <li key={invoice.id}>
                   <span className="mono">{invoice.register.invoiceNumber}</span> · {t[invoice.status]} · {formatMoney(invoice.register.taxPaise)}
                 </li>)}</ul>

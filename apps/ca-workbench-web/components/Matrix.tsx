@@ -1,8 +1,9 @@
 "use client";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { useAssistantFacts } from "../lib/assistantContext";
+import { useAssistantFacts, useWorkbenchLanguage } from "../lib/assistantContext";
 import { matrixFacts } from "../lib/assistantFacts";
+import { IMPORT_TEXT } from "../lib/importText";
 import type { Client } from "../lib/mock";
 import { byPriority, priorityScore } from "../lib/priority";
 import { formatMoney } from "../lib/money";
@@ -26,6 +27,7 @@ export function Matrix({ initialClients }: { initialClients: Client[] }) {
 }
 function MatrixContent({ initialClients }: { initialClients: Client[] }) {
   const t = WORKBENCH.en;
+  const { lang } = useWorkbenchLanguage();
   const [clients, setClients] = useState(initialClients);
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
@@ -57,6 +59,7 @@ function MatrixContent({ initialClients }: { initialClients: Client[] }) {
   if (!clients.length) return <section className="panel empty"><h1>{t.emptyClients}</h1><Link className="button-link primary" href="/books">{t.openBooks}</Link></section>;
   return <>
     <section className="page-heading"><div><p className="eyebrow">COMPLIANCE OPERATIONS / {clients.length} CLIENTS</p><h1>Exception Matrix<span className="title-dot">.</span></h1><p className="muted">One workspace. Every client. The next priority, already surfaced.</p></div><div><label htmlFor="period">Reporting period · demo</label><select id="period" defaultValue="October 2026"><option>October 2026</option></select></div></section>
+    <section className="panel"><div className="panel-heading"><Link className="client-link" href="/import" lang={lang}>{IMPORT_TEXT[lang].home}</Link></div></section>
     <p className="muted">{t.generatedDemoClients}</p>
     <section className="summary" aria-label="Portfolio summary">{([["Clients", clients.length], ["Ready to file", ready], ["With exceptions", clients.length - ready], ["Total exceptions", clients.reduce((n, c) => n + c.exceptions, 0)]] as const).map(([label, value], i) => <div className={`tile tile-${i}`} key={label}><span>{label}</span><strong><CountUp value={value} /></strong><small>{i === 1 ? "Client OTP required" : i === 3 ? "Across the portfolio" : "October workspace"}</small></div>)}</section>
     {visible.length > 0 && <><div className="charts-grid"><BarChart title={t.invoiceStatuses} unit={t.invoiceCount} data={statusData} /><HorizontalBarChart title={t.priorities} unit={t.clients} data={priorityData} /></div><p className="footnote">{t.priorityNote}</p></>}

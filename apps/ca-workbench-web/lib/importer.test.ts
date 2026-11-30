@@ -1,0 +1,193 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { encodeCsv } from "./importer/exportCsv.ts";
+import { parseGstr2b } from "./importer/gstr2b.ts";
+import { buildReconPlan } from "./importer/plan.ts";
+import { parsePurchaseCsv } from "./importer/purchaseCsv.ts";
+import { mapReconResponse, type ReconResponse } from "./importer/results.ts";
+import { amountPaise, MAX_INVOICES } from "./importer/shared.ts";
+import { samples } from "./importer/samples.ts";
+import { validGstin } from "./notices/extract.ts";
+import { vendorReminder } from "./vendors.ts";
+
+const fixture = (path: string) => readFileSync(new URL(`../public${path}`, import.meta.url), "utf8");
+const gstr = parseGstr2b(fixture(samples.gstr2b));
+const purchases = parsePurchaseCsv(fixture(samples.purchases));
+const gstin = purchases.invoices[0].gstin;
+const basic = { inum: "S-01", dt: "1/11/2026", txval: "1,234.56", igst: "102.08", cess: 1.23, pos: "7", itcavl: "N" };
+const b2b = [{ ctin: gstin.toLowerCase(), trdnm: "Sample Supplier", inv: [basic] }];
+const utf16Text = (text: string) => Buffer.from(text, "utf16le").toString("utf16le");
+
+test("GSTR-2B recognizes four detail wrappers, metadata, BOM and decoded UTF-16", () => {
+  const variants = [{ data: { docdata: { b2b } } }, { data: { b2b } }, { docdata: { b2b } }, { b2b }];
+  for (const wrapper of variants) {
+    const result = parseGstr2b(utf16Text("\uFEFF" + JSON.stringify({ ...wrapper, rtnprd: 112026, gstin: gstr.buyerGstin })));
+    assert.equal(result.error, undefined);
+    assert.equal(result.period, "112026");
+    assert.equal(result.buyerGstin, gstr.buyerGstin);
+    assert.deepEqual(result.invoices[0], { row: "b2b[1].inv[1]", gstin, name: "Sample Supplier", invNo: "S-01", date: "2026-11-01",
+      taxablePaise: 123456, taxPaise: 10208, cessPaise: 123, pos: "07", itcAvailable: false });
+  }
+});
+
+test("GSTR-2B sums direct and nested items, prefers invoice totals and counts unsupported sections", () => {
+  const result = parseGstr2b(JSON.stringify({
+    data: { rtnprd: "112026", docdata: { b2b: [{ ctin: gstin, inv: [
+      { inum: "I-1", itms: [{ itm_det: { txval: "0.10", cgst: "0.02", cess: "0.01" } }, { txval: "0.20", sgst: "0.03" }] },
+      { inum: "I-2", txval: "50.01", igst: "1.25", items: [{ txval: "3.50", igst: "7", cess: "3" }] },
+    ] }], cdnr: [{ nt: [{}, {}] }], b2ba: [{ inv: [{}] }], impg: [{}], isd: [] } },
+  }));
+  assert.deepEqual(result.ignored, { cdnr: 2, b2ba: 1, impg: 1 });
+  assert.deepEqual(result.invoices.map(i => [i.taxablePaise, i.taxPaise, i.cessPaise]), [[30, 5, 1], [5001, 125, 300]]);
+});
+
+test("GSTR-2B distinguishes empty, malformed and summary-only JSON and keeps valid records", () => {
+  assert.equal(parseGstr2b(" \uFEFF").error, "emptyFile");
+  assert.equal(parseGstr2b("{").error, "badJson");
+  assert.equal(parseGstr2b('{"data":{"docsumm":{"b2b":[]}}}').error, "detailRequired");
+  assert.equal(parseGstr2b('{"b2b":[]}').error, undefined);
+  const result = parseGstr2b(JSON.stringify({ b2b: [null, { ctin: "invalid", inv: [basic] }, {
+    ctin: gstin, inv: [basic, null, { ...basic, dt: "31-11-2026" }, { ...basic, txval: true }, { ...basic, igst: -2 }],
+  }] }));
+  assert.equal(result.invoices.length, 2);
+  assert.equal(result.skipped, 5);
+  assert.deepEqual(result.issues.map(issue => issue.code), ["record", "gstin", "invoice", "amount", "date", "amount", "amount"]);
+  assert.equal(result.issues.at(-1)?.row, "b2b[3].inv[5]");
+});
+
+test("money parses Indian grouping, currency markers and accounting signs as integer paise", () => {
+  assert.equal(amountPaise("₹ 1,23,456.07 Dr"), 12345607);
+  assert.equal(amountPaise("(₹1,200.15)"), -120015);
+  assert.equal(amountPaise("0.03 Cr"), -3);
+  assert.equal(amountPaise(-0.99), -99);
+  for (const bad of ["1,2,34", "1.234", "-10 Dr", "₹1Rs", "", "90071992547409.93", "NaN", true]) {
+    assert.equal(amountPaise(bad), undefined);
+  }
+});
+
+test("CSV detects four delimiters, aliases and BOM; decodes quoted multiline fields and counts skipped rows", () => {
+  for (const delimiter of [",", "\t", ";", "|"]) {
+    const csv = utf16Text("\uFEFF" + [
+      "Synthetic purchase register",
+      ["GSTIN/UIN", "Supplier Invoice No.", "Bill Date", "Party Name", "Basic Amount", "SGST/UTGST", "CGST", "Place of Supply"].join(delimiter),
+      [gstin.toLowerCase(), '"B,1"', "1/11/2026", '"Sample ""A""\r\nWorks"', '"₹1,23,456.07 Dr"', "0.02", "0.10", "7 - Delhi"].join(delimiter),
+      "",
+      "Grand Total",
+    ].join("\r\n"));
+    const result = parsePurchaseCsv(csv);
+    assert.equal(result.error, undefined);
+    assert.equal(result.needsMapping, undefined);
+    assert.equal(result.invoices.length, 1);
+    assert.equal(result.skipped, 2);
+    assert.deepEqual(result.invoices[0], { gstin, invNo: "B,1", name: 'Sample "A"\r\nWorks', date: "2026-11-01",
+      taxablePaise: 12345607, taxPaise: 12, row: "3", pos: "07" });
+  }
+});
+
+test("CSV supports explicit mapping and total tax takes precedence over components", () => {
+  const { needsMapping } = parsePurchaseCsv(`Who;Ref;Base;Levy;IGST\n${gstin};B1;14.03;2.02;99`);
+  assert.deepEqual(needsMapping?.headers, ["Who", "Ref", "Base", "Levy", "IGST"]);
+  assert.deepEqual(needsMapping?.suggested, { igst: 4 });
+  assert.equal(needsMapping?.applyMapping({}).error, "badMapping");
+  assert.equal(needsMapping?.applyMapping({ supplierGstin: 0, invoice: 0, taxable: 2, totalTax: 3 }).error, "badMapping");
+  assert.equal(needsMapping?.applyMapping({ supplierGstin: 0, invoice: 1, taxable: 2, totalTax: 9 }).error, "badMapping");
+  const result = needsMapping?.applyMapping({ supplierGstin: 0, invoice: 1, taxable: 2, totalTax: 3, igst: 4 });
+  assert.equal(result?.invoices[0].taxPaise, 202);
+  const unrecognized = parsePurchaseCsv(`A;B;C;D\n${gstin};B1;1,23,456.07;2.02`).needsMapping;
+  assert.deepEqual(unrecognized?.headers, ["A", "B", "C", "D"]);
+  assert.equal(unrecognized?.applyMapping({ supplierGstin: 0, invoice: 1, taxable: 2, totalTax: 3 }).invoices[0].taxablePaise, 12345607);
+});
+
+test("CSV collects physical line issues and retains date and zero-tax warnings", () => {
+  const input = [
+    "Party GSTIN,Bill No,Taxable Value,Total Tax,Date",
+    `${gstin},B1,1.11,0,2026-10-31`,
+    `${gstin},B1,2.22,0.01,2026-11-02`,
+    `invalid,B2,10,0.01,2026-11-02`,
+    `${gstin},,10,0.01,2026-11-02`,
+    `${gstin},B4,0,0.01,2026-11-02`,
+    `${gstin},B5,10,2Cr,2026-11-02`,
+    `${gstin},B6,10,0.01,29-02-2026`,
+    `${gstin},B7,10`,
+  ].join("\n");
+  const result = parsePurchaseCsv(input, "112026");
+  assert.deepEqual(result.invoices.map(i => i.invNo), ["B1", "B6"]);
+  assert.equal(result.skipped, 6);
+  assert.deepEqual(result.issues.map(({ row, code }) => [row, code]), [
+    ["2", "zeroTax"], ["2", "outside"], ["3", "duplicate"], ["4", "gstin"], ["5", "invoice"],
+    ["6", "amount"], ["7", "amount"], ["8", "date"], ["9", "columns"],
+  ]);
+  assert.equal(parsePurchaseCsv(" ").error, "emptyFile");
+  assert.equal(parsePurchaseCsv("\u0000").error, "badCsv");
+  assert.equal(parsePurchaseCsv(input + '\n"unclosed').error, "badCsv");
+  assert.equal(parsePurchaseCsv(input + "\n\uFFFD").error, "badCsv");
+});
+
+test("both formats accept exactly 5,000 candidate invoices and block oversize files even with bad rows", () => {
+  const csv = (n: number) => ["GSTIN,Invoice No,Value,IGST", ...Array.from({ length: n }, (_, i) => `bad,I${i},100,18`)].join("\n");
+  const json = (n: number) => JSON.stringify({ b2b: [{ ctin: gstin, inv: Array.from({ length: n }, () => basic) }] });
+  assert.equal(parsePurchaseCsv(csv(MAX_INVOICES)).error, undefined);
+  assert.equal(parsePurchaseCsv(csv(MAX_INVOICES + 1)).error, "rowLimit");
+  assert.equal(parseGstr2b(json(MAX_INVOICES)).invoices.length, MAX_INVOICES);
+  assert.equal(parseGstr2b(json(MAX_INVOICES + 1)).error, "rowLimit");
+});
+
+test("sample plan contains only Decimal invoice fields and reports exclusions and metadata conflicts", () => {
+  const plan = buildReconPlan(gstr, purchases, "112026", { buyerGstin: ` ${gstr.buyerGstin?.toLowerCase()} ` });
+  assert.equal(plan.error, undefined);
+  assert.ok(validGstin(plan.buyerGstin));
+  assert.ok([...purchases.invoices, ...gstr.invoices].every(i => validGstin(i.gstin)));
+  assert.equal(plan.body.return_period, "112026");
+  assert.deepEqual(plan.body.purchases[0], { gstin, inv_no: "SYN-001", taxable: "1100.00", tax: "198.00", pos: "27" });
+  assert.deepEqual(plan.quality.counts, { purchases: 40, gstr2b: 39 });
+  assert.deepEqual(plan.quality.ignored, { cdnr: 1 });
+  assert.deepEqual(plan.quality.warnings, { itcUnavailable: 1, outsidePeriod: 0 });
+  assert.equal(buildReconPlan(gstr, purchases, "112026", { buyerGstin: gstin }).error, "buyerMismatch");
+  assert.equal(buildReconPlan(gstr, purchases, "2026-11").error, "invalidPeriod");
+  const wrongPeriod = buildReconPlan(gstr, purchases, "102026");
+  assert.equal(wrongPeriod.error, "periodMismatch");
+  assert.equal(wrongPeriod.quality.warnings.outsidePeriod, 40);
+  assert.equal(buildReconPlan({ ...gstr, invoices: [], skipped: 1 }, purchases, "112026").error, "noGstr2b");
+});
+
+test("fixed sample response maps by supplier and invoice, with engine counts, chase groups and legacy fallback", () => {
+  const plan = buildReconPlan(gstr, purchases, "112026");
+  const byNo = new Map(plan.body.gstr2b.map(item => [item.inv_no, item]));
+  const response: ReconResponse = {
+    rows: plan.body.purchases.map<ReconResponse["rows"][number]>((item, i) => ({
+      gstin: item.gstin, inv_no: item.inv_no,
+      status: i === 0 ? "FUZZY" : i < 3 ? "MISMATCH" : i >= 36 ? "MISSING_2B" : "EXACT",
+      matched: byNo.get(i === 0 ? "SYN-001X" : item.inv_no) ?? null, reason: i === 1 ? "Tax differs" : undefined,
+    })).reverse(),
+    eligible_itc: "18018.00", deferred_itc: 3942,
+    unmatched_2b: ["ONLY-1", "ONLY-2", "ONLY-3"].map(invNo => byNo.get(invNo)!),
+    counts: { purchases: 40, gstr2b: 39, exact: 33, fuzzy: 1, mismatch: 2, missing_2b: 4, unmatched_2b: 3 },
+  };
+  const result = mapReconResponse(response, plan);
+  assert.deepEqual(result.counts, { EXACT: 33, FUZZY: 1, MISMATCH: 2, MISSING_2B: 4 });
+  assert.deepEqual([result.eligiblePaise, result.deferredPaise, result.extraCount], [1801800, 394200, 3]);
+  assert.deepEqual(result.extra?.map(r => [r.invNo, r.date, r.taxPaise]), [["ONLY-1", "2026-11-25", 4500],
+    ["ONLY-2", "2026-11-25", 4500], ["ONLY-3", "2026-11-25", 4500]]);
+  const fuzzy = result.rows.find(row => row.status === "FUZZY");
+  assert.deepEqual([fuzzy?.source.invNo, fuzzy?.matched?.invoiceNumber, fuzzy?.source.date, fuzzy?.name],
+    ["SYN-001", "SYN-001X", "2026-11-01", "Sample Supplier A"]);
+  assert.equal(result.chase.length, 6);
+  assert.equal(result.chase.find(row => row.source.invNo === "SYN-002")?.reason, "Tax differs");
+  assert.deepEqual(result.suppliers.map(supplier => supplier.atRiskPaise), [111600, 108000, 90000, 84600]);
+  const vendor = result.toVendors().find(vendor => vendor.gstin === gstin)!;
+  assert.deepEqual([vendor.invoiceCount, vendor.score, vendor.tier], [10, 76, "Watch"]);
+  assert.match(vendorReminder(vendor, "en"), /SYN-037/);
+  const old = mapReconResponse({ rows: response.rows.map(({ gstin, inv_no, status }) => ({ gstin, inv_no, status })),
+    eligible_itc: "18018", deferred_itc: "3942" }, plan);
+  assert.equal(old.extraCount, undefined);
+  assert.equal(old.extra, undefined);
+  assert.equal(old.rows.at(-1)?.matched, undefined);
+  assert.deepEqual(old.counts, result.counts);
+  assert.throws(() => mapReconResponse({ ...response, rows: response.rows.slice(1) }, plan), /Invalid reconciliation response/);
+});
+
+test("CSV download escapes formulas, whitespace prefixes, separators and embedded quotes", () => {
+  assert.equal(encodeCsv([["=1", "+1", "-1", "@a", " =x", "supplier, \"A\"\nSouth", undefined, "001.00"]]),
+    '\uFEFF"\'=1","\'+1","\'-1","\'@a","\' =x","supplier, ""A""\nSouth","","001.00"\r\n');
+});

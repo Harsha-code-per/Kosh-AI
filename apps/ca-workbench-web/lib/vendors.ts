@@ -19,7 +19,7 @@ export type Vendor = {
 
 const isAtRisk = (status: InvoiceStatus) => status === "MISSING_2B" || status === "MISMATCH";
 
-export function aggregateVendors(clients: readonly Client[]): Vendor[] {
+export function aggregateVendors(clients: readonly Pick<Client, "id" | "businessName" | "invoices">[]): Vendor[] {
   const vendors = new Map<string, { vendor: Vendor; exactValue: number; missingValue: number }>();
   for (const client of clients) {
     const affected = new Map<string, Vendor["affectedClients"][number]>();
