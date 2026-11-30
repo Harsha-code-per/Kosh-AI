@@ -1,0 +1,25 @@
+import { NOTICE_TYPES, type NoticeType } from "../../../lib/notices/classify";
+import type { noticeDeadline } from "../../../lib/notices/deadline";
+import { parseNoticeDate } from "../../../lib/notices/extract";
+
+type Source = NonNullable<ReturnType<typeof noticeDeadline>>["source"];
+export type TrackedNotice = { id: number; type: NoticeType; reference?: string; dueDate?: string; source?: Source; edited?: boolean };
+
+const trackerKey = "kw-notice-tracker";
+
+export function readTracker(): TrackedNotice[] {
+  const value: unknown = JSON.parse(sessionStorage.getItem(trackerKey) ?? "[]");
+  return Array.isArray(value) ? value.filter((row): row is TrackedNotice => row && Number.isSafeInteger(row.id)
+    && NOTICE_TYPES.includes(row.type) && (row.reference === undefined || typeof row.reference === "string")
+    && (row.dueDate === undefined || (typeof row.dueDate === "string" && parseNoticeDate(row.dueDate) === row.dueDate))
+    && (row.source === undefined || ["explicit", "stated", "typical"].includes(row.source))) : [];
+}
+
+export function saveTracker(entries: TrackedNotice[]) {
+  sessionStorage.setItem(trackerKey, JSON.stringify(entries));
+}
+
+export async function checklistKey(text: string) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return "kw-notice-checks:" + Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+}

@@ -1,0 +1,45 @@
+.notices { overflow-wrap: anywhere; }
+.notices .page-heading > label { width: min(100%, 12rem); flex-shrink: 0; }
+.notices .panel-heading label { font: inherit; color: inherit; }
+.notices textarea {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--muted) 70%, var(--surface));
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+.notices textarea[readonly], .notice-deadline { background: var(--surface-alt); }
+.notice-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.notice-actions span { font-size: 14px; color: var(--muted); }
+.notices [role="status"] { margin: 0; font-size: 14px; }
+.notice-feedback:not(:empty) { color: var(--accent); padding-bottom: 8px; }
+.notices button { max-width: 100%; white-space: normal; font-size: 14px; }
+.notices button:active:not(:disabled) { transform: none; }
+.notice-deadline {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.notice-deadline-date { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.notice-deadline-date time { font-size: 1.4rem; font-weight: 700; }
+.notice-caveat { padding: 8px 12px; border-inline-start: 3px solid var(--warning); background: var(--warning-bg); color: var(--warning); font-size: .875rem; }
+.notice-guidance fieldset { margin: 16px 0; padding: 0; border: 0; min-width: 0; }
+.notice-guidance legend { font-weight: 700; }
+.notices .check-field { font-size: 14px; font-weight: 400; color: var(--text); cursor: pointer; }
+.notices .check-field input { flex: none; min-height: 22px; height: 22px; }
+.notices .notice-table table { table-layout: fixed; min-width: 0; }
+.notices .notice-table th, .notices .notice-table td { min-width: 0; white-space: normal; vertical-align: top; }
+.notices .notice-table tbody th { width: 34%; }
+.notices .notice-table caption:not(.sr-only) { text-align: start; padding: 8px 0; font-size: 17px; font-weight: 700; }
+.notices .notice-table td > button { display: block; margin-top: 4px; }
+.notices .notice-table input { margin-top: 5px; }
+.notices .chip { white-space: normal; }
+@media (max-width: 560px) {
+  .notices .notice-table th, .notices .notice-table td { padding: 8px 4px; }
+}
