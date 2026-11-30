@@ -28,3 +28,12 @@ def test_grok_adapter_drives_claudellm(monkeypatch):
 def test_no_key_no_client(monkeypatch):
     monkeypatch.delenv("XAI_API_KEY", raising=False)
     assert grok_client.grok_client() is None
+
+
+def test_default_model_follows_the_endpoint(monkeypatch):
+    import importlib
+    monkeypatch.delenv("TAXSETU_GROK_MODEL", raising=False)
+    monkeypatch.setenv("XAI_BASE_URL", "https://api.groq.com/openai/v1")
+    assert importlib.reload(grok_client).MODEL == "openai/gpt-oss-120b"
+    monkeypatch.setenv("XAI_BASE_URL", "https://api.x.ai/v1")
+    assert importlib.reload(grok_client).MODEL == "grok-4"

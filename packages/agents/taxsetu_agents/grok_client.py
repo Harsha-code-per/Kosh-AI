@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import httpx
 
 BASE = os.environ.get("XAI_BASE_URL", "https://api.x.ai/v1")
-MODEL = os.environ.get("TAXSETU_GROK_MODEL", "grok-4")
+MODEL = os.environ.get("TAXSETU_GROK_MODEL") or ("openai/gpt-oss-120b" if "groq" in BASE else "grok-4")      # a Groq endpoint needs a Groq model name
 
 
 def _content(blocks):
