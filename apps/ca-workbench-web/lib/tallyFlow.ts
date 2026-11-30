@@ -1,4 +1,6 @@
 import type { Draft } from "./tallyApi.ts";
+import { booksStoragePrefix, savedBooksCachePrefix } from "./booksWorkspace.ts";
+import { invalidate } from "./cache.ts";
 
 const messages: Record<string, string> = {
   AI_SUGGESTED: "AI suggests this ledger. Please check it.",
@@ -61,4 +63,13 @@ export const sampleBankCsv = `Date,Narration,Debit,Credit
 const tokenKey = "taxsetu-tally-token";
 export function getToken(): string { try { return sessionStorage.getItem(tokenKey) ?? ""; } catch { return ""; } }
 export function setToken(token: string): void { try { sessionStorage.setItem(tokenKey, token); } catch { /* Storage may be blocked; this tab can still sign in. */ } }
-export function clearToken(): void { try { sessionStorage.removeItem(tokenKey); } catch { /* Storage may be unavailable. */ } }
+export function clearToken(): void {
+  invalidate(savedBooksCachePrefix);
+  try {
+    sessionStorage.removeItem(tokenKey);
+    for (let i = sessionStorage.length - 1; i >= 0; i--) {
+      const key = sessionStorage.key(i);
+      if (key?.startsWith(booksStoragePrefix)) sessionStorage.removeItem(key);
+    }
+  } catch { /* Storage may be unavailable. */ }
+}
