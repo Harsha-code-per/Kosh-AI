@@ -1,22 +1,9 @@
 "use client";
 import type { MouseEvent } from "react";
 
-let routeCommitted: (() => void) | undefined;
-export function finishViewNavigation() { routeCommitted?.(); }
-export function navigateView(href: string, navigate: () => void) {
-  if (href !== window.location.pathname && typeof document.startViewTransition === "function" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    routeCommitted?.();
-    const transition = document.startViewTransition(() => new Promise<void>(resolve => {
-      const finish = () => { clearTimeout(timeout); if (routeCommitted === commit) routeCommitted = undefined; resolve(); };
-      const commit = () => requestAnimationFrame(finish);
-      const timeout = setTimeout(finish, 3000);
-      routeCommitted = commit;
-      navigate();
-    }));
-    void transition.finished.catch(() => {});
-  } else navigate();
-}
-export function transitionLink(event: MouseEvent<HTMLAnchorElement>, navigate: () => void) {
-  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.currentTarget.target === "_blank") return;
-  if (typeof document.startViewTransition === "function" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) { event.preventDefault(); navigateView(new URL(event.currentTarget.href).pathname, navigate); }
-}
+/** Navigation is plain client-side routing. A view-transition wrapper used to sit here; it held the old page on screen until the
+ * route committed (up to its 3 s timeout) and measured 100 to 1,200 ms slower per click, so pages now switch immediately. */
+export function finishViewNavigation() {}
+export function navigateView(_href: string, navigate: () => void) { navigate(); }
+/** Left as a no-op so links keep their native behaviour: Next's <Link> already routes on the client and prefetches. */
+export function transitionLink(_event: MouseEvent<HTMLAnchorElement>, _navigate: () => void) {}
