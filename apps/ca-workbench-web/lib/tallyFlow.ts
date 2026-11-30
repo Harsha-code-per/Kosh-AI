@@ -1,6 +1,7 @@
 import { invalidate } from "./cache.ts";
 import { clearTallyDrafts, tallyCachePrefix } from "./tallyDrafts.ts";
 import type { Draft } from "./tallyApi.ts";
+import { booksStoragePrefix, savedBooksCachePrefix } from "./booksWorkspace.ts";
 
 const messages: Record<string, string> = {
   AI_SUGGESTED: "AI suggests this ledger. Please check it.",
@@ -68,6 +69,13 @@ export function clearToken(token = getToken()): void {
   clearTallyDrafts(token);
   clearTallyDrafts("");
   invalidate(tallyCachePrefix(token));
-  try { sessionStorage.removeItem(tokenKey); } catch { /* Storage may be unavailable. */ }
+  invalidate(savedBooksCachePrefix);
+  try {
+    sessionStorage.removeItem(tokenKey);
+    for (let i = sessionStorage.length - 1; i >= 0; i--) {
+      const key = sessionStorage.key(i);
+      if (key?.startsWith(booksStoragePrefix)) sessionStorage.removeItem(key);
+    }
+  } catch { /* Storage may be unavailable. */ }
   if (typeof window !== "undefined") window.dispatchEvent(new Event(tallySignOutEvent));
 }

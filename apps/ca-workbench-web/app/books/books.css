@@ -1,0 +1,22 @@
+.books-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 8px 0;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.books-list-skeleton {
+  background: var(--tint);
+  border-radius: 6px;
+  height: 32px;
+  max-width: 32rem;
+}
+
+.books-saved-loading {
+  min-height: 0;
+}

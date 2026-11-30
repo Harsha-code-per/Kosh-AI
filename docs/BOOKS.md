@@ -3,6 +3,12 @@
 Code: `taxsetu_engine/single_entry.py` (+ `se_rules.py`), API `taxsetu_api/books_routes.py`, UI `apps/ca-workbench-web/app/books`.
 Everything is deterministic Python `Decimal`; no AI is involved in the accounting. A practising CA must review the output before it is relied on.
 
+## UI
+- `/books` (Notebook) edits and converts the draft, with examples, figures and CSV import.
+- `/books/summary` (At a glance) shows key figures, and `/books/statements` (Statements) shows accounts by entity type.
+- `/books/ledgers` (Ledgers and trial balance) and `/books/journal` (Journal) show the postings and totals.
+- `/books/checks` (Checks) shows checks and review questions. `/books/saved` (My books) manages saved periods and Tally staging.
+
 ## Why conversion is needed
 A cash book records only money in and money out. It does not record credit sales, credit purchases, stock, what is owed or owned, expenses not yet paid, or depreciation.
 Those must be **derived** from year-end figures the owner can give (what customers owe, what is owed to suppliers, unsold stock) and posted as proper journal entries.
