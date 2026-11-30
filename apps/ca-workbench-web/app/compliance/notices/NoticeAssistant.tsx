@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useAssistantFacts, useWorkbenchLanguage } from "../../../lib/assistantContext";
 import type { AssistantFacts } from "../../../lib/assistantFacts";
 import { COMPLIANCE, fillCompliance } from "../../../lib/complianceText";
+import { downloadIcs } from "../../../lib/export/downloadIcs";
 import { decimalPaise } from "../../../lib/money";
 import { NOTICE_TEXT } from "../../../lib/noticeText";
 import { classifyNotice } from "../../../lib/notices/classify";
@@ -62,9 +63,23 @@ export function NoticeAssistant() {
   const sourceLabel = due && deadlineSource(t, due.source, correctedDeadline);
   const firstAmount = details?.amounts?.[0];
   const sorted = [...tracker].sort((a, b) => (a.dueDate ?? "9999-99-99").localeCompare(b.dueDate ?? "9999-99-99") || a.id - b.id);
+  const calendarEvents = sorted.flatMap(row => {
+    if (!row.calendarId || !row.dueDate || row.dueDate === "9999-12-31") return [];
+    const form = row.type === "unknown" ? noticeGuidance(row.type, lang).title : row.type;
+    return [{
+      id: `notice-${row.calendarId}`, date: row.dueDate, form, summary: `${form} · ${t.deadline}`,
+      period: row.period, source: [row.source ? t[row.source] : t.unknownDeadlineSource, row.edited && t.corrected].filter(Boolean).join(" · "),
+      detail: row.reference && `${t.reference} · ${row.reference}`, categories: [t.tracker],
+    }];
+  });
 
   useEffect(() => {
-    try { setTracker(readTracker()); } catch { setStorageError(true); }
+    try {
+      const stored = readTracker();
+      const migrated = stored.map(row => row.calendarId ? row : { ...row, calendarId: crypto.randomUUID() });
+      setTracker(migrated);
+      if (migrated.some((row, index) => row !== stored[index])) saveTracker(migrated);
+    } catch { setStorageError(true); }
   }, []);
 
   useEffect(() => {
@@ -115,8 +130,10 @@ export function NoticeAssistant() {
   function track() {
     if (!analysis) return;
     const id = analysis.trackedId ?? Math.max(0, ...tracker.map(row => row.id)) + 1;
+    const calendarId = tracker.find(row => row.id === id)?.calendarId ?? crypto.randomUUID();
     updateTracker([...tracker.filter(row => row.id !== id), {
-      id, type: analysis.classification.type, reference: analysis.details.reference,
+      id, calendarId, type: analysis.classification.type, reference: analysis.details.reference,
+      period: analysis.details.taxPeriod ?? analysis.details.financialYear,
       dueDate: due?.dueDate, source: due?.source, edited: correctedDeadline,
     }]);
     setAnalysis({ ...analysis, trackedId: id });
@@ -237,7 +254,14 @@ export function NoticeAssistant() {
     </>}
 
     <section className="panel" aria-labelledby="notice-tracker">
-      <div className="panel-heading"><h2 id="notice-tracker" ref={trackerHeading} tabIndex={-1}>{t.tracker}</h2></div>
+      <div className="panel-heading"><h2 id="notice-tracker" ref={trackerHeading} tabIndex={-1}>{t.tracker}</h2>
+        <div className="no-print">
+          <button type="button" disabled={!calendarEvents.length}
+            aria-describedby={!calendarEvents.length ? "notice-export-empty" : undefined}
+            onClick={() => downloadIcs(`kosh-notices-${asOf.slice(0, 7)}.ics`, calendarEvents, 3)}>{t.addToCalendar}</button>
+          {!calendarEvents.length && <small id="notice-export-empty">{t.noCalendarExport}</small>}
+        </div>
+      </div>
       <div className="panel-body">
         {sorted.length === 0 ? <p className="muted">{t.empty}</p> :
           <div className="table-region notice-table">

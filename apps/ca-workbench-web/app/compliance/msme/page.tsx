@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { PrintButton, PrintFooter, PrintMetadata } from "../../../components/app/PrintButton";
 import { useAssistantFacts, useWorkbenchLanguage } from "../../../lib/assistantContext";
 import type { AssistantFacts } from "../../../lib/assistantFacts";
 import { addMonths, financialYearEnd } from "../../../lib/compliance/dates";
@@ -79,11 +80,13 @@ export default function MsmePage() {
 
   return <div className="compliance" lang={lang}>
     <header className="page-heading"><div>
-      <h1>{t.msmeTitle}</h1><span className="chip neutral">{t.demo}</span>
+      <h1>{t.msmeTitle}</h1><span className="chip neutral no-print">{t.demo}</span>
+      <PrintMetadata source={t.demo} />
+      <p className="print-only">{fillCompliance(t.asOf, { date: displayDate(asOf, lang) })}</p>
       <p className="muted">Section 43B(h) · MSMED Act §15</p><p className="footnote">{t.caveat}</p>
-    </div><label>{t.asOfInput}<input type="date" value={asOf} min="1901-01-01" max="9998-12-31" onChange={event => {
+    </div><div className="export-heading-actions no-print"><label>{t.asOfInput}<input type="date" value={asOf} min="1901-01-01" max="9998-12-31" onChange={event => {
       if (validAssessmentDate(event.target.value)) saveSession({ ...session, asOf: event.target.value });
-    }} /></label></header>
+    }} /></label><PrintButton /></div></header>
 
     <section className="panel risk-banner" aria-labelledby="risk-heading">
       <div className="panel-heading">
@@ -94,11 +97,11 @@ export default function MsmePage() {
           <p className="footnote">{t.projection}</p>
         </div>
         <div className="risk-controls">
-          <label>{t.financialYearEnd}<select value={year} onChange={event => setYear(event.target.value as typeof year)}>
+          <label className="no-print">{t.financialYearEnd}<select value={year} onChange={event => setYear(event.target.value as typeof year)}>
             <option value="current">{displayDate(currentCutoff, lang)}</option>
             <option value="previous">{displayDate(previousCutoff, lang)}</option>
           </select></label>
-          <label>{t.taxRate}<input inputMode="decimal" maxLength={6} value={taxRate} aria-invalid={!hasTaxRate}
+          <label className="no-print">{t.taxRate}<input inputMode="decimal" maxLength={6} value={taxRate} aria-invalid={!hasTaxRate}
             aria-describedby={hasTaxRate ? undefined : "tax-rate-error"} onChange={event => setTaxRate(event.target.value)} /></label>
           {!hasTaxRate && <p className="error-text" id="tax-rate-error">{t.rateError}</p>}
           <dl className="compliance-results" aria-live="polite">
@@ -160,5 +163,6 @@ export default function MsmePage() {
           </table>
         </div>}
     </section>
+    <PrintFooter />
   </div>;
 }

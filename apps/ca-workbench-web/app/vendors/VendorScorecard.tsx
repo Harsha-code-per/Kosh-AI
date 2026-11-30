@@ -1,6 +1,7 @@
 "use client";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { PrintButton, PrintFooter, PrintMetadata } from "../../components/app/PrintButton";
 import { useAssistantFacts, useWorkbenchLanguage } from "../../lib/assistantContext";
 import type { AssistantFact, AssistantFacts } from "../../lib/assistantFacts";
 import { readDataSource, saveDataSource, useImportRun } from "../../lib/importer/sessionRun";
@@ -63,17 +64,21 @@ export function VendorScorecard() {
 
   return <div lang={lang}>
     <section className="page-heading">
-      <div><p className="eyebrow">{usingMine ? source.uploaded : t.demo}</p><h1>{t.title}</h1><p className="muted">{t.description}</p></div>
-      {result && <label>{source.dataSource}<select value={mine ? "mine" : "demo"} onChange={event => {
-        const next = event.target.value === "mine";
-        setMine(next); saveDataSource(next); setOpen(null); setDraft(null); setCopyState(null); setLimit(25);
-      }}><option value="demo">{source.demo}</option><option value="mine">{source.mine}</option></select></label>}
+      <div><p className="eyebrow no-print">{usingMine ? source.uploaded : t.demo}</p><h1>{t.title}</h1>
+        <PrintMetadata source={usingMine ? source.uploaded : t.demo} /><p className="muted">{t.description}</p></div>
+      <div className="export-heading-actions no-print">
+        {result && <label>{source.dataSource}<select value={mine ? "mine" : "demo"} onChange={event => {
+          const next = event.target.value === "mine";
+          setMine(next); saveDataSource(next); setOpen(null); setDraft(null); setCopyState(null); setLimit(25);
+        }}><option value="demo">{source.demo}</option><option value="mine">{source.mine}</option></select></label>}
+        <PrintButton />
+      </div>
     </section>
     <section className="summary" aria-label={t.title}>
       {[[t.tracked, vendors.length], [t.atRisk, formatMoney(itcAtRisk)], [t.highRisk, highRisk], [t.clients, clientsAffected]].map(([label, value], i) =>
         <div className={`tile tile-${i}`} key={label}><span>{label}</span><strong className={i === 1 ? "amount" : undefined}>{value}</strong></div>)}
     </section>
-    {draft && <section className={`panel exceptions ${styles.draft}`} aria-labelledby="vendor-draft">
+    {draft && <section className={`panel exceptions no-print ${styles.draft}`} aria-labelledby="vendor-draft">
       <h2 id="vendor-draft">{t.draft} · {draft.name}</h2><p>{t.draftOnly}</p>
       <textarea ref={draftText} aria-labelledby="vendor-draft" readOnly rows={6} value={reminder} />
       <button type="button" onClick={() => void copyReminder()}>{t.copy}</button>
@@ -90,7 +95,7 @@ export function VendorScorecard() {
       {visible.length ? <div className={`table-region ${styles.table}`} role="region" aria-labelledby="vendor-ranking" tabIndex={0}>
         <table><caption className="sr-only">{t.ranking}</caption><thead><tr>
           <th scope="col">{t.vendor}</th><th scope="col">{t.invoices}</th><th scope="col">{t.taxable}</th><th scope="col">{t.tax}</th>
-          <th scope="col" aria-sort="descending">{t.atRisk}</th><th scope="col">{t.score}</th><th scope="col">{t.actions}</th>
+          <th scope="col" aria-sort="descending">{t.atRisk}</th><th scope="col">{t.score}</th><th scope="col" className="no-print">{t.actions}</th>
         </tr></thead><tbody>{visible.slice(0, limit).map(vendor => {
           const [chip, icon] = tierChips[vendor.tier];
           const expanded = open === vendor.gstin;
@@ -105,7 +110,7 @@ export function VendorScorecard() {
               <td><span className={`chip ${chip}`}><span aria-hidden="true">{icon} </span>{t[vendor.tier]}</span>
                 <div className={styles.score}><meter min={0} max={100} value={vendor.score} aria-label={t.score} /> <span aria-hidden="true">{vendor.score}/100</span></div>
               </td>
-              <td>{vendor.affectedClients.length > 0 && <div className={styles.actions}>
+              <td className="no-print">{vendor.affectedClients.length > 0 && <div className={styles.actions}>
                 <button type="button" aria-expanded={expanded} aria-controls={detailId} aria-label={`${t.details} · ${vendor.name}`} onClick={() => setOpen(expanded ? null : vendor.gstin)}>
                   <span aria-hidden="true">{expanded ? "▾" : "▸"} </span>{t.clients} ({vendor.affectedClients.length})
                 </button>
@@ -126,5 +131,6 @@ export function VendorScorecard() {
       </div> : <p className="empty" role="status">{t.none}</p>}
     </section>
     <p className="footnote">{t.formula}</p>
+    <PrintFooter />
   </div>;
 }

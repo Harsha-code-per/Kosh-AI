@@ -7,6 +7,7 @@ import { useAssistantFacts } from "../../lib/assistantContext";
 import { booksFacts } from "../../lib/assistantFacts";
 import type { Conversion, EntityType } from "../../lib/booksApi";
 import { booksEmptyState } from "../../lib/booksWorkspace";
+import { PrintButton, PrintFooter, PrintMetadata } from "../app/PrintButton";
 import { BooksHeading, useBooks } from "./BooksContext";
 
 const sections = {
@@ -37,7 +38,9 @@ export function BooksResults({ title, section }: { title: string; section: keyof
   }
 
   return <>
-    <BooksHeading title={title} />
+    <BooksHeading title={title} actions={section !== "checks" && <PrintButton />}>
+      {section !== "checks" && <PrintMetadata />}
+    </BooksHeading>
     {report ? <section className="panel tally-step" aria-labelledby="books-report-heading">
       <h2 id="books-report-heading">Your proper books</h2>
       <button onClick={() => void download(report.result)}>Download as spreadsheet</button>
@@ -46,5 +49,6 @@ export function BooksResults({ title, section }: { title: string; section: keyof
       <p>{empty.message}</p>
       <Link className="button-link" href={empty.href}>{empty.action}</Link>
     </section>}
+    {section !== "checks" && <PrintFooter />}
   </>;
 }

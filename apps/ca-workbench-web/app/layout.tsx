@@ -3,6 +3,7 @@ import { Fraunces, Instrument_Sans, Noto_Sans_Devanagari, Noto_Sans_Kannada } fr
 import { Shell } from "../components/Shell";
 import "./globals.css";
 import "./shell.css";
+import "./print.css";
 
 const display = Fraunces({ subsets: ["latin"], variable: "--f-display", axes: ["opsz", "SOFT"], display: "swap" });
 const text = Instrument_Sans({ subsets: ["latin"], variable: "--f-text", display: "swap" });
