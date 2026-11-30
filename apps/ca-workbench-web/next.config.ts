@@ -27,6 +27,10 @@ const config: NextConfig = {
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${process.env.TAXSETU_API ?? "https://taxsetu-ai.vercel.app"}/api/:path*` }];
   },
+  async redirects() {
+    // The bare address is the public front door: visitors without the sign-in flag cookie see the landing page.
+    return [{ source: "/", missing: [{ type: "cookie" as const, key: "kosh-auth" }], destination: "/welcome", permanent: false }];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

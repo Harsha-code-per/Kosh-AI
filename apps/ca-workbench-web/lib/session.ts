@@ -7,7 +7,13 @@ export function tokenExpiry(token: string): number {
 }
 export function isLive(token: string, now = Date.now()): boolean { return !!token && tokenExpiry(token) > now; }
 /** One sign-in for the whole workbench: the same token the Tally and Books pages already read, plus who is signed in. */
+/** A non-secret flag cookie (no token) so the server can send visitors who are not signed in to the landing page instead of the sign-in page. */
+export const AUTH_FLAG = "kosh-auth";
+function flag(on: boolean): void {
+  try { document.cookie = `${AUTH_FLAG}=${on ? "1" : ""}; Path=/; Max-Age=${on ? 8 * 3600 : 0}; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`; } catch { /* no document (tests) or cookies blocked */ }
+}
 export function saveSession(token: string, user: SessionUser): void {
+  flag(true);
   setToken(token);
   try { sessionStorage.setItem(userKey, JSON.stringify(user)); } catch { /* storage blocked: this tab still holds the token in memory of the page that set it */ }
 }
@@ -17,6 +23,7 @@ export function currentSession(now = Date.now()): { token: string; user: Session
   try { const user = JSON.parse(sessionStorage.getItem(userKey) ?? "null"); return { token, user: user && typeof user.name === "string" ? user : null }; } catch { return { token, user: null }; }
 }
 export function endSession(): void {
+  flag(false);
   clearToken();
   try { sessionStorage.removeItem(userKey); } catch { /* storage unavailable */ }
 }

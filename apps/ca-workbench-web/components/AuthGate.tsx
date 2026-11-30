@@ -9,7 +9,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   const publicPage = path === "/signin" || path === "/signup" || path === "/welcome" || path === "/privacy" || path === "/terms";
   const [signedIn, setSignedIn] = useState(false);
   useEffect(() => {
-    const check = () => { const ok = !!currentSession(); setSignedIn(ok); if (!ok && !publicPage) router.replace("/signin"); };
+    const check = () => { const ok = !!currentSession(); setSignedIn(ok); if (!ok && !publicPage) router.replace(path === "/" ? "/welcome" : "/signin"); };
     check();
     window.addEventListener("focus", check);
     return () => window.removeEventListener("focus", check);
