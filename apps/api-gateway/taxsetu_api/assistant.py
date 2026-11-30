@@ -64,7 +64,7 @@ ACTION_PREFIX = re.compile(
     r"(?:please |kindly |(?:can|could|would|will) you |help me |(?:how (?:do i|to)|i (?:want|need) (?:you )?to) )*"
 )
 ACTION_PHRASE = re.compile(
-    r"(?<!\S)(?:(?:file|pay|submit|change|delete|भुगतान|दाखिल|जमा|बदल|डिलीट|हटा)"
+    r"(?<!\S)(?:(?:file|pay|submit|change|delete|भुगतान|दाखिल|फाइल|फ़ाइल|जमा|बदल|डिलीट|हटा)"
     r" (?:kar do|karo|kar dijiye|कर दो|करो|कर दें|कर दीजिए|maadi|madi|ಮಾಡಿ)"
     r"|ಬದಲಿಸಿ|ಅಳಿಸಿ|ಸಲ್ಲಿಸಿ|ಪಾವತಿಸಿ|बदलो|हटाओ)(?!\S)"
 )

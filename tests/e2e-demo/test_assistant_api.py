@@ -231,3 +231,10 @@ def test_script_only_hindi_and_kannada_questions_match_and_unrelated_facts_stay_
     assert used("ನಾನು ಎಷ್ಟು ತೆರಿಗೆ ಕಟ್ಟಬೇಕು", "kn") == ["tax"]
     assert used("how much tax do I owe", "en") == ["tax"]
     assert used("when is the due date", "en") == ["due"]
+
+
+def test_hindi_file_it_request_is_refused():
+    from taxsetu_api import assistant
+
+    out = assistant.rules_answer(assistant.AskIn(question="मेरी रिटर्न फाइल कर दो", locale="hi", facts=_facts()))
+    assert out.used == [] and out.answer == assistant.COPY["hi"][2]
