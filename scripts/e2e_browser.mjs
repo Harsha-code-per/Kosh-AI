@@ -403,7 +403,7 @@ function createPageContext(cdp, { baseUrl, apiUrl, signal }) {
     const activeSignal = ignoreSignal ? undefined : signal;
     const res = await cdp.send(
       "Runtime.evaluate",
-      { expression, returnByValue: true, awaitPromise },
+      { expression: typeof expression === "function" ? `(${expression.toString()})()` : expression, returnByValue: true, awaitPromise },
       activeSignal,
     );
     if (res?.exceptionDetails) {
