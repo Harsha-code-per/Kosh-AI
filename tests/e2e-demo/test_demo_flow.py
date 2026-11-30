@@ -97,8 +97,8 @@ def test_recon_details_and_audit(client):
     expected = [
         ("EXACT", "Matches GSTR-2B"),
         ("FUZZY", "Invoice number differs slightly (2 characters) but GSTIN and amounts match"),
-        ("MISMATCH", "Tax differs by ₹-20.01"),
-        ("MISMATCH", "Taxable value differs by ₹10.25"),
+        ("MISMATCH", "Tax differs by ₹20.01 (your register is lower)"),
+        ("MISMATCH", "Taxable value differs by ₹10.25 (your register is higher)"),
         ("MISMATCH", "Taxable value and tax differ"),
         ("MISMATCH", "Place of supply differs"),
         ("MISSING_2B", "Not found in GSTR-2B for this supplier"),

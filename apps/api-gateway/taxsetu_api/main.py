@@ -33,6 +33,11 @@ encoders.encoders_by_class_tuples = encoders.generate_encoders_by_class_tuples(e
 RECON_PATH = "/api/v1/gst/{gstin}/reconcile-2b"
 
 
+def _side(diff) -> str:
+    """Which way an amount differs, from the buyer's point of view (purchase register minus GSTR-2B)."""
+    return "your register is lower" if diff < 0 else "your register is higher"
+
+
 def _recon_reason(status: str, invoice: recon.Inv, matched: recon.Inv | None) -> str:
     if matched is None:
         return "Not found in GSTR-2B for this supplier"
@@ -40,16 +45,16 @@ def _recon_reason(status: str, invoice: recon.Inv, matched: recon.Inv | None) ->
         return "Matches GSTR-2B"
     if status == "FUZZY":
         distance = recon.levenshtein(recon.norm_inv(invoice.inv_no), recon.norm_inv(matched.inv_no))
-        return f"Invoice number differs slightly ({distance} characters) but GSTIN and amounts match"
+        return f"Invoice number differs slightly ({distance} character{'' if distance == 1 else 's'}) but GSTIN and amounts match"
 
     taxable_differs = r2(invoice.taxable) != r2(matched.taxable)
     tax_differs = r2(invoice.tax) != r2(matched.tax)
     if taxable_differs and tax_differs:
         return "Taxable value and tax differ"
     if taxable_differs:
-        return f"Taxable value differs by ₹{r2(invoice.taxable - matched.taxable):.2f}"
+        return f"Taxable value differs by ₹{abs(r2(invoice.taxable - matched.taxable)):.2f} ({_side(invoice.taxable - matched.taxable)})"
     if tax_differs:
-        return f"Tax differs by ₹{r2(invoice.tax - matched.tax):.2f}"
+        return f"Tax differs by ₹{abs(r2(invoice.tax - matched.tax)):.2f} ({_side(invoice.tax - matched.tax)})"
     return "Place of supply differs"
 
 
