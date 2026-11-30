@@ -39,13 +39,13 @@ test("drafts round-trip by token and signing out removes the current workspace",
     writeTallyDrafts("owner-a", saved);
     writeTallyDrafts("", { ...emptyTallyDrafts(), text: "Demo" });
     assert.deepEqual(readTallyDrafts("owner-a"), saved);
-    assert.deepEqual(readTallyDrafts("owner-b"), emptyTallyDrafts());
+    assert.deepEqual(readTallyDrafts("owner-b"), { ...emptyTallyDrafts(), mode: "connected" });      // a signed-in user starts Connected
     assert.equal(readTallyDrafts("").text, "Demo");
 
     put(tallyCachePrefix("owner-a") + "batches", [pending]);
     setToken("owner-a");
     clearToken();
-    assert.deepEqual(readTallyDrafts("owner-a"), emptyTallyDrafts());
+    assert.deepEqual(readTallyDrafts("owner-a"), { ...emptyTallyDrafts(), mode: "connected" });
     assert.deepEqual(readTallyDrafts(""), emptyTallyDrafts());
     assert.equal(peek(tallyCachePrefix("owner-a") + "batches"), undefined);
     assert.equal(storage.size, 0);
@@ -60,7 +60,7 @@ test("draft storage can be unavailable", () => {
   Object.defineProperty(globalThis, "sessionStorage", { configurable: true, get() { throw new Error("Storage blocked"); } });
   try {
     assert.doesNotThrow(() => writeTallyDrafts("owner", emptyTallyDrafts()));
-    assert.deepEqual(readTallyDrafts("owner"), emptyTallyDrafts());
+    assert.deepEqual(readTallyDrafts("owner"), { ...emptyTallyDrafts(), mode: "connected" });
     assert.doesNotThrow(() => clearToken("owner"));
   } finally {
     if (descriptor) Object.defineProperty(globalThis, "sessionStorage", descriptor);

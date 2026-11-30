@@ -24,6 +24,7 @@ const draftKey = (token: string) => `tally-drafts:${scope(token)}`;
 
 export function readTallyDrafts(token: string): TallyDrafts {
   const empty = emptyTallyDrafts();
+  if (token) empty.mode = "connected";      // a live workbench sign-in already is the connection; Demo stays a deliberate choice on the Setup page
   try {
     const saved = JSON.parse(sessionStorage.getItem(draftKey(token)) ?? "null") as TallyDrafts | null;
     if (saved && (saved.mode === "demo" || saved.mode === "connected") && Array.isArray(saved.batch)) {
