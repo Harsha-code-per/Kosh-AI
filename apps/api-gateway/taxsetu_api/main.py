@@ -9,13 +9,15 @@ from decimal import Decimal
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 from taxsetu_engine import ewb, gst, itr, recon, refund
 
 from fastapi import encoders
 
-from . import auth, books_routes, books_store, demo, gsp_live, login, store, tally_routes, tally_store
+from . import auth, books_routes, books_store, demo, gsp_live, login, store, tally_routes, tally_store, users
 from .hitl import HitlGate
 from .portal import PortalError
 
@@ -34,9 +36,19 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
     if gsp is None and (cfg := gsp_live.GspConfig.from_env()) is not None:
         gsp = gsp_live.GspSessions(cfg, store=gsp_live.PgSessionStore(drafts.pg, secret) if drafts is not None else None)                       # live GST portal access only when the GSP credentials are configured
     gate = HitlGate(secret, audit=audit, drafts=drafts, portal=gsp_live.LivePortalProvider(secret, gsp) if gsp else None)
+    user_store = users.MemoryUsers(gate.audit) if drafts is None else users.PgUsers(drafts.pg, gate.audit)
+    memory_tenants = {login.DEMO_TENANT}
     app = FastAPI(title="Kosh AI API", version="0.1.0")
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(request, exc):
+        if request.url.path in ("/api/v1/auth/login", "/api/v1/auth/users"):
+            # Validation errors may include the submitted password, even for a whole-body error.
+            return JSONResponse({"detail": [{k: error[k] for k in ("loc", "msg", "type")} for error in exc.errors()]},
+                                status_code=422)
+        return await request_validation_exception_handler(request, exc)
+
     if drafts is not None:
-        from fastapi.responses import JSONResponse
         from psycopg.errors import ForeignKeyViolation
 
         @app.exception_handler(ForeignKeyViolation)
@@ -77,19 +89,30 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
 
     def tenant_exists(tenant_id: str) -> bool:
         if drafts is None:
-            return True                     # in-memory mode has no tenant table
+            return tenant_id in memory_tenants
         with drafts.pg.tx(tenant_id) as c:
             return c.execute("SELECT 1 FROM tenants WHERE tenant_id = %s", (tenant_id,)).fetchone() is not None
 
     @app.post("/api/v1/auth/dev-token", tags=["auth"])
     def dev_token(b: DevTokenIn, x_admin_key: str = Header(default="")):
-        """Stopgap login until WhatsApp/mobile OTP exists: whoever holds TAXSETU_ADMIN_KEY can mint a 12 h token. Disabled when unset."""
+        """Admin-key token for development. Disabled when the key is unset."""
         admin_only(x_admin_key)
-        if not tenant_exists(b.tenant_id):
+        if drafts is not None and not tenant_exists(b.tenant_id):
             raise HTTPException(404, "unknown tenant: create it first with POST /api/v1/auth/tenants")
         return {"token": auth.encode({"tenant_id": b.tenant_id, "role": b.role}, secret, ttl_s=12 * 3600), "expires_in_s": 12 * 3600}
 
-    login.mount(app, secret=secret, tenant_exists=tenant_exists)
+    login.mount(app, secret=secret, tenant_exists=tenant_exists, user_store=user_store)
+
+    @app.post("/api/v1/auth/users", status_code=201, tags=["auth"])
+    def create_user(b: users.UserIn, x_admin_key: str = Header(default="")):
+        admin_only(x_admin_key)
+        tid = str(b.tenant_id)
+        if not tenant_exists(tid):
+            raise HTTPException(404, "unknown tenant: create it first with POST /api/v1/auth/tenants")
+        user_id = user_store.create(tid, b.username, b.display_name, b.role, users.hash_password(b.password.get_secret_value()))
+        if user_id is None:
+            raise HTTPException(409, "username already exists")
+        return {"user_id": user_id, "tenant_id": tid, "username": b.username, "display_name": b.display_name, "role": b.role}
 
     class TenantIn(BaseModel):
         legal_name: str = Field(min_length=2, max_length=120)
@@ -104,6 +127,8 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
             with drafts.pg.tx(tid) as c:      # RLS WITH CHECK: the row is only insertable for the tenant id set on this transaction
                 c.execute("INSERT INTO tenants (tenant_id, legal_name, entity_type) VALUES (%s, %s, %s)", (tid, b.legal_name.strip(), b.entity_type))
         gate.audit.append(tid, "ADMIN", "TENANT_CREATED", legal_name=b.legal_name.strip(), entity_type=b.entity_type)
+        if drafts is None:
+            memory_tenants.add(tid)
         return {"tenant_id": tid, "legal_name": b.legal_name.strip(), "entity_type": b.entity_type}
 
     @app.get("/health")
