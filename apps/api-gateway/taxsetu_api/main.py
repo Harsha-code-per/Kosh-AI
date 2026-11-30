@@ -20,7 +20,7 @@ from taxsetu_engine.money import r2
 
 from fastapi import encoders
 
-from . import assistant, auth, books_routes, books_store, demo, gsp_live, login, store, tally_routes, tally_store, users
+from . import assistant, auth, books_routes, books_store, demo, gsp_live, login, store, tally_routes, tally_store, users, workspace_routes, workspace_store
 from .hitl import HitlGate
 from .portal import PortalError
 from .security_headers import SecurityHeadersMiddleware
@@ -373,6 +373,7 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
     tally_routes.mount(app, secret=secret, gate=gate, who=who, need=need,
                        tally=tally_store.MemoryTally() if drafts is None else tally_store.PgTally(drafts.pg))
     books_routes.mount(app, gate=gate, need=need, books=books_store.MemoryBooks() if drafts is None else books_store.PgBooks(drafts.pg))
+    workspace_routes.mount(app, need=need, workspace=workspace_store.MemoryWorkspace(gate.audit) if drafts is None else workspace_store.PgWorkspace(drafts.pg, gate.audit))
     assistant.mount(app, need)
 
     @app.get("/api/v1/audit")

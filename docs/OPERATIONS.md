@@ -78,6 +78,19 @@ Neon supports point-in-time restore (instant branch/history restore) from the Ne
 
 ---
 
+## Workspace store
+
+Apply [`0009_workspace_docs.sql`](../infra/migrations/0009_workspace_docs.sql) once to Neon as the table owner before deploying the workspace API. The production API uses the tenant-scoped `taxsetu_app` role. Local instances without Postgres use memory.
+
+The API is available to signed-in OWNER, CA, and CLERK users. It accepts `import_run`, `notice`, `cash_scenario`, and `msme_invoice` as kinds. Document IDs must match `[A-Za-z0-9._:-]{1,64}`.
+
+- `GET /api/v1/workspace/{kind}` returns `{"docs":[...]}` with up to 100 entries, newest update first. Each entry has `doc_id`, `updated_at`, and `size_bytes`.
+- `GET /api/v1/workspace/{kind}/{doc_id}` returns `doc_id`, `kind`, `updated_at`, and `data`, or 404 when missing.
+- `PUT /api/v1/workspace/{kind}/{doc_id}` upserts `{"data": {...}}` and returns `doc_id`, `updated_at`, and `size_bytes`. The size is measured as compact UTF-8 JSON. Data above 2,097,152 bytes returns 413. Invalid inputs return 422. A tenant with 100 documents of a kind can update existing documents. New documents of that kind return 409.
+- `DELETE /api/v1/workspace/{kind}/{doc_id}` returns 204, including when the document is already missing.
+
+Save and delete audit events record the kind and document ID with the standard audit fields.
+
 ## Security headers
 
 ### Workbench (`apps/ca-workbench-web/next.config.ts`)
