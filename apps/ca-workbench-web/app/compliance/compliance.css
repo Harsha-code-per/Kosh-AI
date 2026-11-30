@@ -1,0 +1,64 @@
+.compliance { min-width: 0; }
+.compliance .page-heading { margin-bottom: 16px; }
+.compliance .page-heading h1 { margin-bottom: 4px; }
+.compliance .summary { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); margin-bottom: 20px; }
+.compliance .summary .tile,
+.compliance button { transition: none; transform: none; }
+.compliance.workspace-skeleton [aria-hidden="true"] { animation: none; }
+.compliance .panel-body { padding: 0 24px 20px; }
+.compliance-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 12px 16px;
+  align-items: flex-start;
+}
+.compliance-fields > label { min-width: 0; }
+.compliance label > input:not([type="checkbox"]),
+.compliance label > select { display: block; min-width: 0; width: 100%; margin: 4px 0 0; }
+.compliance .check-field { display: flex; gap: 10px; align-items: center; min-height: 44px; width: fit-content; }
+.compliance .check-field input { width: 22px; margin: 0 0 0 4px; }
+.compliance .compliance-controls { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; }
+.compliance .compliance-controls > label:not(.check-field) { min-width: min(100%, 12rem); }
+.compliance .compliance-controls + p { margin-top: 12px; }
+.compliance .risk-banner { border-inline-start: 4px solid var(--warning); }
+.compliance .risk-banner strong { display: block; font-size: clamp(1.3rem, 4vw, 2rem); overflow-wrap: anywhere; }
+.compliance .risk-banner .panel-heading { align-items: flex-start; }
+.compliance .risk-banner .panel-heading > * { min-width: 0; }
+.compliance .risk-controls { display: grid; gap: 10px; max-width: 100%; }
+.compliance .risk-controls .compliance-results { margin-top: 0; }
+.compliance .table-region { margin-top: 0; }
+.compliance .table-region table { min-width: 660px; }
+.compliance .table-region:focus-visible { outline-offset: -4px; }
+.compliance td details { white-space: normal; min-width: 12rem; }
+.compliance summary { width: fit-content; color: var(--accent); font-weight: 600; }
+.compliance table th, .compliance table td { padding: 10px 16px; }
+.compliance table tbody th { min-width: 12rem; overflow-wrap: anywhere; }
+.compliance-invoice-form { margin-bottom: 14px; }
+.compliance-invoice-form .primary { margin-top: 14px; white-space: normal; }
+.compliance-agenda { margin: 0; padding: 0; list-style: none; }
+.compliance-day { display: grid; grid-template-columns: minmax(8rem, 11rem) minmax(0, 1fr); border-top: 1px solid var(--border); }
+.compliance-day h3 { padding: 12px 16px; font-size: .875rem; background: var(--surface-alt); }
+.compliance-day h3 .chip { margin-top: 6px; }
+.compliance-day ul { list-style: none; padding: 0; }
+.compliance-day li { padding: 10px 16px; }
+.compliance-day li + li { border-top: 1px solid var(--border); }
+.compliance-agenda-heading { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.compliance-agenda-heading span { font-size: .8rem; }
+.compliance .client-list { display: flex; flex-wrap: wrap; column-gap: 16px; }
+.compliance .client-list li { border: 0; padding: 0; font-size: .8rem; }
+.compliance-results { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 16px 0 8px; }
+.compliance-results dt { color: var(--muted); font-weight: 600; font-size: .8rem; }
+.compliance-results dd { margin: 2px 0 0; font-weight: 700; overflow-wrap: anywhere; }
+.compliance-formulas { margin: 8px 0 0; padding-inline-start: 20px; }
+.compliance .error-text { color: var(--warning); }
+.compliance .compliance-calculator-link { margin: 0 0 16px; border: 1px solid var(--border); }
+@media (min-width: 1200px) {
+  .compliance-calendar-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 18px; align-items: flex-start; }
+  .compliance .compliance-calculator-link { display: none; }
+}
+@media (max-width: 560px) {
+  .compliance .panel-body { padding: 0 16px 16px; }
+  .compliance-day { grid-template-columns: minmax(0, 1fr); }
+  .compliance-day h3 { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+  .compliance-day h3 .chip { margin-top: 0; }
+}
