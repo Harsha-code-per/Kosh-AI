@@ -3,33 +3,56 @@
 # Kosh AI
 
 **An agentic compliance co-pilot for Indian micro-enterprises.**
-WhatsApp-first for the owner · multi-client workbench for the CA · a human OTP is the only thing that can file.
+Multi-client workbench for the CA · trilingual explanations for the owner · human OTP approval in a simulated filing workflow.
 
 [![tests](https://github.com/loktrishal-05/taxsetu-ai/actions/workflows/test.yml/badge.svg)](https://github.com/loktrishal-05/taxsetu-ai/actions/workflows/test.yml)
 ![python](https://img.shields.io/badge/python-3.10%2B-3776ab)
-![tests](https://img.shields.io/badge/tests-967%20passing-2ea44f)
 ![money](https://img.shields.io/badge/money-Decimal%20only-0b6b57)
-![filing](https://img.shields.io/badge/filing-human%20OTP%20only-b60205)
+![filing](https://img.shields.io/badge/filing-simulated-b60205)
 
 </div>
 
 > *Naming: the product is **Kosh AI**. The GitHub repository, the Vercel projects and the Python packages (`taxsetu_*`) keep their original `taxsetu` names so nothing breaks; only visible text was renamed.*
 >
 > **Problem statement 3.1.** A shop owner with a phone and a shoebox of bills should not need to understand GSTR-2B, Rule 37,
-> Section 194C or Circular 64/38 to stay compliant. Kosh AI reads the bills, does the arithmetic, chases the suppliers, drafts the
-> replies, and then **stops** — filing stays with the owner or a professional.
+> Section 194C or Circular 64/38 to stay compliant. The prototype prepares bills, reconciliations and reply drafts for review.
+> Filing is simulated and stays behind a person’s OTP approval.
 
 ![Sandbox storyline](docs/assets/storyline-1-ingestion.jpg)
+
+## Try it
+
+Open the [live workbench](https://taxsetu-workbench.vercel.app) and click **Demo admin: sign in with one click** on the sign-in page. The button signs you into the shared workspace with generated data. The [live FastAPI gateway](https://taxsetu-ai.vercel.app) also hosts the sandbox storyline. The [final demo script](docs/DEMO_SCRIPT.md) includes timed paths and local fallback material.
+
+## Workbench features and routes
+
+The sidebar has **22 destinations in six groups**.
+
+| Group | Features and routes |
+|-------|---------------------|
+| Overview | Clients exception matrix `/`. Open a client for GSTR-2B reconciliation at `/clients/[id]`. |
+| Compliance | Deadlines calendar and late fee/interest calculator `/compliance/calendar`, GST notices assistant `/compliance/notices`, MSME 45-day payments and s.43B(h) exposure `/compliance/msme`, vendor risk `/vendors`. |
+| Cash and funding | 13-week cash forecast `/cash/forecast`, invoice discounting/TReDS estimator `/cash/discounting`. |
+| Accounting | Notebook `/books`, Summary `/books/summary`, Statements `/books/statements`, Ledgers and trial balance `/books/ledgers`, Journal `/books/journal`, Checks `/books/checks`, My books `/books/saved`. |
+| Tally | Voucher entry `/tally`, Bank import `/tally/bank`, Approvals `/tally/approvals`, Setup `/tally/setup`, Connection `/tally/connection`. |
+| Insights | Owner view in English, Hindi and Kannada with read-aloud `/owner`, Impact model `/impact`, Audit trail with **Verify chain now** for owner and CA accounts `/audit`. |
+
+**Ask Kosh** is available throughout the workbench. Ask a typed or spoken question in English, Hindi or Kannada and listen using built-in browser speech. The rules fallback needs no model key. Model answers fall back to rules if they introduce a number absent from the screen’s figures. Ask Kosh refuses to file, pay or make changes. See the [assistant contract](docs/ASSISTANT.md).
+
+**Accounts and deployment.** The Next.js workbench and FastAPI run on Vercel with Neon Postgres, tenant row-level security and a hash-chained audit log. Admin-created accounts use scrypt passwords and a `SECURITY DEFINER` lookup from applied migration 0008. Production uses built-in rules and requires no Docker or model server. See [workbench sign-in](docs/AUTH.md).
 
 ---
 
 ## Contents
 
+* [Try it](#try-it)
+* [Workbench features and routes](#workbench-features-and-routes)
+
 1. [Design principles](#design-principles)
 2. [Architecture](#architecture)
 3. [The five agents](#the-five-agents)
 4. [Workflows](#workflows)
-5. [MCP server mesh](#mcp-server-mesh)
+5. [MCP mesh](#mcp-mesh)
 6. [Data model and tenant isolation](#data-model-and-tenant-isolation)
 7. [What the deterministic engine covers](#what-the-deterministic-engine-covers)
 8. [Security model](#security-model)
@@ -66,7 +89,7 @@ WhatsApp-first for the owner · multi-client workbench for the CA · a human OTP
 flowchart LR
   subgraph Channels
     WA["WhatsApp<br/>(owner, clerk, driver)"]
-    CA["CA workbench<br/>(Next.js, mock data)"]
+    CA["CA workbench<br/>(Next.js, live API)"]
   end
 
   subgraph Edge["API gateway (FastAPI)"]
@@ -123,7 +146,7 @@ gate, and the gate only moves when a human supplies a valid OTP.
 | MCP mesh | `packages/mcp-servers` | Eight tool/resource servers with a JSON-RPC 2.0 core and an air-gap name guard |
 | Agents | `packages/agents` | Five graph-shaped agents, an `Llm` protocol with a deterministic stub and a Claude adapter, a loop-capped graph runner |
 | Gateway | `apps/api-gateway` | FastAPI edge, JWT roles, WhatsApp webhook, HITL gate, mock portal, audit chain, optional Postgres store, sandbox storyline |
-| Workbench | `apps/ca-workbench-web` | Next.js 15 CA console: 80-client exception matrix, GSTR-2B diff viewer, Tally XML export (mock data, cannot file) |
+| Workbench | `apps/ca-workbench-web` | Next.js CA console with 22 sidebar destinations, generated client data, API-backed accounts, Books, Tally, Ask Kosh and tenant audit |
 | Infra | `infra/` | Postgres schema with row-level security, docker-compose (Postgres, Redis, MinIO) |
 
 ---
@@ -342,7 +365,7 @@ the MCP mesh and the approval gate on fake data and renders the result.
 
 ## API reference
 
-Paths below are relative to `/api/v1` unless they start with `/health` or `/`. All routes except `/`, `/health`, `/docs`, the sandbox storyline and the HMAC-signed WhatsApp webhook require a bearer JWT.
+Application paths below are relative to `/api/v1` unless already prefixed. The root, health, docs, webhook and public sandbox use their own access rules. Protected application routes use a bearer JWT, with an admin key for user provisioning.
 
 | Method | Path | Roles | Purpose |
 |--------|------|-------|---------|
@@ -350,6 +373,10 @@ Paths below are relative to `/api/v1` unless they start with `/health` or `/`. A
 | GET | `/health` | — | Liveness, store (`memory`/`postgres`), audit-chain validity |
 | GET | `/api/v1/demo/storyline` | — | Runs the whole flow on fake data, statelessly |
 | POST | `/webhooks/whatsapp` | HMAC | Signed, idempotent inbound messages |
+| GET | `/auth/demo-info` | Public | One-click account setup when demo login is enabled |
+| POST | `/auth/login` | Public | Exchange credentials for a workbench session |
+| POST | `/auth/users` | Admin key | Provision a user for an existing tenant |
+| POST | `/assistant/ask` | OWNER, CA, CLERK | Explain supplied screen facts |
 | POST | `/gst/{gstin}/reconcile-2b` | OWNER, CA | Deterministic 4-way reconciliation |
 | POST | `/ewb/generate-or-defend` | OWNER, CLERK, DRIVER | Stage an EWB or classify a MOV-07 defect |
 | POST | `/itr/{pan}/compute-and-stage` | OWNER, CA, EMPLOYEE | Presumptive income, routing, stage ITR |
@@ -360,6 +387,7 @@ Paths below are relative to `/api/v1` unless they start with `/health` or `/`. A
 | POST | `/gsp/otp` | OWNER, CA | Ask the GST portal to text the taxpayer's mobile an OTP (live mode only) |
 | POST | `/gsp/session` | OWNER, CA | Open the portal session with that OTP; sessions persist in Postgres |
 | GET | `/audit` | OWNER, CA | Tenant-scoped, hash-chained events |
+| GET | `/audit/verify` | OWNER, CA | Verify the tenant’s chain |
 
 **Approval OTP delivery.** With no live portal and no delivery channel configured (the demo), `/hitl/request-otp` echoes `mock_otp`. In live mode it never does: set `TAXSETU_OTP_WEBHOOK_URL` (https, optional `TAXSETU_OTP_WEBHOOK_TOKEN`) and the server posts the tenant, draft and OTP to your SMS/WhatsApp gateway; with no webhook it answers 503.
 
@@ -378,10 +406,10 @@ taxsetu-ai/
 │   └── tally-xml-bridge/           (reserved: TallyPrime bridge)
 ├── apps/
 │   ├── api-gateway/                FastAPI edge, HITL gate, mock portal, audit, sandbox
-│   ├── ca-workbench-web/           Next.js 15 CA console (mock client matrix), owner view, impact model, Tally and Books pages
+│   ├── ca-workbench-web/           Next.js workbench, compliance, cash, Books, Tally, Ask Kosh and Insights
 │   ├── tally-bridge/               Program for the customer PC: posts approved XML into TallyPrime (stdlib only)
 │   └── mock-gov-portals/           (planned) portal UIs
-├── infra/                          Postgres RLS migrations (0001 core ... 0006 books GST, 0007 GSP sessions), docker-compose
+├── infra/                          Postgres RLS migrations (0001 core ... 0007 GSP sessions, 0008 users), docker-compose
 ├── tests/                          unit · adversarial · e2e-demo · infra · mcp · agents
 ├── docs/                           PLAN.md, screenshots
 ├── index.py                        Vercel entrypoint
@@ -399,7 +427,7 @@ python -m venv .venv && source .venv/bin/activate        # Windows: .venv\Script
 pip install pytest httpx uvicorn fastapi "pydantic>=2" \
   -e packages/deterministic-tax-engine -e packages/mcp-servers -e packages/agents -e apps/api-gateway
 
-pytest tests -q                                           # 723 pass, 5 live-Tally tests skipped (Postgres tests skip if no database is reachable)
+pytest tests -q                                           # Postgres and live-Tally checks need those services
 uvicorn --factory taxsetu_api.main:create_app --port 8000 # then open http://localhost:8000
 ```
 
@@ -426,7 +454,7 @@ default exists only for local development.
 
 ### Signing in (evaluation build)
 **Open https://taxsetu-workbench.vercel.app** (public: no Vercel account is needed; Vercel's own login only guards the long preview-style addresses). The workbench opens on a **sign-in page**. Click **Demo admin**: the username and password fill in on screen and the sign-in carries on by itself, landing on the workbench as "Demo Admin · OWNER (demo)"
-(you can also type `demo.admin` / `Demo@2026`). One session is shared by the Clients, Books and Tally Assistant pages, and **Sign out** clears it.
+(you can also type `demo.admin` / `Demo@2026`). One session is shared across the workbench, and **Sign out** clears it.
 
 ![Demo admin: the details fill in, then it signs in](docs/assets/signin-demo-filled.png)
 
@@ -435,19 +463,12 @@ For real customers, leave `TAXSETU_DEMO_LOGIN` unset and provision username-and-
 
 ## Testing
 
-| Suite | Tests | What it proves |
-|-------|------:|----------------|
-| `tests/unit` | 717 | Every statutory rule, boundary and rounding case: GST, TDS, ITR, refunds, payments, Tally XML, planner (138E, 201(1A), schedule), labour registers (Verhoeff, masking, wage math), Form 16 parse/reconcile, e-MOA/e-AOA drafting, Neon URL re-pointing |
-| `tests/adversarial` | 13 | Air-gap, OTP replay / expiry / burn, edit-after-OTP, cross-tenant, audit tamper, prompt injection |
-| `tests/e2e-demo` | 68 | The report's demo storyline over HTTP, including the sandbox endpoint |
-| `tests/mcp` | 26 | JSON-RPC shapes, forbidden tool names, each server's business rules, nudge cap, labour registers |
-| `tests/agents` | 49 | Each agent end to end, loop caps, dedup, Rule 138E stop, grounded-number guard, Claude adapter (fake client) |
-| `tests/infra` | 31 | RLS on every table, append-only audit, **live Postgres**: restart survival, tenant isolation, OTP double-spend, audit tamper, concurrent appends, API on Postgres |
-| `tests/bridge` | 36 | Tally bridge against fake Tally and cloud servers: tampered XML, bad signature, wrong company, Delete refused, DOCTYPE refused, double-post guard, dry-run |
-| `apps/ca-workbench-web` | 43 | Money formatting, XML escaping, balanced vouchers, priority ordering, Tally flow helpers (`node:test`) |
-| **Total** | **924 Python passing + 43 workbench** (26 skipped locally: Postgres and live-Tally tests need those running; CI runs the Postgres ones) | **all passing** |
+| Suite | What it proves |
+|-------|----------------|
+| Python · about 1,009 tests | Statutory and accounting arithmetic, agents and MCP boundaries, simulated approval, API flows, Postgres isolation and audit integrity, and bridge validation |
+| Workbench · 142 tests | UI logic across the workbench, including money formatting, XML escaping, compliance and cash calculations, and Ask Kosh |
 
-CI runs the Python suite on every push (Python 3.10) with a Postgres service container, so the database tests run there too.
+CI is green and runs the database tests against a Postgres service container. The [production smoke script](scripts/demo_smoke.py) checks 40 steps. Lighthouse mobile scores on a local build were 100 accessibility, 100 best practices, 100 SEO and 65 performance.
 
 ---
 
@@ -457,7 +478,7 @@ Two shapes, same code:
 
 | Target | Config | Behaviour |
 |--------|--------|-----------|
-| **Vercel** (serverless) + **Neon** Postgres | `index.py`, `requirements.txt` | Production at `taxsetu-ai.vercel.app` (push to `main` auto-deploys). With the Neon database attached the HITL gate and audit chain are durable across cold instances; without it the gate is in-memory and only the stateless sandbox is meaningful. Schema from `infra/migrations/` is applied to Neon; the app role is created with a generated password stored as a sensitive Vercel variable. |
+| **Vercel** (serverless) + **Neon** Postgres | `index.py`, `requirements.txt` | Production runs the Next.js workbench and FastAPI on Vercel with Neon for durable accounts, approval records and audit. Schema from `infra/migrations/` is applied to Neon. The RLS-bound application role uses a password stored as a sensitive Vercel variable. |
 | **Render / any Docker host** (long-running) | `Dockerfile`, `render.yaml` | One process keeps the in-memory gate between requests. `HITL_SIGNING_SECRET` is generated by the blueprint. |
 
 ```bash
@@ -495,13 +516,13 @@ flowchart LR
 | Bank importer | `tally_bank.py` | Messy bank CSVs (junk headers, signed or Dr/Cr columns, several date formats), de-duplicated by hash. Unknown payees go to *Suspense* and cannot be sent until a person picks a ledger. Money **in** under an expense keyword is flagged for review |
 | Approval + outbox | `taxsetu_api/tally_routes.py`, migration `0003_tally.sql` | Stage a batch, approve the exact hash (changed content gives 409), one decision per batch, every step in the audit chain. Learned payee names are remembered per tenant |
 | Bridge | `apps/tally-bridge/` | Runs on the customer PC, dials out only, re-verifies SHA-256 and a per-bridge HMAC, accepts only `Create`/`Alter` imports of Vouchers or Masters for the paired company, journals each post before sending so a crash cannot double-post |
-| UI | `apps/ca-workbench-web/app/tally` | Demo mode (no sign-in, ends in a downloadable Tally file) and connected mode (stage, approve, watch status, pair a bridge) with a glossary for novices |
+| UI | `apps/ca-workbench-web/app/tally` | Demo workspace (one-click sign-in, ends in a downloadable Tally file) and connected mode (stage, approve, watch status, pair a bridge) with a glossary for novices |
 
 **AI assist (opt-in).** When the server owner sets `ANTHROPIC_API_KEY`, three things use Claude: reading a typed sentence the keyword rules cannot parse
 ("paid sharma twenty five thousand for rent"), suggesting a ledger for the bank rows a person must still check, and reading a supplier bill photo into a purchase
 draft. The AI only **proposes**: every figure is re-validated by code (amounts, dates, GSTIN checksum, GST recomputed, printed total compared), a suggested ledger must
 come from the business's real ledgers and the row stays "needs your check", and nothing is approved without a person. It never runs on the public sandbox routes. The page
-says plainly when AI is off. **Tested with a fake model only; it has not been run against the live Claude API** (no key was available), so evaluate on real bills before relying on it.
+says plainly when AI is off. Production uses built-in rules without a key. The [live-check harness](scripts/live_claude_check.py) ran 33 synthetic text cases on Groq’s open-source `gpt-oss-120b`: 32/33 overall, 25/25 ledger suggestions and 8/8 bill field cases. Claude has yet to run live. See the [run details](docs/LIVE_CLAUDE.md).
 
 **On-server model (no key needed, opt-in).** For the ledger-suggestion and typed-sentence parts only, a small fine-tuned classifier can run on the server's CPU instead (`TAXSETU_LOCAL_MODEL=ml/artifacts/narration_v1`; see [`ml/README.md`](ml/README.md)). It was trained on synthetic data and is right about **76% of the time on wording it never saw** (86% when it is at least 90% sure, 4% on personal spending), so it only pre-fills a ledger on rows that a person must still check. It cannot read bill photos.
 
@@ -533,10 +554,7 @@ revocation (33 checks). The workbench's Connected mode was also driven in a brow
 
 ![Approval and delivery](docs/assets/tally-assistant-approval.jpg)
 
-Also known: the bank table scrolls sideways on phones; there is no real
-login yet. A temporary admin-key endpoint mints 12-hour tokens (`POST /api/v1/auth/dev-token`) and creates tenants
-(`POST /api/v1/auth/tenants`, audited); both are disabled unless `TAXSETU_ADMIN_KEY` is set. Stock/inventory vouchers, JSON (TallyPrime 7+),
-e-invoice and multi-company are out of scope.
+The bank table scrolls sideways on phones. Connected mode uses [admin-created workbench accounts](docs/AUTH.md). Stock/inventory vouchers, JSON (TallyPrime 7+), e-invoice and multi-company are out of scope.
 
 ---
 
@@ -590,7 +608,7 @@ Verified on TallyPrime 7.2 Education mode only; Education mode accepts only vouc
 
 ## Hackathon fit: Tech4Bharat problem 3.1
 
-Entry for GAVS Tech4Bharat, theme MSME Finance and Compliance, problem 3.1 (*Micro enterprises lose time and profit to compliance paperwork*), Agentic AI track. The brief says filing stays with the owner or a professional and is simulated; that is how this is built.
+Entry for GAVS Tech4Bharat, theme MSME Finance and Compliance, problem 3.1 (*Micro enterprises lose time and profit to compliance paperwork*), Agentic AI track. Prototype due 15 December 2026, on-site final 27 December 2026. Judging covers technical merit and entrepreneurial potential. All filing in Kosh AI is simulated. A person approves with their own OTP.
 
 | What the brief asks for | Where it is |
 |-------------------------|-------------|
@@ -598,41 +616,42 @@ Entry for GAVS Tech4Bharat, theme MSME Finance and Compliance, problem 3.1 (*Mic
 | Supplier filings that break input credit | 2B reconciliation, Rule 37 and RCM adjustments, capped supplier nudges |
 | A strict line between preparing and filing | Human OTP gate bound to the payload hash; the GSP path only saves drafts |
 | Works for low literacy, limited connectivity, low-cost phones | `/owner`: large type, one idea per card, English, Hindi and Kannada, read-aloud, about 107 kB first load |
-| Does the owner understand the return filed in their name | Plain-language cards and the explainer agent |
+| Can the owner understand the figures and draft | Plain-language cards, the explainer agent and grounded Ask Kosh |
 | What is it worth | `/impact`: a model built only from the brief's figures (15 to 20 hours a month, 1,500 to 3,000 rupees per filing); **a model, not a measured result** |
 
-A public landing page lives at `/welcome` (scroll-scrubbed ledger film, English/Hindi/Kannada, light theme; see [`DESIGN_DIRECTION.md`](DESIGN_DIRECTION.md) and [`docs/LANDING_QA.md`](docs/LANDING_QA.md)). The presentation deck is authored as HTML in `apps/ca-workbench-web/public/deck/slides.html` (screenshots, diagrams and background art alongside).
+A public landing page lives at `/welcome` (scroll-scrubbed ledger film, English/Hindi/Kannada, light theme; see [`DESIGN_DIRECTION.md`](DESIGN_DIRECTION.md) and [`docs/LANDING_QA.md`](docs/LANDING_QA.md)). The [presentation deck](apps/ca-workbench-web/public/deck/slides.html) has its screenshots and diagrams alongside it.
 
-**Honest gaps for this entry:** Hindi and Kannada wording is a first draft awaiting a native speaker ([review packet](docs/I18N_REVIEW.md)); owner-side bill reading needs a live model key and has only run on a fake model; the live GSP path is simulator-tested only and ERI is not built; savings figures are not from a pilot.
+The November 2026 research context includes deferred buyer deductions on late micro and small supplier payments (Income-tax Act s.43B(h), MSMED Act s.15), missing input tax credit and short notice reply windows (GST DRC-01C), and overdue receivables. The Union Budget 2026–27 TReDS mandate for CPSE buyers is market context. See the [compliance rules and boundaries](docs/COMPLIANCE.md), [notice reply routes](docs/NOTICES.md) and [cash assumptions](docs/CASH.md).
 
 ---
 
 ## Status, limits and roadmap
-
-The [Ask Kosh endpoint](docs/ASSISTANT.md) explains on-screen facts in English, Hindi, and Kannada with a rules fallback that works without a model key.
 
 | Phase | Scope | Status |
 |------:|-------|--------|
 | 1 | Deterministic tax engine | ✅ done |
 | 6a | API gateway, HITL gate, mock portal, audit chain | ✅ done |
 | 4 | Payments logic (split, trust score, ledgers, Tally XML) | ✅ core done · UI and UPI rails pending |
-| 2 | MCP mesh | ✅ done on mock backends · `mca-labour` generators pending |
+| 2 | MCP mesh | ✅ done on mock backends · draft generators included |
 | 3 | Five agents | ✅ done · `ClaudeLlm` adapter written and tested with a fake client, **not yet run against the live API** · pgvector/BM25 RAG pending |
 | 0 | Postgres RLS, persistence, compose, CI | ✅ done and tested live (RLS, restart survival, per-tenant audit chain) |
 | 5 | Labour Form A/B · e-MOA / e-AOA · Form 16 | ✅ done on synthetic samples · parsing is for labelled text, not arbitrary PDF layouts; legal text needs CA/CS review |
-| 6b | Next.js CA workbench · mock portal UI | 🟡 workbench + Tally Assistant built; Tally Assistant is wired to the API, the client matrix is still mock data · portal UI todo |
-| 8 | Tally Assistant | ✅ verified on a real TallyPrime 7.2 (Education mode) · AI assist built, **not yet run against the live Claude API** |
-| 9 | Books from your notebook (single entry to double entry) | ✅ verified: hand-computed cases, simulated shops, production, and ledger-by-ledger against a real Tally |
+| 6b | Next.js CA workbench · mock portal UI | ✅ 22 destinations across six groups, including the generated Clients matrix, Compliance, Cash and funding, and audit verification · standalone mock portal UI pending |
+| 8 | Tally Assistant | ✅ previously verified on real TallyPrime 7.2 (Education mode) · production AI assist uses rules; Claude has yet to run live |
+| 9 | Books from your notebook (single entry to double entry) | ✅ verified with hand-computed cases, 30 simulated shops and a ledger-by-ledger real TallyPrime match |
 | 7 | Live GSP / ERI integration | 🟡 **GST via a GSP is built** (login with the taxpayer's OTP, save GSTR-1/3B drafts, never files; simulator-tested, **not verified against a real GSP**). **ERI (income tax) is not built**: its API spec is only issued to registered ERIs. Sessions are stored sealed in Postgres (migration 0007) and the approval OTP is delivered by webhook, never echoed in live mode. Sandbox runbook: `scripts/gsp_sandbox_check.py`. See [`docs/GSP.md`](docs/GSP.md) |
-| 10 | Owner view (EN/HI/KN, read-aloud) and impact model | ✅ built on demo data · Hindi and Kannada pending native review |
+| 10 | Owner view (EN/HI/KN, read-aloud) and impact model | ✅ built on generated data · native review and a pilot pending |
+| | Real accounts | ✅ admin-created accounts, scrypt passwords, `SECURITY DEFINER` lookup, migration 0008 applied |
+| | Ask Kosh | ✅ trilingual screen-grounded explanations with optional browser speech and rules fallback |
 
 **Known limitations — stated plainly**
 
-* Agents default to a deterministic **stub** model. `ClaudeLlm` (vision + JSON-schema extraction) exists but has only been tested with a fake client; it needs an API key and a real-bill evaluation before anyone relies on it.
-* The workbench's client matrix and owner view run on generated mock data. The Tally Assistant and Books pages talk to the API.
-* The live Tally tests (`tests/live`) need TallyPrime installed locally; it is not part of the repository.
+* Demo data is generated. The impact numbers are a model and still need a pilot. Discount rate defaults are illustrative.
+* Claude has yet to run live. The Groq result covers synthetic text only. Production uses built-in rules without a key.
+* Filing is always simulated. The GSP path is simulator-tested only and ERI is not built.
+* Statutory figures can differ between sources. Estimates carry “verify with your CA” guidance. Hindi and Kannada are first drafts awaiting [native review](docs/I18N_REVIEW.md). Free browser speech quality varies by device.
+* Live audit requires an owner or CA account outside the shared demo workspace. TallyPrime was uninstalled after the earlier real-program checks. The live Tally tests (`tests/live`) require a local installation.
 * Production on Vercel uses Neon for admin-created accounts, and [password sign-in](docs/AUTH.md) has no password reset, MFA, or self-signup.
-* The Tally XML shape follows Tally's import format but is **unverified** against a live TallyPrime.
 * The HSN rate table is intentionally empty (returns `NOT_FOUND`) rather than guessing rates.
 * The report's settlement example is internally inconsistent (₹2,370 of deductions against a quoted ₹97,820 credit); the engine follows the arithmetic (₹97,630).
 * The §17(5) blocked-credit check is a heuristic until a CA signs off the full HSN list.
