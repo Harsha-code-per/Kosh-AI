@@ -9,7 +9,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
-from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exception_handlers import http_exception_handler, request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
@@ -17,7 +17,7 @@ from taxsetu_engine import ewb, gst, itr, recon, refund
 
 from fastapi import encoders
 
-from . import auth, books_routes, books_store, demo, gsp_live, login, store, tally_routes, tally_store, users
+from . import assistant, auth, books_routes, books_store, demo, gsp_live, login, store, tally_routes, tally_store, users
 from .hitl import HitlGate
 from .portal import PortalError
 
@@ -42,11 +42,18 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request, exc):
-        if request.url.path in ("/api/v1/auth/login", "/api/v1/auth/users"):
-            # Validation errors may include the submitted password, even for a whole-body error.
+        if request.url.path.rstrip("/") in ("/api/v1/auth/login", "/api/v1/auth/users", assistant.ASK_PATH):
+            # Validation errors may include submitted text, even for a whole-body error.
             return JSONResponse({"detail": [{k: error[k] for k in ("loc", "msg", "type")} for error in exc.errors()]},
                                 status_code=422)
         return await request_validation_exception_handler(request, exc)
+
+    @app.exception_handler(400)
+    async def bad_request(request, exc):
+        if request.url.path.rstrip("/") == assistant.ASK_PATH:
+            return JSONResponse({"detail": [{"loc": ["body"], "msg": "Invalid request body", "type": "value_error"}]},
+                                status_code=422)
+        return await http_exception_handler(request, exc)
 
     if drafts is not None:
         from psycopg.errors import ForeignKeyViolation
@@ -319,6 +326,7 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
     tally_routes.mount(app, secret=secret, gate=gate, who=who, need=need,
                        tally=tally_store.MemoryTally() if drafts is None else tally_store.PgTally(drafts.pg))
     books_routes.mount(app, gate=gate, need=need, books=books_store.MemoryBooks() if drafts is None else books_store.PgBooks(drafts.pg))
+    assistant.mount(app, need)
 
     @app.get("/api/v1/audit")
     def audit_log(c: dict = Depends(need("OWNER", "CA"))):

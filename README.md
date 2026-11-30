@@ -609,6 +609,8 @@ A public landing page lives at `/welcome` (scroll-scrubbed ledger film, English/
 
 ## Status, limits and roadmap
 
+The [Ask Kosh endpoint](docs/ASSISTANT.md) explains on-screen facts in English, Hindi, and Kannada with a rules fallback that works without a model key.
+
 | Phase | Scope | Status |
 |------:|-------|--------|
 | 1 | Deterministic tax engine | ✅ done |
