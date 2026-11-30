@@ -98,17 +98,26 @@ class PgAuditLog(AuditLog):
     def events(self, tenant_id: str | None = None) -> list[dict]:
         if tenant_id is None:
             raise ValueError("Postgres audit log is tenant-scoped; pass tenant_id")
-        return [{**json.loads(b), "prev_event_hash": p.strip(), "event_hash": e.strip()} for b, p, e in self._rows(tenant_id)]
+        return self._events_from_rows(self._rows(tenant_id))
 
-    def verify(self, tenant_id: str | None = None) -> bool:
+    @staticmethod
+    def _events_from_rows(rows) -> list[dict]:
+        return [{**json.loads(b), "prev_event_hash": p.strip(), "event_hash": e.strip()} for b, p, e in rows]
+
+    def verification(self, tenant_id: str | None = None, *, include_events: bool = False) -> dict:
         if tenant_id is None:
             raise ValueError("Postgres audit log is tenant-scoped; pass tenant_id")
+        rows = self._rows(tenant_id)
         prev = GENESIS
-        for text, p, e in self._rows(tenant_id):
+        result = {"valid": True, "entries": len(rows), "first_bad_index": None}
+        for i, (text, p, e) in enumerate(rows):
             if p.strip() != prev or e.strip() != h(prev, text):
-                return False
+                result.update(valid=False, first_bad_index=i)
+                break
             prev = e.strip()
-        return True
+        if include_events:
+            result["events"] = self._events_from_rows(rows)
+        return result
 
 
 def app_url() -> str | None:

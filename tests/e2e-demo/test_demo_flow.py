@@ -33,6 +33,29 @@ def test_auth_required_and_roles_enforced(client):
     assert client.get("/api/v1/audit", headers=hdr("DRIVER")).status_code == 403
 
 
+def test_audit_verify_reports_first_tampered_entry(client):
+    path = "/api/v1/audit/verify"
+    assert client.get(path).status_code == 401
+    assert client.get(path, headers=hdr("CLERK")).status_code == 403
+    assert client.get(path, headers=hdr("CA")).json() == {"valid": True, "entries": 0, "first_bad_index": None}
+
+    audit = client.app.state.gate.audit
+    audit.append("T1", "OWNER", "OPEN")
+    audit.append("T2", "OWNER", "OTHER_TENANT")
+    second = audit.append("T1", "CA", "REVIEW", note="original")
+    assert client.get(path, headers=hdr()).json() == {"valid": True, "entries": 2, "first_bad_index": None}
+
+    second["note"] = "rewritten"
+    expected = {"valid": False, "entries": 2, "first_bad_index": 1}
+    assert client.get(path, headers=hdr("CA")).json() == expected
+    assert client.get(path, headers=hdr(tenant="T2")).json() == {"valid": False, "entries": 1, "first_bad_index": None}
+    assert client.get("/health").json()["audit_chain_valid"] is False
+    listing = client.get("/api/v1/audit", headers=hdr()).json()
+    assert {k: listing[k] for k in expected} == expected
+    assert [event["sequence"] for event in listing["events"]] == [1, 2]
+    assert listing["events"][1]["note"] == "rewritten"
+
+
 def test_whatsapp_webhook_hmac_and_idempotency(client):
     body = json.dumps({"entry": [{"changes": [{"value": {"messages": [{"id": "wamid.1"}, {"id": "wamid.2"}]}}]}]}).encode()
     sig = "sha256=" + hmac.new(WA, body, hashlib.sha256).hexdigest()

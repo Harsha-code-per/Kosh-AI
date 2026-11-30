@@ -19,7 +19,6 @@ def _h(prev: str, body: dict) -> str:
 
 
 class AuditLog:
-    # ponytail: in-memory list; persist to the hitl_approvals_and_audit_log table (Postgres) when the DB layer lands.
     def __init__(self):
         self._events: list[dict] = []
 
@@ -33,11 +32,23 @@ class AuditLog:
     def events(self, tenant_id: str | None = None) -> list[dict]:
         return [dict(e) for e in self._events if tenant_id in (None, e["tenant_id"])]
 
-    def verify(self, tenant_id: str | None = None) -> bool:      # in-memory chain is global; tenant_id accepted for interface parity
-        prev = GENESIS
-        for e in self._events:
+    def verification(self, tenant_id: str | None = None, *, include_events: bool = False) -> dict:
+        entries = self.events()
+        visible = [e for e in entries if tenant_id in (None, e["tenant_id"])]
+        prev, visible_index = GENESIS, 0
+        result = {"valid": True, "entries": len(visible), "first_bad_index": None}
+        for e in entries:
             body = {k: v for k, v in e.items() if k not in ("prev_event_hash", "event_hash")}
-            if e["prev_event_hash"] != prev or e["event_hash"] != _h(prev, body):
-                return False
+            owned = tenant_id in (None, e["tenant_id"])
+            if e.get("prev_event_hash") != prev or e.get("event_hash") != _h(prev, body):
+                # The memory chain is global. Keep the break's location private if it belongs to another tenant.
+                result.update(valid=False, first_bad_index=visible_index if owned else None)
+                break
             prev = e["event_hash"]
-        return True
+            visible_index += owned
+        if include_events:
+            result["events"] = visible
+        return result
+
+    def verify(self, tenant_id: str | None = None) -> bool:
+        return self.verification(tenant_id)["valid"]
