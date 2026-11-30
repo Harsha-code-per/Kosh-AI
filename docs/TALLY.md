@@ -78,7 +78,15 @@ Design rules (same spirit as the filing gate):
    stays on localhost.
 5. **Learning, not hardcoding.** A per-tenant alias table remembers "Sharma → Rent Paid" after one confirmation.
 
-## 3. Work packages
+## 3. Tally Assistant UI
+
+- `/tally` ? Tally Assistant: turn a typed transaction or supplier bill into a draft voucher.
+- `/tally/bank` ? Bank statement: upload CSV, check suggested categories and remember payees.
+- `/tally/approvals` ? Tally approvals: review drafts, download demo XML, or stage, approve and check delivery.
+- `/tally/setup` ? Tally setup: choose a mode and company, review ledgers and find payee aliases.
+- `/tally/connection` ? Tally connection: install and pair the bridge, and check its status.
+
+## 4. Work packages
 
 | # | Package | Where | Status |
 |---|---------|-------|--------|
