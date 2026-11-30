@@ -21,7 +21,7 @@ Run on 2026-11-12 against a production build (`next build` then `next start`) in
 ## Not done (be sure to check by hand)
 
 - Real devices: a physical low-cost Android phone, iOS Safari (Lenis and sticky behaviour differ), and a real throttled 3G connection.
-- Lighthouse / LCP timing was **not** measured, so there is no LCP number to quote.
+- Lighthouse (v12.6.1, mobile preset, local production build, 30 Nov 2026): accessibility 100, best-practices 100, SEO 100, performance 65 (FCP 1.0 s, LCP 3.8 s, TBT 1.0 s). Weak spot is main-thread work from the scroll animation libraries; page weight is dominated by the 220 film frames, which load progressively after the first 12. Not measured on a real device or the deployed URL.
 - Screen reader pass (VoiceOver / TalkBack / NVDA).
 - Hindi and Kannada wording is a first draft awaiting a native speaker.
 - 768 px tablet width was not screenshotted separately (the 900 px breakpoint switches to the stacked layout).

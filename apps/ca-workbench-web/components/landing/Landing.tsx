@@ -111,7 +111,7 @@ export function Landing() {
         cleanups.push(() => { intro.removeAttribute("style"); intro.inert = false; beats.forEach(el => el.removeAttribute("style")); veil.removeAttribute("style"); });
 
         // ---- statement: words rise from faint to ink as they cross the viewport
-        gsap.fromTo(q(".kw-word"), { opacity: 0.12 }, { opacity: 1, ease: "none", stagger: 0.1, scrollTrigger: { trigger: ".kw-statement", start: "top 72%", end: "bottom 55%", scrub: 0.6 } });
+        gsap.fromTo(q(".kw-word"), { opacity: 0.55 }, { opacity: 1, ease: "none", stagger: 0.1, scrollTrigger: { trigger: ".kw-statement", start: "top 72%", end: "bottom 55%", scrub: 0.6 } });
 
         // ---- the workbench rises out of the page, then the flow path draws; pinned only where there is room
         const grow = (tl: gsap.core.Timeline, at: number, dur: number) => {
