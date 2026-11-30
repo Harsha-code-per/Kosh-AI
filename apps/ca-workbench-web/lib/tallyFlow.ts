@@ -1,3 +1,5 @@
+import { invalidate } from "./cache.ts";
+import { clearTallyDrafts, tallyCachePrefix } from "./tallyDrafts.ts";
 import type { Draft } from "./tallyApi.ts";
 
 const messages: Record<string, string> = {
@@ -61,4 +63,11 @@ export const sampleBankCsv = `Date,Narration,Debit,Credit
 const tokenKey = "taxsetu-tally-token";
 export function getToken(): string { try { return sessionStorage.getItem(tokenKey) ?? ""; } catch { return ""; } }
 export function setToken(token: string): void { try { sessionStorage.setItem(tokenKey, token); } catch { /* Storage may be blocked; this tab can still sign in. */ } }
-export function clearToken(): void { try { sessionStorage.removeItem(tokenKey); } catch { /* Storage may be unavailable. */ } }
+export const tallySignOutEvent = "tally-sign-out";
+export function clearToken(token = getToken()): void {
+  clearTallyDrafts(token);
+  clearTallyDrafts("");
+  invalidate(tallyCachePrefix(token));
+  try { sessionStorage.removeItem(tokenKey); } catch { /* Storage may be unavailable. */ }
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(tallySignOutEvent));
+}

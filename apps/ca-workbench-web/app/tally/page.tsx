@@ -1,4 +1,6 @@
-"use client";
-import { TallyAssistant } from "../../components/tally/TallyAssistant";
+import type { Metadata } from "next";
+import { TallyEntry } from "../../components/tally/TallyEntry";
 
-export default function TallyPage() { return <TallyAssistant />; }
+export const metadata: Metadata = { title: "Tally Assistant ? Kosh AI" };
+
+export default function Page() { return <TallyEntry />; }
