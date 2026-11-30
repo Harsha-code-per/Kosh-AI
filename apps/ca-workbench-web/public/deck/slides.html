@@ -24,16 +24,16 @@ li::before{content:"";position:absolute;left:0;top:17px;width:14px;height:14px;b
 .full img{width:1920px;height:1080px;display:block}
 .row>.glass p:not(.cap),.row>.glass .item{font-size:38px;line-height:1.4}.row>.glass h2{font-size:42px;margin-bottom:14px}</style></head><body>
 
-<section class="page" data-document-role="page" data-label="Title" data-speaker-notes="Kosh AI. The work arrives done, a human files. Built for problem 3.1, Agentic AI track.">
+<section class="page" data-document-role="page" data-label="Title" data-speaker-notes="Kosh AI for problem 3.1, Agentic AI track. Prototype due 15 December 2026. On-site final 27 December 2026.">
  <div class="eyebrow" style="margin-top:80px">GAVS TECH4BHARAT  ·  MSME FINANCE AND COMPLIANCE  ·  PROBLEM 3.1</div>
  <h1 style="font-size:150px;letter-spacing:-6px;margin-top:20px">Kosh AI</h1>
  <h1 style="font-size:78px;color:#86dbb5;margin-top:18px">Compliance that arrives done.</h1>
- <p class="lead" style="max-width:860px;margin-top:40px">An agentic co-pilot for India's micro-enterprises. It reads the bills, does the arithmetic, chases the suppliers, explains the result in the owner's language, and then stops. A human files.</p>
- <img class="shot" src="https://taxsetu-workbench.vercel.app/deck/clients.png" width="760" height="475" style="position:absolute;left:1060px;top:535px" alt="Kosh AI CA workbench">
+ <p class="lead" style="max-width:860px;margin-top:40px">An agentic co-pilot for India’s micro-enterprises. It prepares the work, calculates the figures and explains them in the owner’s language. Filing is simulated and requires human OTP approval.</p>
+ <img class="shot" src="clients.png" width="760" height="475" style="position:absolute;left:1060px;top:535px" alt="Kosh AI CA workbench">
  <div class="glass green" style="position:absolute;left:110px;bottom:96px;padding:24px 36px"><p style="font-size:28px;color:#eaf6ef">Live demo: <b>taxsetu-workbench.vercel.app</b>  ·  one-click demo sign-in</p></div>
 </section>
 
-<section class="page" data-document-role="page" data-label="The problem" data-speaker-notes="All four numbers come from the problem statement.">
+<section class="page" data-document-role="page" data-label="The problem" data-speaker-notes="The figures on this slide come from the problem statement.">
  <div class="eyebrow">THE PROBLEM</div><h1>Paperwork eats the profit</h1>
  <p class="lead">Problem 3.1: micro enterprises lose time and profit to compliance paperwork.</p>
  <div class="row" style="margin-top:60px;--h:440px">
@@ -55,23 +55,36 @@ li::before{content:"";position:absolute;left:0;top:17px;width:14px;height:14px;b
  <div class="foot"><span>Kosh AI  ·  Tech4Bharat 3.1</span><span></span></div>
 </section>
 
-<section class="page" data-document-role="page" data-label="Our answer" data-speaker-notes="Four roles. The model never computes and never files.">
- <div class="eyebrow">OUR ANSWER</div><h1>The work arrives done. A human still files.</h1>
+<section class="page" data-document-role="page" data-label="Compliance and cash pressures" data-speaker-notes="Research context, November 2026. Sources: Income-tax Act s.43B(h), MSMED Act s.15, GST DRC-01C and the Union Budget 2026–27.">
+ <div class="eyebrow">MSME FINANCE AND COMPLIANCE</div><h1>Where deadlines cost cash</h1>
+ <div class="row" style="margin-top:44px;--h:245px">
+  <div class="glass amber" style="flex:1"><h2>Late supplier payments</h2><p>Section 43B(h) can defer a buyer’s tax deduction for late payments to micro and small suppliers.</p></div>
+  <div class="glass blue" style="flex:1"><h2>Input credit at risk</h2><p>A supplier’s missing filing can leave an invoice out of GSTR-2B and put input tax credit at risk.</p></div>
+ </div>
+ <div class="row" style="margin-top:32px;--h:245px">
+  <div class="glass blue" style="flex:1"><h2>Short reply windows</h2><p>A DRC-01C credit mismatch can require a reply within days. Check the date against the notice.</p></div>
+  <div class="glass green" style="flex:1"><h2>Overdue receivables</h2><p>Late collections leave bills unfunded. Budget 2026–27 mandates TReDS for CPSE buyers.</p></div>
+ </div>
+ <div class="foot"><span>Kosh AI · Tech4Bharat 3.1</span><span>Nov 2026 context · MSMED Act s.15 · Income-tax Act s.43B(h) · GST DRC-01C · Union Budget 2026–27</span></div>
+</section>
+
+<section class="page" data-document-role="page" data-label="Our answer" data-speaker-notes="Four roles in the prototype. The human OTP approval path uses simulated filing.">
+ <div class="eyebrow">OUR ANSWER</div><h1>Agents prepare. A human approves.</h1>
  <div class="row" style="margin-top:60px;--h:440px">
   <div class="glass green" style="flex:1"><h2>Owner</h2><p>Sends bills. Reads a plain status in their language. Approves.</p></div>
   <div class="glass green" style="flex:1"><h2>Agents</h2><p>Extract, reconcile, chase suppliers, draft, explain.</p></div>
   <div class="glass amber" style="flex:1"><h2>Rules engine</h2><p>Every rupee of arithmetic. No AI guessing.</p></div>
-  <div class="glass blue" style="flex:1"><h2>Human</h2><p>The only one who can file, with a single-use OTP.</p></div>
+  <div class="glass blue" style="flex:1"><h2>Human</h2><p>Reviews the draft and approves the filing simulation with an OTP.</p></div>
  </div>
  <p class="lead" style="margin-top:56px">Five agents, a deterministic engine with no LLM in it, and a gate that fails closed.</p>
  <div class="foot"><span>Kosh AI  ·  Tech4Bharat 3.1</span><span></span></div>
 </section>
 
-<section class="page" data-document-role="page" data-label="Product: CA workbench" data-speaker-notes="Live on the evaluator URL. Eighty demo clients, ranked by priority and deadline.">
+<section class="page" data-document-role="page" data-label="Product: CA workbench" data-speaker-notes="Live workbench. The matrix ranks generated demo clients by priority.">
  <div class="eyebrow">LIVE PRODUCT  ·  CA WORKBENCH</div><h1>One queue for every client</h1>
  <div class="row" style="margin-top:36px;align-items:flex-start">
-  <div style="width:560px"><p>The CA sees 80 clients ranked by priority and deadline.</p><p style="margin-top:20px">Half the sorting arrives done, so one accountant carries more clients without more hours.</p><div class="glass green" style="margin-top:34px"><p style="color:#86dbb5;font-weight:700">Ready to file: 16<br>With exceptions: 64</p></div></div>
-  <img class="shot" src="https://taxsetu-workbench.vercel.app/deck/clients.png" width="1100" height="688" alt="Exception matrix of 80 clients">
+  <div style="width:550px"><p>The exception matrix ranks generated clients by issue count and deadline proximity.</p><div class="glass green" style="margin-top:34px"><p style="color:#86dbb5;font-weight:700">22 destinations across six sidebar groups</p></div></div>
+  <img class="shot" src="clients.png" width="1100" height="688" alt="Exception matrix with generated demo clients">
  </div>
  <div class="foot"><span>Kosh AI  ·  Tech4Bharat 3.1</span><span></span></div>
 </section>
@@ -80,25 +93,60 @@ li::before{content:"";position:absolute;left:0;top:17px;width:14px;height:14px;b
  <div class="eyebrow">LIVE PRODUCT  ·  RECONCILIATION</div><h1>Supplier mismatches, found and explained</h1>
  <div class="row" style="margin-top:36px;align-items:flex-start">
   <div style="width:560px"><p>Purchase register against GSTR-2B: exact, fuzzy, mismatch, missing.</p><p style="margin-top:20px">Rule 37 and reverse-charge adjustments come from the engine, not a model.</p><div class="glass amber" style="margin-top:34px"><p style="color:#ffd295;font-weight:700">Supplier nudges: at most 3 per invoice, 48 hours apart.</p></div></div>
-  <img class="shot" src="https://taxsetu-workbench.vercel.app/deck/client-detail.png" width="1100" height="688" alt="Reconciliation diff against GSTR-2B">
+  <img class="shot" src="client-detail.png" width="1100" height="688" alt="Reconciliation diff against GSTR-2B">
  </div>
  <div class="foot"><span>Kosh AI  ·  Tech4Bharat 3.1</span><span></span></div>
+</section>
+
+<section class="page" data-document-role="page" data-label="Compliance Command" data-speaker-notes="Four destinations in the Compliance group. Statutory figures differ between sources. Verify with your CA.">
+ <div class="eyebrow">LIVE PRODUCT · COMPLIANCE COMMAND</div><h1>See what needs attention first</h1>
+ <div class="row" style="margin-top:44px;--h:250px">
+  <div class="glass green" style="flex:1"><h2>Deadlines</h2><p>Calendar, ₹50/day regular or ₹20/day nil fees, turnover caps and 18% interest where applicable.</p></div>
+  <div class="glass blue" style="flex:1"><h2>GST notices</h2><p>Extract the reply date, show its source and prepare a checklist for review.</p></div>
+ </div>
+ <div class="row" style="margin-top:32px;--h:250px">
+  <div class="glass amber" style="flex:1"><h2>MSME payments</h2><p>Track the supplier payment deadline and flag possible section 43B(h) exposure.</p></div>
+  <div class="glass" style="flex:1"><h2>Vendor risk</h2><p>Review supplier risk alongside GST compliance exceptions.</p></div>
+ </div>
+ <p class="cap" style="margin-top:32px">Statutory estimates may differ by source. Verify with your CA.</p>
+ <div class="foot"><span>Kosh AI · Tech4Bharat 3.1</span><span></span></div>
+</section>
+
+<section class="page" data-document-role="page" data-label="Cash and funding" data-speaker-notes="Use the forecast and discount estimator to compare scenarios. Default discount rates are illustrative.">
+ <div class="eyebrow">LIVE PRODUCT · CASH AND FUNDING</div><h1>See the cash gap before it arrives</h1>
+ <div class="row" style="margin-top:60px;--h:420px">
+  <div class="glass green" style="flex:1"><h2>13-week forecast</h2><p>Compare expected collections with supplier bills and tax outflows. See where cash first falls short.</p></div>
+  <div class="glass blue" style="flex:1"><h2>Invoice discounting</h2><p>Estimate TReDS-style proceeds and effective cost. Compare cash before and after bringing a receipt forward.</p></div>
+ </div>
+ <p class="lead" style="margin-top:46px">Rates are illustrative. The tool models funding scenarios for review.</p>
+ <div class="foot"><span>Kosh AI · Tech4Bharat 3.1</span><span></span></div>
 </section>
 
 <section class="page" data-document-role="page" data-label="Product: owner view" data-speaker-notes="Low literacy, low-cost phone. English, Hindi, Kannada, read aloud. Hindi and Kannada wording awaits native review.">
  <div class="eyebrow">LIVE PRODUCT  ·  OWNER VIEW</div><h1>Built for low literacy and low-cost phones</h1>
  <div class="row" style="margin-top:30px;align-items:flex-start;gap:34px">
-  <div style="width:560px"><ul style="margin-top:10px"><li>One idea per card, large type</li><li>English, Hindi and Kannada</li><li>Every card can be read aloud</li><li>About 107 kB first load: no charts, no tables</li></ul><p style="font-size:24px;color:#8fb5a4;margin-top:20px">Hindi and Kannada wording is pending native-speaker review.</p></div>
-  <img class="shot" src="https://taxsetu-workbench.vercel.app/deck/owner-mobile-en.png" width="318" height="688" alt="Owner view in English">
-  <img class="shot" src="https://taxsetu-workbench.vercel.app/deck/owner-mobile-hi.png" width="318" height="688" alt="Owner view in Hindi">
-  <img class="shot" src="https://taxsetu-workbench.vercel.app/deck/owner-mobile-kn.png" width="318" height="688" alt="Owner view in Kannada">
+  <div style="width:560px"><ul style="margin-top:10px"><li>One idea per card, large type</li><li>English, Hindi and Kannada</li><li>Every card can be read aloud</li></ul><p style="font-size:24px;color:#8fb5a4;margin-top:20px">Hindi and Kannada wording is pending native-speaker review.</p></div>
+  <img class="shot" src="owner-mobile-en.png" width="318" height="688" alt="Owner view in English">
+  <img class="shot" src="owner-mobile-hi.png" width="318" height="688" alt="Owner view in Hindi">
+  <img class="shot" src="owner-mobile-kn.png" width="318" height="688" alt="Owner view in Kannada">
  </div>
  <div class="foot"><span>Kosh AI  ·  Tech4Bharat 3.1</span><span></span></div>
 </section>
 
-<section class="page full" data-document-role="page" data-label="Workflow" data-speaker-notes="Eight steps. The owner touches two: send the bills, approve the result."><img src="https://taxsetu-workbench.vercel.app/deck/workflow.png" alt="Eight-step workflow"></section>
-<section class="page full" data-document-role="page" data-label="System architecture" data-speaker-notes="Four layers. The model is never allowed to do arithmetic or to file."><img src="https://taxsetu-workbench.vercel.app/deck/architecture.png" alt="Four-layer system architecture"></section>
-<section class="page full" data-document-role="page" data-label="System design" data-speaker-notes="Six rules, each enforced in code and covered by tests."><img src="https://taxsetu-workbench.vercel.app/deck/trust.png" alt="Six design rules"></section>
+<section class="page" data-document-role="page" data-label="Ask Kosh" data-speaker-notes="On every workbench page. The demo answers from built-in rules. Hindi and Kannada are first drafts.">
+ <div class="eyebrow">LIVE PRODUCT · ASK KOSH</div><h1>Ask about the figures on screen</h1>
+ <div class="row" style="margin-top:60px;--h:450px">
+  <div class="glass green" style="flex:1"><h2>Screen-grounded</h2><p>A model answer with a number absent from the screen’s figures falls back to rules.</p></div>
+  <div class="glass blue" style="flex:1"><h2>Three languages</h2><p>Type or speak in English, Hindi or Kannada. Browser read-aloud uses the device’s voices.</p></div>
+  <div class="glass amber" style="flex:1"><h2>Explanation only</h2><p>Ask Kosh refuses to file, pay or make changes. The built-in rules need no model key.</p></div>
+ </div>
+ <p class="cap" style="margin-top:36px">Available across the workbench. Hindi and Kannada await native review. Voice quality varies by device.</p>
+ <div class="foot"><span>Kosh AI · Tech4Bharat 3.1</span><span></span></div>
+</section>
+
+<section class="page full" data-document-role="page" data-label="Workflow" data-speaker-notes="Prototype workflow. WhatsApp is shown as a channel in the design. The human approval path and filing are simulated."><img src="workflow.png" alt="Eight-step prototype workflow"></section>
+<section class="page full" data-document-role="page" data-label="System architecture" data-speaker-notes="Four layers. The model is never allowed to do arithmetic or to file."><img src="architecture.png" alt="Four-layer system architecture"></section>
+<section class="page full" data-document-role="page" data-label="System design" data-speaker-notes="Six rules, each enforced in code and covered by tests."><img src="trust.png" alt="Six design rules"></section>
 
 <section class="page" data-document-role="page" data-label="Prepare vs file" data-speaker-notes="The brief says filing is simulated. That is how we built it.">
  <div class="eyebrow">THE LINE</div><h1>Preparing a return is not filing it</h1>
@@ -110,11 +158,25 @@ li::before{content:"";position:absolute;left:0;top:17px;width:14px;height:14px;b
  <div class="foot"><span>Kosh AI  ·  Tech4Bharat 3.1</span><span></span></div>
 </section>
 
-<section class="page" data-document-role="page" data-label="Books and Tally" data-speaker-notes="Verified against real TallyPrime 7.2, approved entries only. Four real-Tally bugs were found and fixed.">
+<section class="page" data-document-role="page" data-label="Trust and evidence" data-speaker-notes="Use a real owner or CA test account for Verify chain now. Demo admin cannot view tenant audit in the workbench. The Groq synthetic text run passed 25 of 25 ledger suggestions and 8 of 8 bill field cases.">
+ <div class="eyebrow">TRUST AND EVIDENCE</div><h1>Approval and verification leave a trail</h1>
+ <div class="row" style="margin-top:42px;--h:275px">
+  <div class="glass green" style="flex:1"><h2>Tenant audit</h2><p>Neon row-level security scopes records. Owners and CAs can select Verify chain now in Audit trail.</p></div>
+  <div class="glass amber" style="flex:1"><h2>Simulated filing</h2><p>A person approves the exact draft with their OTP. GSP testing used a simulator. ERI remains unbuilt.</p></div>
+ </div>
+ <div class="row" style="margin-top:32px;--h:275px">
+  <div class="glass blue" style="flex:1"><h2>Test evidence</h2><p>About 1,009 Python tests, 142 workbench tests, green CI and a 40-step production smoke script.</p></div>
+  <div class="glass" style="flex:1"><h2>AI evidence</h2><p>Groq gpt-oss-120b passed 32/33 synthetic text cases. Claude has yet to run live. Production uses rules.</p></div>
+ </div>
+ <p class="cap" style="margin-top:32px">Local Lighthouse mobile · accessibility 100 · best practices 100 · SEO 100 · performance 65</p>
+ <div class="foot"><span>Kosh AI · Tech4Bharat 3.1</span><span></span></div>
+</section>
+
+<section class="page" data-document-role="page" data-label="Books and Tally" data-speaker-notes="Verified earlier with hand computations, 30 simulated shops and a real TallyPrime ledger match. Tally has since been uninstalled.">
  <div class="eyebrow">LIVE PRODUCT  ·  BOOKS AND TALLY</div><h1>Tally without knowing Tally</h1>
  <div class="row" style="margin-top:36px;align-items:flex-start">
-  <div style="width:600px"><p class="item">Notebook entries become double-entry books, checked ledger by ledger.</p><p class="item">Verified against a real TallyPrime 7.2.</p><p class="item">Four bugs found by real Tally, fixed, and written up.</p><div class="glass green" style="margin-top:20px"><p style="color:#86dbb5;font-weight:700;font-size:30px">Only approved entries reach Tally.</p></div></div>
-  <img class="shot" src="https://taxsetu-workbench.vercel.app/deck/books.png" width="1060" height="662" alt="Books from your notebook">
+  <div style="width:590px"><p class="item">Notebook entries become double-entry books.</p><p class="item" style="margin-top:20px">Checked by hand, across 30 simulated shops and ledger by ledger in real TallyPrime.</p><div class="glass green" style="margin-top:20px"><p style="color:#86dbb5;font-weight:700;font-size:30px">Only approved entries reach Tally.</p></div></div>
+  <img class="shot" src="books.png" width="1060" height="662" alt="Books from your notebook">
  </div>
  <div class="foot"><span>Kosh AI  ·  Tech4Bharat 3.1</span><span></span></div>
 </section>
@@ -123,7 +185,7 @@ li::before{content:"";position:absolute;left:0;top:17px;width:14px;height:14px;b
  <div class="eyebrow">IMPACT MODEL</div><h1>What is half the sorting worth?</h1>
  <div class="row" style="margin-top:34px;align-items:flex-start">
   <div style="width:640px"><div class="glass green"><div class="big">9 hrs</div><p class="cap">saved by the owner each month</p></div><div class="glass blue" style="margin-top:26px"><div class="big b">2x</div><p class="cap">clients one accountant can carry</p></div><p style="font-size:24px;color:#8fb5a4;margin-top:22px">At 50% of sorting done, from the statement's own figures. A model, not a measured result: a pilot must measure the real share.</p></div>
-  <img class="shot" src="https://taxsetu-workbench.vercel.app/deck/impact.png" width="1040" height="650" alt="Impact model page">
+  <img class="shot" src="impact.png" width="1040" height="650" alt="Impact model page">
  </div>
  <div class="foot"><span>Kosh AI  ·  Tech4Bharat 3.1</span><span></span></div>
 </section>
@@ -132,27 +194,27 @@ li::before{content:"";position:absolute;left:0;top:17px;width:14px;height:14px;b
  <div class="eyebrow">PATH TO A VENTURE</div><h1>Sell capacity to the people who already hold the client</h1>
  <p class="lead">Hypotheses to validate in a pilot, not proven numbers.</p>
  <div class="row" style="margin-top:40px;--h:460px">
-  <div class="glass green" style="flex:1"><h2>Customer</h2><p>CA and accounting firms serving micro-enterprises. They gain capacity without hiring.</p></div>
+  <div class="glass green" style="flex:1"><h2>Customer</h2><p>CA and accounting firms serving micro-enterprises. Measure capacity gains in a pilot.</p></div>
   <div class="glass amber" style="flex:1"><h2>Charge</h2><p>A per-client monthly subscription, priced below the per-filing fee owners pay today.</p></div>
   <div class="glass blue" style="flex:1"><h2>Moat</h2><p>A deterministic engine and a human gate that CAs and regulators can trust.</p></div>
  </div>
- <p style="margin-top:40px">Why now: GST filing is monthly and unavoidable, and the pain is documented in the brief itself.</p>
+ <p style="margin-top:40px">The brief documents recurring compliance work. A pilot can measure time per review and willingness to pay.</p>
  <div class="foot"><span>Kosh AI  ·  Tech4Bharat 3.1</span><span></span></div>
 </section>
 
 <section class="page" data-document-role="page" data-label="Honest status" data-speaker-notes="What is built, and what needs outside credentials or registration.">
- <div class="eyebrow">HONEST STATUS</div><h1>What runs today, and what needs the outside world</h1>
+ <div class="eyebrow">HONEST STATUS</div><h1>What runs today and what needs work</h1>
  <div class="row" style="margin-top:44px;--h:540px">
-  <div class="glass green" style="flex:1"><h2>Built and running</h2><ul style="margin-top:14px"><li>Engine and five agents</li><li>CA workbench and owner view</li><li>Books, Tally, human gate</li><li>Postgres isolation, audit log</li></ul></div>
-  <div class="glass amber" style="flex:1.15"><h2>Needs credentials or registration</h2><ul style="margin-top:14px"><li>Live GSP sandbox run</li><li>Income-tax ERI integration</li><li>Live bill reading and WhatsApp</li><li>Real sign-in, native-language review, a pilot</li></ul></div>
+  <div class="glass green" style="flex:1"><h2>Deployed</h2><ul style="margin-top:14px"><li>Next.js and FastAPI on Vercel</li><li>Neon with row-level security</li><li>Admin-created accounts with scrypt passwords</li><li>Generated demo data and rules-based AI assist</li></ul></div>
+  <div class="glass amber" style="flex:1.15"><h2>Evidence still needed</h2><ul style="margin-top:14px"><li>Real GSP run and ERI integration</li><li>Live Claude and bill photo checks</li><li>Native Hindi and Kannada review</li><li>Pilot evidence for the impact model</li></ul></div>
  </div>
  <div class="foot"><span>Kosh AI  ·  Tech4Bharat 3.1</span><span></span></div>
 </section>
 
 <section class="page" data-document-role="page" data-label="Try it" data-speaker-notes="Open the evaluator URL and tap the demo button.">
- <div class="eyebrow" style="margin-top:100px">TRY IT NOW</div><h1 style="font-size:96px;letter-spacing:-4px">The work arrives done.<br><span style="color:#86dbb5">A human files.</span></h1>
+ <div class="eyebrow" style="margin-top:100px">TRY IT NOW</div><h1 style="font-size:96px;letter-spacing:-4px">Review the work.<br><span style="color:#86dbb5">A human approves.</span></h1>
  <div class="glass green" style="margin-top:60px;width:900px"><p style="font-size:36px;color:#eaf6ef">taxsetu-workbench.vercel.app<br><span style="font-size:28px;color:#9fc4b4">Tap "Demo admin: sign in with one click"</span></p></div>
- <img class="shot" src="https://taxsetu-workbench.vercel.app/deck/signin.png" width="720" height="450" style="position:absolute;left:1090px;top:430px" alt="One-click demo sign-in">
+ <img class="shot" src="signin.png" width="720" height="450" style="position:absolute;left:1090px;top:430px" alt="One-click demo sign-in">
  <p style="margin-top:34px;font-size:28px">Code and documentation: github.com/loktrishal-05/taxsetu-ai</p>
 </section>
 </body></html>
