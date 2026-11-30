@@ -44,6 +44,9 @@ def llm_from_env():
     """A ClaudeLlm when ANTHROPIC_API_KEY is set and the SDK is installed, else None (everything then runs on deterministic rules).
     Cheap model by default: these are short extraction tasks. Override with TAXSETU_LLM_MODEL."""
     if not os.environ.get("ANTHROPIC_API_KEY"):
+        if os.environ.get("XAI_API_KEY", "").strip():      # Grok through the same prompts (grok_client.py)
+            from .grok_client import MODEL as GROK_MODEL, grok_client
+            return ClaudeLlm(client=grok_client(), model=GROK_MODEL)
         return None
     try:
         return ClaudeLlm(model=os.environ.get("TAXSETU_LLM_MODEL", "claude-haiku-5-5"))

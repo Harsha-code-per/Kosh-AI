@@ -72,6 +72,16 @@ class FakeMessages:
         return SimpleNamespace(stop_reason="end_turn", content=[SimpleNamespace(type="text", text=json.dumps(data))])
 
 
+def load_env():
+    """Read KEY=value lines from the gitignored .env at the repo root; real environment variables win."""
+    path = HERE.parent / ".env"
+    if path.is_file():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            key, sep, value = line.partition("=")
+            if sep and not line.lstrip().startswith("#"):
+                os.environ.setdefault(key.strip(), value.strip().strip("\"'"))
+
+
 def score(expected, actual):
     return {field: actual.get(field) == value for field, value in expected.items()}
 
@@ -154,6 +164,8 @@ def print_report(report):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fake", action="store_true", help="replay labels offline through ClaudeLlm")
+    parser.add_argument("--provider", choices=("claude", "grok"), default="claude")
+    parser.add_argument("--list-models", action="store_true", help="grok only: print the models your key can use, then exit")
     parser.add_argument("--limit", type=int, default=MAX_CASES, help=f"run the first N cases (1–{MAX_CASES})")
     parser.add_argument("--prices", type=float, nargs=2, metavar=("INPUT", "OUTPUT"),
                         help="model prices in USD per million uncached input and output tokens")
@@ -163,8 +175,18 @@ def main(argv=None):
     if args.prices and any(not math.isfinite(price) or price < 0 for price in args.prices):
         parser.error("--prices requires two finite, nonnegative prices")
 
-    model = "fixture-replay" if args.fake else os.environ.get("TAXSETU_LLM_MODEL") or DEFAULT_MODEL
-    if not args.fake:
+    load_env()
+    if args.provider == "grok" and not args.fake:
+        from taxsetu_agents.grok_client import MODEL as GROK_MODEL, grok_client, list_models
+        if not os.environ.get("XAI_API_KEY", "").strip():
+            parser.exit(2, "Put XAI_API_KEY=... in the .env file at the repo root, or use --fake.\n")
+        if args.list_models:
+            print("\n".join(list_models(os.environ["XAI_API_KEY"].strip())))
+            return 0
+        client, model = grok_client(), GROK_MODEL
+    else:
+        model = "fixture-replay" if args.fake else os.environ.get("TAXSETU_LLM_MODEL") or DEFAULT_MODEL
+    if not args.fake and args.provider == "claude":
         if not os.environ.get("ANTHROPIC_API_KEY", "").strip():
             parser.exit(2, "Set ANTHROPIC_API_KEY for a live run, or use --fake for an offline run.\n")
         try:

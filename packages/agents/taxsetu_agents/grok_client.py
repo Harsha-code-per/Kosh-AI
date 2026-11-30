@@ -1,0 +1,55 @@
+"""xAI (Grok) behind the Anthropic-shaped `client.messages.create(...)` that ClaudeLlm calls, so one set of prompts, schemas and re-validation serves both.
+Uses xAI's OpenAI-compatible chat endpoint over httpx (already a dependency); no extra SDK. The answer is still UNTRUSTED data, checked downstream.
+Model: TAXSETU_GROK_MODEL (default below; list what your key can use with `python scripts/live_claude_check.py --provider grok --list-models`)."""
+import os
+from types import SimpleNamespace
+
+import httpx
+
+BASE = os.environ.get("XAI_BASE_URL", "https://api.x.ai/v1")
+MODEL = os.environ.get("TAXSETU_GROK_MODEL", "grok-4")
+
+
+def _content(blocks):
+    if isinstance(blocks, str):
+        return blocks
+    out = []
+    for b in blocks:
+        if b["type"] == "text":
+            out.append({"type": "text", "text": b["text"]})
+        elif b["type"] == "image":
+            s = b["source"]
+            out.append({"type": "image_url", "image_url": {"url": f"data:{s['media_type']};base64,{s['data']}"}})
+    return out
+
+
+class GrokMessages:
+    def __init__(self, api_key: str, timeout: float = 60.0):
+        self.key, self.timeout = api_key, timeout
+
+    def create(self, model: str = MODEL, max_tokens: int = 1024, system: str = "", messages=(), output_config=None, **_):
+        body = {"model": model, "max_tokens": max_tokens, "temperature": 0,
+                "messages": [{"role": "system", "content": system}] +
+                            [{"role": m["role"], "content": _content(m["content"])} for m in messages]}
+        schema = ((output_config or {}).get("format") or {}).get("schema")
+        if schema:
+            body["response_format"] = {"type": "json_schema", "json_schema": {"name": "out", "strict": True, "schema": schema}}
+        r = httpx.post(f"{BASE}/chat/completions", json=body, headers={"authorization": f"Bearer {self.key}"}, timeout=self.timeout)
+        r.raise_for_status()
+        data = r.json()
+        choice = data["choices"][0]
+        stop = {"length": "max_tokens", "content_filter": "refusal"}.get(choice.get("finish_reason"), "end_turn")
+        u = data.get("usage") or {}
+        return SimpleNamespace(stop_reason=stop, content=[SimpleNamespace(type="text", text=choice["message"].get("content") or "")],
+                               usage=SimpleNamespace(input_tokens=u.get("prompt_tokens", 0), output_tokens=u.get("completion_tokens", 0)))
+
+
+def list_models(api_key: str) -> list[str]:
+    r = httpx.get(f"{BASE}/models", headers={"authorization": f"Bearer {api_key}"}, timeout=30)
+    r.raise_for_status()
+    return sorted(m["id"] for m in r.json().get("data", []))
+
+
+def grok_client(api_key: str | None = None):
+    key = api_key or os.environ.get("XAI_API_KEY", "").strip()
+    return SimpleNamespace(messages=GrokMessages(key)) if key else None
