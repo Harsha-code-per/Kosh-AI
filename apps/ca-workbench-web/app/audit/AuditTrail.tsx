@@ -48,7 +48,7 @@ export function AuditTrail() {
 
   useEffect(() => {
     const session = currentSession();
-    if (!session || session.user?.demo) {
+    if (!session) {
       setAudit(null);
       setIssue("signIn");
       setLoading(false);
@@ -86,7 +86,7 @@ export function AuditTrail() {
 
   async function verify() {
     const session = currentSession();
-    if (!session || session.user?.demo) {
+    if (!session) {
       setAudit(null);
       setIssue("signIn");
       return;
