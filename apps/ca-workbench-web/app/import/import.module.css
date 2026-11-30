@@ -1,0 +1,25 @@
+.workspace { min-width: 0; overflow-wrap: anywhere; }
+.workspace :is(button, input, select, .primary) { max-width: 100%; white-space: normal; }
+.workspace select { min-width: 0; }
+.body { padding: 20px 24px; }
+.body > :first-child { margin-top: 0; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 12px 16px; }
+.fields :is(input, select) { display: block; width: 100%; margin-top: 6px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0; }
+.actions a { margin-top: 0; justify-content: flex-start; }
+.drop { display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px dashed var(--muted); border-radius: 8px; background: var(--surface-alt); }
+.drop[data-over="true"] { border-color: var(--accent); background: var(--success-bg); }
+.drop input { background: var(--surface); }
+.drop input::file-selector-button { min-height: 44px; font: inherit; color: var(--text); }
+.table { max-width: 100%; overflow-x: auto; }
+.table th, .table td { min-width: 0; white-space: normal; }
+.table td { min-width: 104px; }
+.table td:last-child { min-width: 150px; }
+.notice { padding: 10px 14px; border-radius: 6px; background: var(--warning-bg); color: var(--warning); }
+.issues { max-height: 16rem; overflow: auto; }
+.chase { padding-block: 12px; border-top: 1px solid var(--border); }
+.draft { display: block; width: 100%; padding: 8px; color: var(--text); background: var(--surface-alt); border: 1px solid var(--border); font: inherit; }
+@media (max-width: 560px) {
+  .body { padding: 16px; }
+  .workspace :global(.toolbar .search) { min-width: 0; }
+}
