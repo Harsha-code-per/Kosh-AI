@@ -1,11 +1,11 @@
 """Storage backends for the HITL gate: in-memory (default, tests, serverless sandbox) or PostgreSQL under row-level security.
-Every Postgres call runs in its own transaction with `app.tenant_id` set, so the database - not this code - enforces isolation.
+Tenant-scoped Postgres calls set `app.tenant_id` for the transaction, so the database enforces isolation.
 ponytail: one connection per operation (no pool) and a TEXT canonical-JSON body for hashing; add psycopg_pool when throughput matters."""
 import json
 import os
 import time
 import uuid
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from urllib.parse import quote, urlsplit, urlunsplit
 
 from .audit import GENESIS, AuditLog, canonical, h
@@ -30,10 +30,12 @@ class Pg:
         self._psycopg, self.url = psycopg, url
 
     @contextmanager
-    def tx(self, tenant_id: str):
-        uuid.UUID(tenant_id)                      # Postgres tenants are UUIDs; fail loudly instead of an opaque SQL error
+    def tx(self, tenant_id: str | None):
+        if tenant_id is not None:
+            uuid.UUID(tenant_id)                  # Postgres tenants are UUIDs; fail loudly instead of an opaque SQL error
         with self._psycopg.connect(self.url, prepare_threshold=None) as conn:     # commit on clean exit, rollback on exception
-            conn.execute("SELECT set_config('app.tenant_id', %s, true)", (tenant_id,))
+            if tenant_id is not None:
+                conn.execute("SELECT set_config('app.tenant_id', %s, true)", (tenant_id,))
             yield conn
 
 
@@ -75,10 +77,10 @@ class PgAuditLog(AuditLog):
     def __init__(self, pg: Pg):
         self.pg = pg
 
-    def append(self, tenant_id: str, actor_role: str, action: str, **data) -> dict:
+    def append(self, tenant_id: str, actor_role: str, action: str, *, conn=None, **data) -> dict:
         body = {"tenant_id": tenant_id, "actor_role": actor_role, "action": action, "ts": time.time(), **data}
         text = canonical(body)
-        with self.pg.tx(tenant_id) as c:
+        with (self.pg.tx(tenant_id) if conn is None else nullcontext(conn)) as c:
             c.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (tenant_id,))     # serialise appends so the chain cannot fork
             r = c.execute("SELECT event_hash FROM hitl_approvals_and_audit_log ORDER BY seq DESC LIMIT 1").fetchone()
             prev = r[0].strip() if r else GENESIS

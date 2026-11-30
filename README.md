@@ -430,10 +430,8 @@ default exists only for local development.
 
 ![Demo admin: the details fill in, then it signs in](docs/assets/signin-demo-filled.png)
 
-How it is built so real authentication can replace it later without touching the pages: the demo account is **off unless the API server has `TAXSETU_DEMO_LOGIN=1`** (the button only appears when the server says it is on);
-it can only reach the one shared demo workspace; wrong passwords are throttled; the session is the same signed token and the same OWNER/CA/CLERK role checks the rest of the API already enforces.
-For production: leave `TAXSETU_DEMO_LOGIN` unset and replace `authenticate()` in `apps/api-gateway/taxsetu_api/login.py` with a user store (hashed passwords) or an identity provider (OIDC or mobile OTP);
-the sign-in page, token format and role checks stay as they are. The browser-side gate only decides what to show; the API enforces tenants and roles on every call.
+The demo account is **off unless the API server has `TAXSETU_DEMO_LOGIN=1`** and can only reach the shared demo workspace.
+For real customers, leave `TAXSETU_DEMO_LOGIN` unset and provision username-and-password accounts through the [admin API](docs/AUTH.md).
 
 ## Testing
 
@@ -631,7 +629,7 @@ A public landing page lives at `/welcome` (scroll-scrubbed ledger film, English/
 * Agents default to a deterministic **stub** model. `ClaudeLlm` (vision + JSON-schema extraction) exists but has only been tested with a fake client; it needs an API key and a real-bill evaluation before anyone relies on it.
 * The workbench's client matrix and owner view run on generated mock data. The Tally Assistant and Books pages talk to the API.
 * The live Tally tests (`tests/live`) need TallyPrime installed locally; it is not part of the repository.
-* Postgres persistence is opt-in. Production on Vercel uses Neon; tenants are created through an admin-key endpoint (migration 0004 adds its audit action) and sign-in is the temporary admin-key token endpoint until real OTP login exists.
+* Production on Vercel uses Neon for admin-created accounts, and [password sign-in](docs/AUTH.md) has no password reset, MFA, or self-signup.
 * The Tally XML shape follows Tally's import format but is **unverified** against a live TallyPrime.
 * The HSN rate table is intentionally empty (returns `NOT_FOUND`) rather than guessing rates.
 * The report's settlement example is internally inconsistent (₹2,370 of deductions against a quoted ₹97,820 credit); the engine follows the arithmetic (₹97,630).
