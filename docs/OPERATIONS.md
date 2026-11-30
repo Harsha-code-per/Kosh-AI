@@ -120,3 +120,38 @@ Every route (`/:path*`) sets:
 - `GET https://taxsetu-ai.vercel.app/api/v1/books` without credentials refuses with `401` or `403`.
 
 Any failure exits `1` and fails the GitHub Actions run so GitHub notifies the repository owner.
+
+---
+
+## Browser end-to-end test (`scripts/e2e_browser.mjs`)
+
+`scripts/e2e_browser.mjs` drives headless Chrome over the Chrome DevTools Protocol using Node 22+ built-ins only (no npm dependencies) and runs nightly plus on manual `workflow_dispatch` via [`.github/workflows/e2e.yml`](../.github/workflows/e2e.yml).
+
+### Running locally
+
+```bash
+node scripts/e2e_browser.mjs
+```
+
+Environment variables (also available as CLI flags `--base-url`, `--api-url`, `--chrome-path`, and `--report`):
+
+- `BASE_URL`: workbench URL (default `https://taxsetu-workbench.vercel.app`)
+- `API_URL`: FastAPI gateway URL (default `https://taxsetu-ai.vercel.app`)
+- `CHROME_PATH`: optional path to Chrome or Chromium; when unset, the script checks standard Windows, macOS, and Linux locations and adds `--no-sandbox` on Linux
+- `E2E_REPORT_PATH`: output path for the JSON report (default `e2e-report.json` in the current directory)
+
+### What it covers
+
+1. Public routes (`/welcome`, `/signin`, `/privacy`, `/terms`) render visible `h1` headings with no disallowed console errors.
+2. Demo admin sign-in reaches `/`, renders 24 `nav.side-nav a.side-link` entries in `#app-sidebar`, and displays `Demo Admin`.
+3. Clicking through all 24 sidebar destinations updates `main h1` and keeps `aria-current="page"` on the matching link while recording per-route navigation timings.
+4. `/import` loads the bundled sample files, runs reconciliation to `/reconcile`, verifies the sample counts (`33` exact, `1` near match, `2` differences, `4` missing in 2B, `3` only in GSTR-2B), and confirms `Download results CSV` is present.
+5. Ask Kosh on `/compliance/calendar` answers the first suggested chip with a `Figures used` line and closes on `Escape`.
+6. `/owner` switches between Hindi (Devanagari), Kannada (affecting both the heading and sidebar labels), and back to English.
+7. At a `411×891` mobile viewport, `.mobilebar-menu` opens `#app-sidebar[data-open="true"]`, `Escape` closes it, and all 24 routes stay free of horizontal overflow (`scrollWidth <= innerWidth + 1`).
+8. `/audit` shows `Chain status` as `Verified` before and after clicking `Verify chain now`.
+9. Unbrowsered Node `fetch` checks verify `GET /health` (`ok: true`, `store: "postgres"`, `bypass_rls: false`), demo login when enabled, `401`/`403` refusal on unauthenticated `GET /api/v1/books`, and `x-content-type-options: nosniff` on the workbench home response.
+
+### What skipping means
+
+When `GET ${API_URL}/api/v1/auth/demo-info` returns `enabled: false` (for example, once `TAXSETU_DEMO_LOGIN` is turned off in a real deployment), scenarios 2–8 and the demo login check in scenario 9 are recorded as `SKIPPED` instead of failing. The suite still runs scenarios 1 and 9 and exits `0` only if all non-skipped checks pass. Each scenario is capped at 90 seconds and writes its timing, status, detail, and any disallowed console errors to `e2e-report.json`.
