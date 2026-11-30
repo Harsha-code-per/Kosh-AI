@@ -3,7 +3,7 @@ import type { Lang } from "./ownerText.ts";
 // Hindi and Kannada drafts are included in the native-speaker review export.
 const en = {
   title: "Ask Kosh", close: "Close", topic: "Answering from: {topic}", noFacts: "There are no figures to explain here yet. Open a client or load your books to ask about those figures.",
-  question: "Your question", starters: "Suggested questions", starter: "What does this figure show: {label}?", send: "Send", asking: "Reading the figures…",
+  question: "Your question", starters: "Suggested questions", starter: "{label}?", send: "Send", asking: "Reading the figures…",
   mic: "Speak", micStop: "Stop recording", listening: "Listening…", micUnsupported: "Voice input is unavailable in this browser or language.",
   micPermission: "Allow microphone access in your browser to speak your question.", noSpeech: "No speech heard. Try speaking again or type your question.",
   micFailed: "Voice input failed. Try again or type your question.",
@@ -31,7 +31,7 @@ export const ASSISTANT: Record<Lang, Copy> = {
   en,
   hi: {
     title: "Kosh से पूछें", close: "बंद करें", topic: "जवाब का आधार: {topic}", noFacts: "यहाँ अभी समझाने के लिए कोई आँकड़े नहीं हैं। सवाल पूछने के लिए किसी ग्राहक का रिकॉर्ड या अपनी बही खोलें।",
-    question: "आपका सवाल", starters: "सुझाए गए सवाल", starter: "यह आँकड़ा क्या बताता है: {label}?", send: "भेजें", asking: "आँकड़े देख रहे हैं…",
+    question: "आपका सवाल", starters: "सुझाए गए सवाल", starter: "{label} क्या है?", send: "भेजें", asking: "आँकड़े देख रहे हैं…",
     mic: "बोलें", micStop: "रिकॉर्डिंग रोकें", listening: "सुन रहे हैं…", micUnsupported: "इस ब्राउज़र या भाषा में बोलकर सवाल पूछने की सुविधा उपलब्ध नहीं है।",
     micPermission: "बोलकर सवाल पूछने के लिए ब्राउज़र में माइक्रोफ़ोन की अनुमति दें।", noSpeech: "कोई आवाज़ सुनाई नहीं दी। फिर बोलें या सवाल टाइप करें।",
     micFailed: "आवाज़ दर्ज नहीं हो सकी। फिर कोशिश करें या सवाल टाइप करें।",
@@ -55,7 +55,7 @@ export const ASSISTANT: Record<Lang, Copy> = {
   },
   kn: {
     title: "Kosh ಅನ್ನು ಕೇಳಿ", close: "ಮುಚ್ಚಿ", topic: "ಉತ್ತರದ ಆಧಾರ: {topic}", noFacts: "ವಿವರಿಸಲು ಇಲ್ಲಿ ಇನ್ನೂ ಅಂಕಿಅಂಶಗಳಿಲ್ಲ. ಪ್ರಶ್ನೆ ಕೇಳಲು ಗ್ರಾಹಕರ ದಾಖಲೆ ಅಥವಾ ನಿಮ್ಮ ಲೆಕ್ಕಪುಸ್ತಕವನ್ನು ತೆರೆಯಿರಿ.",
-    question: "ನಿಮ್ಮ ಪ್ರಶ್ನೆ", starters: "ಸೂಚಿಸಿದ ಪ್ರಶ್ನೆಗಳು", starter: "ಈ ಅಂಕಿ ಏನನ್ನು ತೋರಿಸುತ್ತದೆ: {label}?", send: "ಕಳುಹಿಸಿ", asking: "ಅಂಕಿಅಂಶಗಳನ್ನು ನೋಡುತ್ತಿದ್ದೇವೆ…",
+    question: "ನಿಮ್ಮ ಪ್ರಶ್ನೆ", starters: "ಸೂಚಿಸಿದ ಪ್ರಶ್ನೆಗಳು", starter: "{label} ಏನು?", send: "ಕಳುಹಿಸಿ", asking: "ಅಂಕಿಅಂಶಗಳನ್ನು ನೋಡುತ್ತಿದ್ದೇವೆ…",
     mic: "ಮಾತನಾಡಿ", micStop: "ರೆಕಾರ್ಡಿಂಗ್ ನಿಲ್ಲಿಸಿ", listening: "ಆಲಿಸುತ್ತಿದ್ದೇವೆ…", micUnsupported: "ಈ ಬ್ರೌಸರ್ ಅಥವಾ ಭಾಷೆಯಲ್ಲಿ ಧ್ವನಿ ಮೂಲಕ ಪ್ರಶ್ನೆ ಕೇಳಲು ಸಾಧ್ಯವಿಲ್ಲ.",
     micPermission: "ಮಾತನಾಡಲು ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಮೈಕ್ರೊಫೋನ್‌ಗೆ ಅನುಮತಿ ನೀಡಿ.", noSpeech: "ಮಾತು ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೆ ಮಾತನಾಡಿ ಅಥವಾ ಪ್ರಶ್ನೆಯನ್ನು ಟೈಪ್ ಮಾಡಿ.",
     micFailed: "ಧ್ವನಿ ದಾಖಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಪ್ರಶ್ನೆಯನ್ನು ಟೈಪ್ ಮಾಡಿ.",

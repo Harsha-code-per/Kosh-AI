@@ -106,3 +106,6 @@
 @media print { .sidebar, .mobilebar, .side-scrim { display: none; } .app { display: block; } }
 
 .table-more { display: flex; justify-content: center; padding: 16px; border-top: 1px solid var(--border); }
+
+/* A keyboard-shortcut hint means nothing on a touch screen. */
+@media (pointer: coarse), (max-width: 900px) { .side-link kbd { display: none; } }

@@ -112,9 +112,9 @@ function AskContent({ facts, lang, autoRead, toggleAutoRead }: {
     });
     setRecording(!!recorder.current);
   }
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const text = question.trim();
+  function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); void ask(question); }
+  async function ask(raw: string) {
+    const text = raw.trim();
     if (!facts || !text || recording || request.current) return;
     const token = currentSession()?.token;
     stopSpeaking();
@@ -144,9 +144,9 @@ function AskContent({ facts, lang, autoRead, toggleAutoRead }: {
     <p className="ask-kosh-topic">{t.topic.replace("{topic}", topic ? t.topics[topic] : facts.topic)}</p>
     <div className="ask-kosh-actions ask-kosh-starters" role="group" aria-label={t.starters}>
       {facts.items.slice(0, 3).map(item => <button key={item.key} type="button" disabled={asking || recording} onClick={() => {
-        stopSpeaking();
-        setQuestion(t.starter.replace("{label}", label(item)));
-        input.current?.focus();
+        const text = t.starter.replace("{label}", label(item));
+        setQuestion(text);
+        void ask(text);        // one tap asks: no keyboard pops up over the answer on a phone
       }}>{t.starter.replace("{label}", label(item))}</button>)}
     </div>
     <form onSubmit={submit}>
