@@ -5,15 +5,16 @@ import { clients } from "../../lib/mock";
 import { fuzzyFilter, type Command } from "../../lib/commands";
 import type { Lang } from "../../lib/ownerText";
 import { WORKBENCH } from "../../lib/workbenchText";
+import { NAV_GROUPS } from "../../lib/sidebar";
 import { SearchIcon } from "./icons";
 import { navigateView } from "./navigation";
 
-export function CommandPalette({ lang = "en", variant = "bar" }: { lang?: Lang; variant?: "bar" | "side" }) {
+export function CommandPalette({ lang = "en", variant = "bar", slim = false }: { lang?: Lang; variant?: "bar" | "side"; slim?: boolean }) {
   const router = useRouter(), id = useId(), t = WORKBENCH[lang];
   const dialog = useRef<HTMLDialogElement>(null), input = useRef<HTMLInputElement>(null), returnFocus = useRef<HTMLElement | null>(null);
   const [query, setQuery] = useState(""), [active, setActive] = useState(0);
   const commands: Command[] = [
-    { href: "/", label: t.clients }, { href: "/impact", label: t.impact }, { href: "/owner", label: t.owner }, { href: "/books", label: t.books }, { href: "/tally", label: t.tally },
+    ...NAV_GROUPS.flatMap(group => group.items.map(item => ({ href: item.href, label: t[item.id], keywords: t[group.id] }))),
     ...clients.slice(0, 5).map(c => ({ href: `/clients/${c.id}`, label: c.businessName, keywords: `${c.id} ${c.gstin} ${t.client}` })), { href: "/welcome", label: t.welcome },
   ];
   const matches = fuzzyFilter(commands, query);
@@ -47,7 +48,7 @@ export function CommandPalette({ lang = "en", variant = "bar" }: { lang?: Lang; 
     }
   }
   return <>{variant === "side"
-    ? <button type="button" className="command-trigger side-link side-action" onClick={open} aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" data-tip={t.commands}><SearchIcon /><span className="side-label">{t.commands}</span><kbd className="side-label">Ctrl K</kbd></button>
+    ? <button type="button" className="command-trigger side-link side-action" onClick={open} aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" data-tip={slim ? t.commands : undefined}><SearchIcon /><span className="side-label">{t.commands}</span><kbd className="side-label">Ctrl K</kbd></button>
     : <button type="button" className="command-trigger" onClick={open} aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k">{t.commands} <kbd>Ctrl K</kbd></button>}
     <dialog ref={dialog} className="command-palette" role="dialog" aria-modal="true" aria-labelledby={`${id}-title`} aria-describedby={`${id}-help`} lang={lang} onKeyDown={keyDown} onCancel={event => { event.preventDefault(); close(); }} onClose={() => returnFocus.current?.focus()}>
       <div className="command-heading"><h2 id={`${id}-title`}>{t.commandTitle}</h2><button type="button" onClick={close}>{t.close} <span aria-hidden="true">×</span></button></div>
