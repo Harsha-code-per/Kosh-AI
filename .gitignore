@@ -31,6 +31,7 @@ build/
 .pnpm-store/
 
 # Runtime data & uploads (never commit tenant data)
+/scripts/live_report.json
 pgdata/
 minio-data/
 redis-data/
