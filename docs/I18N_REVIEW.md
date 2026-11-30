@@ -381,6 +381,8 @@ None. All entries passed the non-empty text, placeholder and script checks.
 | extension | Extended from {date} | {date} से बढ़ाई गई | {date} ರಿಂದ ವಿಸ್ತರಿಸಲಾಗಿದೆ | | |
 | clientCount | Clients ({count}) | ग्राहक ({count}) | ಗ್ರಾಹಕರು ({count}) | | |
 | period | Period {period} | अवधि {period} | ಅವಧಿ {period} | | |
+| addToCalendar | Add to calendar (.ics) | कैलेंडर में जोड़ें (.ics) | ಕ್ಯಾಲೆಂಡರ್‌ಗೆ ಸೇರಿಸಿ (.ics) | | |
+| noCalendarExport | No deadlines match these filters. | इन फ़िल्टर से कोई समय-सीमा नहीं मिली। | ಈ ಫಿಲ್ಟರ್‌ಗಳಿಗೆ ಹೊಂದುವ ಗಡುವುಗಳಿಲ್ಲ. | | |
 | calculator | Late fee and interest calculator | विलंब शुल्क और ब्याज कैलकुलेटर | ವಿಳಂಬ ಶುಲ್ಕ ಮತ್ತು ಬಡ್ಡಿ ಲೆಕ್ಕ | | |
 | nil | Nil return | शून्य रिटर्न | ಶೂನ್ಯ ರಿಟರ್ನ್ | | |
 | turnover | Prior-year annual turnover (AATO) | पिछले साल का कुल वार्षिक कारोबार (AATO) | ಹಿಂದಿನ ವರ್ಷದ ಒಟ್ಟು ವಹಿವಾಟು (AATO) | | |
@@ -505,7 +507,7 @@ None. All entries passed the non-empty text, placeholder and script checks.
 | intro | Identify the form, check your reply deadline and prepare a response. | फ़ॉर्म पहचानें, जवाब की अंतिम तारीख जाँचें और जवाब तैयार करें। | ಫಾರ್ಮ್ ಗುರುತಿಸಿ, ಉತ್ತರದ ಗಡುವು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಪ್ರತಿಕ್ರಿಯೆ ಸಿದ್ಧಪಡಿಸಿ. | | |
 | paste | Paste a GST notice | GST नोटिस चिपकाएं | GST ನೋಟಿಸ್ ಅಂಟಿಸಿ | | |
 | privacy | Analysis runs in this browser. The pasted notice is never uploaded or saved. | विश्लेषण इसी ब्राउज़र में होता है। चिपकाया गया नोटिस अपलोड या सहेजा नहीं जाता। | ವಿಶ್ಲೇಷಣೆ ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ನಡೆಯುತ್ತದೆ. ಅಂಟಿಸಿದ ನೋಟಿಸ್ ಅಪ್‌ಲೋಡ್ ಅಥವಾ ಉಳಿಸುವುದಿಲ್ಲ. | | |
-| session | Notice references, deadlines and checklist progress stay in this tab’s session. Asking a question in Ask Kosh sends summary facts, including the first listed amount, to Ask Kosh. | नोटिस के संदर्भ, अंतिम तारीखें और सूची की प्रगति इसी टैब के सत्र में रहती हैं। Ask Kosh में सवाल पूछने पर पहली राशि समेत सारांश की जानकारी भेजी जाती है। | ನೋಟಿಸ್ ಉಲ್ಲೇಖಗಳು, ಗಡುವುಗಳು ಮತ್ತು ಪರಿಶೀಲನಾ ಪಟ್ಟಿಯ ಪ್ರಗತಿ ಈ ಟ್ಯಾಬ್‌ನ ಸೆಷನ್‌ನಲ್ಲಿ ಉಳಿಯುತ್ತವೆ. Ask Kosh ನಲ್ಲಿ ಪ್ರಶ್ನಿಸಿದಾಗ ಮೊದಲ ಮೊತ್ತ ಸೇರಿ ಸಾರಾಂಶವನ್ನು ಕಳುಹಿಸಲಾಗುತ್ತದೆ. | | |
+| session | Checklist progress stays in this tab. If you turn on account saving in the tracker, your workspace stores tracked details such as notice references and deadlines. Asking a question in Ask Kosh sends summary facts, including the first listed amount, to Ask Kosh. | जाँच-सूची की प्रगति इसी टैब में रहती है। ट्रैकर में खाते में सहेजने का विकल्प चालू करने पर नोटिस के संदर्भ और अंतिम तारीख जैसी जानकारी आपके कार्यक्षेत्र में सहेजी जाती है। Ask Kosh में सवाल पूछने पर पहली राशि समेत सारांश की जानकारी भेजी जाती है। | ಪರಿಶೀಲನಾ ಪಟ್ಟಿಯ ಪ್ರಗತಿ ಈ ಟ್ಯಾಬ್‌ನಲ್ಲೇ ಇರುತ್ತದೆ. ಟ್ರ್ಯಾಕರ್‌ನಲ್ಲಿ ಖಾತೆಗೆ ಉಳಿಸುವ ಆಯ್ಕೆಯನ್ನು ಆನ್ ಮಾಡಿದರೆ, ನೋಟಿಸ್ ಉಲ್ಲೇಖಗಳು ಮತ್ತು ಗಡುವುಗಳಂತಹ ವಿವರಗಳು ನಿಮ್ಮ ಕಾರ್ಯಸ್ಥಳದಲ್ಲಿ ಉಳಿಯುತ್ತವೆ. Ask Kosh ನಲ್ಲಿ ಪ್ರಶ್ನಿಸಿದಾಗ ಮೊದಲ ಮೊತ್ತ ಸೇರಿ ಸಾರಾಂಶವನ್ನು ಕಳುಹಿಸಲಾಗುತ್ತದೆ. | | |
 | limit | {count} / {max} characters | {count} / {max} अक्षर | {count} / {max} ಅಕ್ಷರಗಳು | | |
 | examples | Load a synthetic example | काल्पनिक उदाहरण खोलें | ಕಾಲ್ಪನಿಕ ಉದಾಹರಣೆ ತೆರೆಯಿರಿ | | |
 | analyse | Analyse notice | नोटिस का विश्लेषण करें | ನೋಟಿಸ್ ವಿಶ್ಲೇಷಿಸಿ | | |
@@ -567,6 +569,9 @@ None. All entries passed the non-empty text, placeholder and script checks.
 | tracked | Notice added to tracker. | नोटिस ट्रैकर में जुड़ा। | ನೋಟಿಸ್ ಟ್ರ್ಯಾಕರ್‌ಗೆ ಸೇರಿದೆ. | | |
 | update | Update tracker | ट्रैकर अपडेट करें | ಟ್ರ್ಯಾಕರ್ ನವೀಕರಿಸಿ | | |
 | updated | Tracker entry updated. | ट्रैकर की प्रविष्टि अपडेट हुई। | ಟ್ರ್ಯಾಕರ್ ನಮೂದು ನವೀಕರಿಸಲಾಗಿದೆ. | | |
+| addToCalendar | Add to calendar (.ics) | कैलेंडर में जोड़ें (.ics) | ಕ್ಯಾಲೆಂಡರ್‌ಗೆ ಸೇರಿಸಿ (.ics) | | |
+| noCalendarExport | No tracked notices have an exportable reply due date. | ट्रैकर में ऐसा कोई नोटिस नहीं है जिसकी जवाब की तारीख निर्यात की जा सके। | ರಫ್ತು ಮಾಡಬಹುದಾದ ಉತ್ತರದ ಗಡುವು ಇರುವ ನೋಟಿಸ್ ಟ್ರ್ಯಾಕರ್‌ನಲ್ಲಿ ಇಲ್ಲ. | | |
+| unknownDeadlineSource | Deadline source unavailable | अंतिम तारीख का स्रोत उपलब्ध नहीं है | ಗಡುವಿನ ಮೂಲ ಲಭ್ಯವಿಲ್ಲ | | |
 | remove | Remove | हटाएं | ತೆಗೆದುಹಾಕಿ | | |
 | removeEntry | Remove {entry} | {entry} हटाएं | {entry} ತೆಗೆದುಹಾಕಿ | | |
 | firstAmount | First listed amount | पहली लिखी राशि | ಪಟ್ಟಿಯ ಮೊದಲ ಮೊತ್ತ | | |
@@ -672,7 +677,7 @@ None. All entries passed the non-empty text, placeholder and script checks.
 | reconcileTitle | GSTR-2B match | GSTR-2B मिलान | GSTR-2B ಹೊಂದಾಣಿಕೆ | | |
 | home | Reconcile your own books: import GSTR-2B and your purchase register | अपनी किताबें मिलाएँ। GSTR-2B और खरीद रजिस्टर आयात करें। | ನಿಮ್ಮ ಲೆಕ್ಕಗಳನ್ನು ಹೊಂದಿಸಿ. GSTR-2B ಮತ್ತು ಖರೀದಿ ರಿಜಿಸ್ಟರ್ ಆಮದು ಮಾಡಿ. | | |
 | intro | Compare a detailed GSTR-2B JSON with your purchase register. Export your register as CSV from Tally, Busy, Zoho or Excel. | विस्तृत GSTR-2B JSON की तुलना खरीद रजिस्टर से करें। Tally, Busy, Zoho या Excel से रजिस्टर CSV में निर्यात करें। | ವಿವರವಾದ GSTR-2B JSON ಅನ್ನು ನಿಮ್ಮ ಖರೀದಿ ರಿಜಿಸ್ಟರ್‌ಗೆ ಹೋಲಿಸಿ. Tally, Busy, Zoho ಅಥವಾ Excel ನಿಂದ CSV ಆಗಿ ರಫ್ತು ಮಾಡಿ. | | |
-| privacy | Files stay in this browser tab. Reconciliation sends only normalized invoice rows, your GSTIN and the period to Kosh AI for comparison. The server does not store your files or invoice rows. | फ़ाइलें इसी ब्राउज़र टैब में रहती हैं। मिलान के लिए केवल मानकीकृत बिल, आपका GSTIN और अवधि Kosh AI को भेजे जाते हैं। सर्वर फ़ाइलें या बिल नहीं रखता। | ಫೈಲ್‌ಗಳು ಈ ಬ್ರೌಸರ್ ಟ್ಯಾಬ್‌ನಲ್ಲೇ ಇರುತ್ತವೆ. ಹೋಲಿಕೆಗಾಗಿ ಸಾಮಾನ್ಯೀಕರಿಸಿದ ಬಿಲ್ ಸಾಲುಗಳು, ನಿಮ್ಮ GSTIN ಮತ್ತು ಅವಧಿ ಮಾತ್ರ Kosh AI ಗೆ ಹೋಗುತ್ತವೆ. ಸರ್ವರ್ ಫೈಲ್‌ಗಳನ್ನು ಅಥವಾ ಬಿಲ್ ಸಾಲುಗಳನ್ನು ಸಂಗ್ರಹಿಸುವುದಿಲ್ಲ. | | |
+| privacy | The files stay in this browser tab. Kosh AI receives normalized invoice rows, your GSTIN and the period for comparison. If you turn on account saving, your workspace stores reconciliation results, including invoice numbers, amounts and supplier names. | फ़ाइलें इसी ब्राउज़र टैब में रहती हैं। मिलान के लिए मानकीकृत बिलों की पंक्तियाँ, आपका GSTIN और अवधि Kosh AI को भेजी जाती हैं। खाते में सहेजने का विकल्प चालू करने पर मिलान के नतीजे, जिनमें बिल नंबर, रकम और आपूर्तिकर्ताओं के नाम शामिल हैं, आपके कार्यक्षेत्र में सहेजे जाते हैं। | ಫೈಲ್‌ಗಳು ಈ ಬ್ರೌಸರ್ ಟ್ಯಾಬ್‌ನಲ್ಲೇ ಇರುತ್ತವೆ. ಹೋಲಿಕೆಗಾಗಿ ಸಾಮಾನ್ಯೀಕರಿಸಿದ ಬಿಲ್ ಸಾಲುಗಳು, ನಿಮ್ಮ GSTIN ಮತ್ತು ಅವಧಿಯನ್ನು Kosh AI ಗೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ. ಖಾತೆಯಲ್ಲಿ ಉಳಿಸುವ ಆಯ್ಕೆಯನ್ನು ಆನ್ ಮಾಡಿದರೆ, ಬಿಲ್ ಸಂಖ್ಯೆಗಳು, ಮೊತ್ತಗಳು ಮತ್ತು ಪೂರೈಕೆದಾರರ ಹೆಸರುಗಳು ಸೇರಿದಂತೆ ಹೊಂದಾಣಿಕೆಯ ಫಲಿತಾಂಶಗಳು ನಿಮ್ಮ ಕಾರ್ಯಸ್ಥಳದಲ್ಲಿ ಉಳಿಯುತ್ತವೆ. | | |
 | period | Return period | रिटर्न अवधि | ರಿಟರ್ನ್ ಅವಧಿ | | |
 | buyer | Your GSTIN | आपका GSTIN | ನಿಮ್ಮ GSTIN | | |
 | gstr2b | GSTR-2B JSON | GSTR-2B JSON (जीएसटीआर-2बी) | GSTR-2B JSON (ಜಿಎಸ್‌ಟಿಆರ್-2ಬಿ) | | |
@@ -765,6 +770,32 @@ None. All entries passed the non-empty text, placeholder and script checks.
 | mine | My data | मेरा डेटा | ನನ್ನ ಡೇಟಾ | | |
 | uploaded | Your uploaded data | आपका अपलोड किया डेटा | ನೀವು ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ ಡೇಟಾ | | |
 | topSupplier | Top supplier at risk | सबसे अधिक जोखिम वाला आपूर्तिकर्ता | ಅತಿ ಹೆಚ್ಚು ಅಪಾಯದ ಪೂರೈಕೆದಾರ | | |
+
+## `workspaceText.ts`
+
+| key | English | Hindi | Kannada | Reviewer verdict (OK / change) | Suggested wording |
+| --- | --- | --- | --- | --- | --- |
+| toggle | Save this to my account | इसे मेरे खाते में सहेजें | ಇದನ್ನು ನನ್ನ ಖಾತೆಯಲ್ಲಿ ಉಳಿಸಿ | | |
+| description | Stored in your workspace on our server, visible only to your signed-in users. Off by default. | यह हमारे सर्वर पर आपके कार्यक्षेत्र में रहता है और केवल आपके साइन इन किए हुए उपयोगकर्ता इसे देख सकते हैं। यह शुरू में बंद रहता है। | ಇದು ನಮ್ಮ ಸರ್ವರ್‌ನಲ್ಲಿರುವ ನಿಮ್ಮ ಕಾರ್ಯಸ್ಥಳದಲ್ಲಿ ಸಂಗ್ರಹವಾಗುತ್ತದೆ. ಸೈನ್ ಇನ್ ಮಾಡಿರುವ ನಿಮ್ಮ ಬಳಕೆದಾರರಿಗೆ ಮಾತ್ರ ಕಾಣಿಸುತ್ತದೆ. ಆರಂಭದಲ್ಲಿ ಈ ಆಯ್ಕೆ ಆಫ್ ಆಗಿರುತ್ತದೆ. | | |
+| notSaved | Not saved | सहेजा नहीं गया | ಉಳಿಸಿಲ್ಲ | | |
+| loading | Checking for a saved copy… | सहेजी गई प्रति खोज रहे हैं… | ಉಳಿಸಿದ ಪ್ರತಿಗಾಗಿ ಹುಡುಕಲಾಗುತ್ತಿದೆ… | | |
+| saving | Saving… | सहेज रहे हैं… | ಉಳಿಸಲಾಗುತ್ತಿದೆ… | | |
+| saved | Saved {time} | {time} पर सहेजा गया | {time} ಕ್ಕೆ ಉಳಿಸಲಾಗಿದೆ | | |
+| failed | Could not save: {reason} | सहेज नहीं सके: {reason} | ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: {reason} | | |
+| loadFailed | Could not check the saved copy: {reason} | सहेजी गई प्रति की जाँच नहीं कर सके: {reason} | ಉಳಿಸಿದ ಪ್ರತಿಯನ್ನು ಪರಿಶೀಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: {reason} | | |
+| deleteFailed | Could not delete the saved copy: {reason} | सहेजी गई प्रति हटा नहीं सके: {reason} | ಉಳಿಸಿದ ಪ್ರತಿಯನ್ನು ಅಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: {reason} | | |
+| retry | Retry | फिर कोशिश करें | ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ | | |
+| delete | Delete saved copy | सहेजी गई प्रति हटाएँ | ಉಳಿಸಿದ ಪ್ರತಿಯನ್ನು ಅಳಿಸಿ | | |
+| restored | Restored from your account | आपके खाते से वापस लाया गया | ನಿಮ್ಮ ಖಾತೆಯಿಂದ ಮರುಪಡೆಯಲಾಗಿದೆ | | |
+| conflict | This tab and your saved copy differ. | इस टैब और सहेजी गई प्रति में अंतर है। | ಈ ಟ್ಯಾಬ್ ಮತ್ತು ಉಳಿಸಿದ ಪ್ರತಿ ಭಿನ್ನವಾಗಿವೆ. | | |
+| useSaved | Use saved copy | सहेजी गई प्रति इस्तेमाल करें | ಉಳಿಸಿದ ಪ್ರತಿಯನ್ನು ಬಳಸಿ | | |
+| keepTab | Keep this tab | इस टैब का डेटा रखें | ಈ ಟ್ಯಾಬ್‌ನ ಡೇಟಾವನ್ನು ಇಟ್ಟುಕೊಳ್ಳಿ | | |
+| signIn | Sign in to use account saving. | खाते में सहेजने के लिए साइन इन करें। | ಖಾತೆಯಲ್ಲಿ ಉಳಿಸಲು ಸೈನ್ ಇನ್ ಮಾಡಿ. | | |
+| tooLarge | This is too large to save to your account. You can keep working in this tab. | यह आपके खाते में सहेजने के लिए बहुत बड़ा है। आप इस टैब में काम जारी रख सकते हैं। | ಇದು ನಿಮ್ಮ ಖಾತೆಯಲ್ಲಿ ಉಳಿಸಲು ತುಂಬಾ ದೊಡ್ಡದಾಗಿದೆ. ಈ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ಕೆಲಸ ಮುಂದುವರಿಸಬಹುದು. | | |
+| limit | Your workspace has reached the limit for this type of saved data. | आपके कार्यक्षेत्र में इस तरह का डेटा सहेजने की सीमा पूरी हो गई है। | ನಿಮ್ಮ ಕಾರ್ಯಸ್ಥಳದಲ್ಲಿ ಈ ರೀತಿಯ ಡೇಟಾವನ್ನು ಉಳಿಸುವ ಮಿತಿ ತಲುಪಿದೆ. | | |
+| forbidden | Your account does not have permission. | आपके खाते को इसकी अनुमति नहीं है। | ನಿಮ್ಮ ಖಾತೆಗೆ ಅನುಮತಿ ಇಲ್ಲ. | | |
+| offline | Could not reach your workspace. Check your connection. | आपके कार्यक्षेत्र से संपर्क नहीं हो सका। अपना कनेक्शन जाँचें। | ನಿಮ್ಮ ಕಾರ್ಯಸ್ಥಳವನ್ನು ಸಂಪರ್ಕಿಸಲಾಗಲಿಲ್ಲ. ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ. | | |
+| invalid | The workspace data could not be read or accepted. | कार्यक्षेत्र का डेटा पढ़ा या स्वीकार नहीं किया जा सका। | ಕಾರ್ಯಸ್ಥಳದ ಡೇಟಾವನ್ನು ಓದಲು ಅಥವಾ ಸ್ವೀಕರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. | | |
 
 ## `auditText.ts`
 

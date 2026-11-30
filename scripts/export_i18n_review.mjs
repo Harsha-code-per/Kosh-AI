@@ -10,6 +10,7 @@ import { VENDOR_TEXT } from "../apps/ca-workbench-web/lib/vendorText.ts";
 import { NOTICE_TEXT } from "../apps/ca-workbench-web/lib/noticeText.ts";
 import { CASH } from "../apps/ca-workbench-web/lib/cashText.ts";
 import { IMPORT_TEXT } from "../apps/ca-workbench-web/lib/importText.ts";
+import { WORKSPACE_TEXT } from "../apps/ca-workbench-web/lib/workspaceText.ts";
 
 const languages = ["en", "hi", "kn"];
 const labels = (choices, lang) => choices.find(({ code }) => code === lang)?.label;
@@ -27,6 +28,7 @@ const catalogs = {
   "noticeText.ts": NOTICE_TEXT,
   "cashText.ts": CASH,
   "importText.ts": IMPORT_TEXT,
+  "workspaceText.ts": WORKSPACE_TEXT,
   "auditText.ts": AUDIT_TEXT,
 };
 
