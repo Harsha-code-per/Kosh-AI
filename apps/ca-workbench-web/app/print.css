@@ -1,0 +1,55 @@
+.print-only { display: none; }
+.export-heading-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+
+@media print {
+  @page { margin: 14mm; }
+
+  :root, :root[data-theme="dark"] {
+    color-scheme: light;
+    --ground: #fff;
+    --surface: #fff;
+    --tint: #fff;
+    --ink: #000;
+    --muted: #000;
+    --border: #aaa;
+    --accent: #000;
+    --accent-hover: #000;
+    --on-accent: #fff;
+    --success: #000;
+    --success-bg: #fff;
+    --warning: #000;
+    --warning-bg: #fff;
+    --shadow: none;
+  }
+
+  .sidebar, .mobilebar, .side-scrim, .ask-kosh-launch, .ask-kosh, .skip-link,
+  .sandbox, .app-body > footer, .no-print, button, .button-link, input, select, textarea,
+  .filters, .toolbar, .table-more, .compliance-controls, .books-assistant label:has(> select) {
+    display: none !important;
+  }
+
+  .print-only { display: block; }
+  .app, .app-body, .app-body main, .compliance-calendar-grid { display: block; }
+  .app, .app-body, .app-body main, .tally-assistant {
+    width: 100%; max-width: none; min-height: 0; margin: 0; padding: 0;
+  }
+  body { font-size: 10pt; }
+  .app-body main *, .app-body main *::before, .app-body main *::after {
+    color: #000 !important; background: transparent !important; box-shadow: none !important; text-shadow: none !important;
+  }
+  a { text-decoration: none !important; }
+
+  .app-body .page-heading:has(.print-meta) {
+    display: block; margin-bottom: 12pt; border-bottom: 1px solid var(--border); break-inside: avoid;
+  }
+  .print-meta { margin: 4pt 0 8pt; }
+  .print-footer { border-top: 1px solid var(--border); margin-top: 12pt; padding-top: 6pt; break-inside: avoid; }
+  .panel, .table-region, .chart-table, .chart-scroll { overflow: visible !important; }
+  .panel-heading, h2, h3, caption { break-after: avoid; }
+  .tile, .chart-card, .compliance-day, tr { break-inside: avoid; }
+
+  thead { display: table-header-group; }
+  table, th, td, td details { min-width: 0 !important; }
+  th, td { white-space: normal !important; overflow-wrap: anywhere; }
+  .app-body main :is(th, td) { padding: 4pt; position: static; }
+}

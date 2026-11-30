@@ -39,7 +39,7 @@ export function AddInvoice({ lang, asOf, onAdd }: { lang: Lang; asOf: string; on
     }
   }
 
-  return <details className="compliance-invoice-form">
+  return <details className="compliance-invoice-form no-print">
     <summary>{t.addInvoice}</summary>
     <form onSubmit={submit}>
       <div className="compliance-fields">

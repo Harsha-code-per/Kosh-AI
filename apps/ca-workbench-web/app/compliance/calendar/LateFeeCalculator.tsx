@@ -24,7 +24,7 @@ export function LateFeeCalculator({ lang }: { lang: Lang }) {
   } catch (error) {
     if (!(error instanceof Error)) throw error;
   }
-  return <section className="panel" aria-labelledby="late-fee-heading">
+  return <section className="panel no-print" aria-labelledby="late-fee-heading">
     <div className="panel-heading"><h2 id="late-fee-heading" tabIndex={-1}>{t.calculator}</h2></div>
     <div className="panel-body">
       <div className="compliance-fields">

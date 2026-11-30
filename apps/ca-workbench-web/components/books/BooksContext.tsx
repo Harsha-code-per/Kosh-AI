@@ -153,6 +153,6 @@ export function BooksConvert() {
   })}>Make my proper books</button>;
 }
 
-export function BooksHeading({ title, children }: { title: string; children?: ReactNode }) {
-  return <div className="page-heading"><div><p className="eyebrow">YOUR EVERYDAY BOOKS</p><h1>{title}</h1>{children}</div></div>;
+export function BooksHeading({ title, children, actions }: { title: string; children?: ReactNode; actions?: ReactNode }) {
+  return <div className="page-heading"><div><p className="eyebrow">YOUR EVERYDAY BOOKS</p><h1>{title}</h1>{children}</div>{actions}</div>;
 }

@@ -1,12 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { PrintButton, PrintFooter, PrintMetadata } from "../../../components/app/PrintButton";
 import { useAssistantFacts, useWorkbenchLanguage } from "../../../lib/assistantContext";
 import type { AssistantFacts } from "../../../lib/assistantFacts";
 import { addDays, addMonths, dateMs, dayDifference } from "../../../lib/compliance/dates";
 import { DEMO_AS_OF, demoCalendarWindow, demoDeadlines, type AgendaEntry } from "../../../lib/compliance/demoData";
 import { FORMS, type ComplianceForm } from "../../../lib/compliance/gstDeadlines";
 import { COMPLIANCE, fillCompliance } from "../../../lib/complianceText";
+import { downloadIcs } from "../../../lib/export/downloadIcs";
 import { displayDate, StatusChip } from "../presentation";
 import { LateFeeCalculator } from "./LateFeeCalculator";
 
@@ -50,15 +52,35 @@ export default function CalendarPage() {
     { key: "within_30_days", label: t.next30, value: next30, unit: "count" },
   ] }), [t, next, week, overdue, next30]));
 
+  function exportAgenda() {
+    const events = [...agenda].flatMap(([date, rows]) => [...Map.groupBy(rows, row => row.form)].map(([form, entries]) => {
+      const label = form === "Advance tax" ? t.advanceTax : form;
+      const periods = [...new Set(entries.map(entry => entry.period))].join(", ");
+      const sources = [...new Set(entries.map(entry => entry.source === "standard" ? t.standard :
+        fillCompliance(t.extension, { date: displayDate(entry.standardDate, lang) })))];
+      const clients = new Set(entries.flatMap(entry => entry.clients.map(client => client.id)));
+      return {
+        id: `deadline-${date}-${form.replaceAll(" ", "-")}`, date, summary: label, form: label,
+        period: fillCompliance(t.period, { period: periods }), source: sources.join(" · "),
+        detail: fillCompliance(t.clientCount, { count: clients.size }),
+        categories: [form === "TDS" || form === "Advance tax" ? form : "GST"],
+      };
+    }));
+    downloadIcs(`kosh-deadlines-${month}.ics`, events, true);
+  }
+
   return <div className="compliance" lang={lang}>
     <header className="page-heading">
-      <div><h1>{t.calendarTitle}</h1><span className="chip neutral">{t.demo}</span>
+      <div><h1>{t.calendarTitle}</h1><span className="chip neutral no-print">{t.demo}</span>
+        <PrintMetadata source={t.demo} />
+        {month && <p className="print-only"><time dateTime={month}>{month}</time> · {batch === "all" ? t.allClients : batch === "Monthly" ? t.monthly : batch}
+          {" · "}{form === "all" ? t.allForms : form === "Advance tax" ? t.advanceTax : form}</p>}
         <p className="muted">{fillCompliance(t.asOf, { date: displayDate(DEMO_AS_OF, lang) })}</p>
         <p className="footnote">{t.caveat}</p></div>
-      <label>{t.month}<input type="month" value={month} min="1901-01" max="9998-12" onChange={event => {
+      <div className="export-heading-actions no-print"><label>{t.month}<input type="month" value={month} min="1901-01" max="9998-12" onChange={event => {
         const value = event.target.value;
         if (value === "" || /^\d{4}-(0[1-9]|1[0-2])$/.test(value) && value >= "1901-01" && value <= "9998-12") setMonth(value);
-      }} /></label>
+      }} /></label><PrintButton /></div>
     </header>
     <section className="summary" aria-label={t.agenda}>
       {([[t.week, week, t.weeklyWindow], [t.overdue, overdue, t.monthOverdue], [t.next30, next30, t.rollingWindow]] as const)
@@ -67,7 +89,13 @@ export default function CalendarPage() {
     <a className="button-link compliance-calculator-link" href="#late-fee-heading">{t.calculator}</a>
     <div className="compliance-calendar-grid">
     <section className="panel" aria-labelledby="agenda-heading">
-      <div className="panel-heading"><h2 id="agenda-heading">{t.agenda}</h2></div>
+      <div className="panel-heading"><h2 id="agenda-heading">{t.agenda}</h2>
+        <div className="no-print">
+          <button type="button" disabled={!agenda.size} aria-describedby={!agenda.size ? "agenda-export-empty" : undefined}
+            onClick={exportAgenda}>{t.addToCalendar}</button>
+          {!agenda.size && <small id="agenda-export-empty">{t.noCalendarExport}</small>}
+        </div>
+      </div>
       <div className="panel-body">
         <div className="compliance-controls">
           <label>{t.batch}<select value={batch} onChange={event => setBatch(event.target.value as Batch)}>
@@ -106,5 +134,6 @@ export default function CalendarPage() {
     </section>
     <LateFeeCalculator lang={lang} />
     </div>
+    <PrintFooter />
   </div>;
 }

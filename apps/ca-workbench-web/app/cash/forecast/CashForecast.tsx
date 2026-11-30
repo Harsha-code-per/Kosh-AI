@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { PrintButton, PrintFooter, PrintMetadata } from "../../../components/app/PrintButton";
 import { useAssistantFacts, useWorkbenchLanguage } from "../../../lib/assistantContext";
 import type { AssistantFacts } from "../../../lib/assistantFacts";
 import { advice } from "../../../lib/cash/advice";
@@ -76,9 +77,10 @@ export function CashForecast() {
 
   return <div className="cash compliance" lang={lang}>
     <header className="page-heading"><div>
-      <h1>{t.forecast}</h1><span className="chip neutral">{t.demo}</span>
+      <h1>{t.forecast}</h1><span className="chip neutral no-print">{t.demo}</span>
+      <PrintMetadata source={t.demo} />
       <p className="muted">{demoBusiness} · {t.start} {displayDate(start, lang)}</p>
-    </div></header>
+    </div><PrintButton /></header>
 
     {result && before && plan && <>
       <div className="summary" aria-live="polite">
@@ -120,7 +122,8 @@ export function CashForecast() {
       </section>
     </>}
 
-    <section className="panel">
+    {!result && <p className="print-only">{t.invalid}</p>}
+    <section className="panel no-print">
       <div className="panel-heading"><h2>{t.assumptions}</h2></div>
       <div className="panel-body">
         {!result && <p className="error-text" role="status">{t.invalid}</p>}
@@ -188,5 +191,6 @@ export function CashForecast() {
         </details>
       </div>
     </section>
+    <PrintFooter />
   </div>;
 }

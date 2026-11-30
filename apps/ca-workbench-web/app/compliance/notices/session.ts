@@ -3,7 +3,10 @@ import type { noticeDeadline } from "../../../lib/notices/deadline";
 import { parseNoticeDate } from "../../../lib/notices/extract";
 
 type Source = NonNullable<ReturnType<typeof noticeDeadline>>["source"];
-export type TrackedNotice = { id: number; type: NoticeType; reference?: string; dueDate?: string; source?: Source; edited?: boolean };
+export type TrackedNotice = {
+  id: number; type: NoticeType; reference?: string; dueDate?: string; source?: Source; edited?: boolean;
+  calendarId?: string; period?: string;
+};
 
 const trackerKey = "kw-notice-tracker";
 
@@ -11,6 +14,8 @@ export function readTracker(): TrackedNotice[] {
   const value: unknown = JSON.parse(sessionStorage.getItem(trackerKey) ?? "[]");
   return Array.isArray(value) ? value.filter((row): row is TrackedNotice => row && Number.isSafeInteger(row.id)
     && NOTICE_TYPES.includes(row.type) && (row.reference === undefined || typeof row.reference === "string")
+    && (row.calendarId === undefined || typeof row.calendarId === "string")
+    && (row.period === undefined || typeof row.period === "string")
     && (row.dueDate === undefined || (typeof row.dueDate === "string" && parseNoticeDate(row.dueDate) === row.dueDate))
     && (row.source === undefined || ["explicit", "stated", "typical"].includes(row.source))) : [];
 }

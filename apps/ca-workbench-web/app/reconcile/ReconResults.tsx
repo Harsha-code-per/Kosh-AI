@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { PrintButton, PrintFooter, PrintMetadata } from "../../components/app/PrintButton";
 import { useAssistantFacts, useWorkbenchLanguage } from "../../lib/assistantContext";
 import type { AssistantFacts } from "../../lib/assistantFacts";
 import { IMPORT_TEXT } from "../../lib/importText";
@@ -124,7 +125,7 @@ export function ReconResults() {
                 try { await navigator.clipboard.writeText(draft); setCopyState({ gstin: vendor.gstin, copied: true, draft }); }
                 catch { setCopyState({ gstin: vendor.gstin, copied: false, draft }); }
               }}>{v.copy}</button>
-              {copyState?.gstin === vendor.gstin && <><p role="status">{copyState.copied ? v.copied : v.copyFailed}</p>
+              {copyState?.gstin === vendor.gstin && <><p className="no-print" role="status">{copyState.copied ? v.copied : v.copyFailed}</p>
                 {!copyState.copied && <textarea aria-label={v.draft} ref={draftField} className={styles.draft} readOnly rows={5} value={copyState.draft} />}
               </>}
             </div>;
@@ -147,9 +148,14 @@ export function ReconResults() {
   }
   return <div className={styles.workspace} lang={lang}>
     <header className="page-heading"><div><h1 ref={heading} tabIndex={-1}>{t.reconcileTitle}</h1>
+      <PrintMetadata />
       {result && <p className="muted">{plan?.buyerGstin} · {plan?.body.return_period}</p>}</div>
-      {result && <Link className="button-link" href="/import">{t.importTitle}</Link>}
+      <div className="export-heading-actions no-print">
+        {result && <Link className="button-link" href="/import">{t.importTitle}</Link>}
+        <PrintButton />
+      </div>
     </header>
     {content}
+    <PrintFooter />
   </div>;
 }
