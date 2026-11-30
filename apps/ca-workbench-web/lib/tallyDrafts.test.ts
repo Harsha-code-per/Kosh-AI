@@ -26,7 +26,7 @@ test("drafts round-trip by token and signing out removes the current workspace",
   } });
   try {
     const saved = emptyTallyDrafts();
-    saved.mode = "connected";
+    saved.mode = "connected"; saved.modeChosen = true;
     saved.setup.company = "Rao Traders";
     saved.text = "Paid rent to Rao";
     saved.entry = { draft, questions: [], flags: [], interpretation: "Rent" };

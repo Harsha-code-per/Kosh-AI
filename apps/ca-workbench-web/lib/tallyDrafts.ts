@@ -6,6 +6,7 @@ export type TallyMode = "demo" | "connected";
 export function emptyTallyDrafts() {
   return {
     mode: "demo" as TallyMode,
+    modeChosen: false,        // true only after the user picks a mode on the Setup page; a plain sign-in then means Connected
     setup: { company: "", business_type: "trader", state_code: "29" } as Setup,
     text: "",
     entry: null as Entry | null,
@@ -28,7 +29,9 @@ export function readTallyDrafts(token: string): TallyDrafts {
   try {
     const saved = JSON.parse(sessionStorage.getItem(draftKey(token)) ?? "null") as TallyDrafts | null;
     if (saved && (saved.mode === "demo" || saved.mode === "connected") && Array.isArray(saved.batch)) {
-      return { ...empty, ...saved };
+      const merged = { ...empty, ...saved };
+      if (token && !merged.modeChosen) merged.mode = "connected";      // an old default "demo" is not a choice
+      return merged;
     }
   } catch {}
   return empty;

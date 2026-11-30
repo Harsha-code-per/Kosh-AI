@@ -115,7 +115,7 @@ function useTallyWorkspace() {
   function changeMode(next: TallyMode) {
     if (next === mode) return;
     generation.current++;
-    setDrafts({ ...emptyTallyDrafts(), setup, mode: next });
+    setDrafts({ ...emptyTallyDrafts(), setup, mode: next, modeChosen: true });
     setBillFile(undefined);
     setPairing(undefined);
     setMessage("");
