@@ -23,7 +23,7 @@ function readValues(record: RemoteMatch): RegisterValues | undefined {
 
 const isChase = (status: InvoiceStatus) => status === "MISSING_2B" || status === "MISMATCH";
 
-export function mapReconResponse(response: ReconResponse, plan: ReconPlan) {
+export function mapReconResponse(response: ReconResponse, plan: Pick<ReconPlan, "buyerGstin" | "sources">) {
   const counts = { EXACT: 0, FUZZY: 0, MISMATCH: 0, MISSING_2B: 0 };
   const eligiblePaise = amountPaise(response?.eligible_itc, Number.MAX_SAFE_INTEGER);
   const deferredPaise = amountPaise(response?.deferred_itc, Number.MAX_SAFE_INTEGER);

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SaveToAccount } from "../../components/app/SaveToAccount";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PrintButton, PrintFooter, PrintMetadata } from "../../components/app/PrintButton";
 import { useAssistantFacts, useWorkbenchLanguage } from "../../lib/assistantContext";
@@ -23,7 +24,7 @@ const statuses = Object.keys(chips) as InvoiceStatus[];
 const decimal = (paise?: number) => paise === undefined ? undefined : decimalPaise(paise);
 
 export function ReconResults() {
-  const { result, ready, memoryOnly, plan } = useImportRun();
+  const { result, ready, memoryOnly, plan, workspace } = useImportRun();
   const { lang } = useWorkbenchLanguage();
   const t = IMPORT_TEXT[lang], v = VENDOR_TEXT[lang];
   const heading = useRef<HTMLHeadingElement>(null);
@@ -155,6 +156,7 @@ export function ReconResults() {
         <PrintButton />
       </div>
     </header>
+    <SaveToAccount {...{ lang, workspace }} />
     {content}
     <PrintFooter />
   </div>;

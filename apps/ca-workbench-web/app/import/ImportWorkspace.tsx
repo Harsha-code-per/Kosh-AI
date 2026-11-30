@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { SaveToAccount } from "../../components/app/SaveToAccount";
 import { useWorkbenchLanguage } from "../../lib/assistantContext";
 import { IMPORT_TEXT, type ImportText } from "../../lib/importText";
 import { parseGstr2b, type Gstr2b } from "../../lib/importer/gstr2b";
@@ -10,7 +11,7 @@ import { buildReconPlan } from "../../lib/importer/plan";
 import { mappingKeys, parsePurchaseCsv, type Mapping, type PurchaseCsv } from "../../lib/importer/purchaseCsv";
 import { mapReconResponse, type ReconResponse } from "../../lib/importer/results";
 import { loadSamples, samples } from "../../lib/importer/samples";
-import { saveRun } from "../../lib/importer/sessionRun";
+import { saveRun, useImportRun } from "../../lib/importer/sessionRun";
 import { gstinOf, MAX_FILE_BYTES, validPeriod, type Issue, type Parsed } from "../../lib/importer/shared";
 import { formatMoney } from "../../lib/money";
 import { validGstin } from "../../lib/notices/extract";
@@ -86,6 +87,8 @@ export function ImportWorkspace() {
   const router = useRouter();
   const { lang } = useWorkbenchLanguage();
   const t = IMPORT_TEXT[lang];
+  const { result, workspace } = useImportRun();
+  const [showResults, setShowResults] = useState(false);
   const [month, setMonth] = useState("");
   const [buyer, setBuyer] = useState("");
   const [gstr, setGstr] = useState<FileResult<Gstr2b>>();
@@ -105,6 +108,10 @@ export function ImportWorkspace() {
   const plan = useMemo(() => gstr && csv ? buildReconPlan(gstr.parsed, csv, period, { buyerGstin: gstin }) : undefined,
     [gstr, csv, period, gstin]);
   const quality = plan?.quality;
+
+  useEffect(() => {
+    if (showResults) router.push("/reconcile");
+  }, [router, showResults]);
 
   function updateGstr(text: string, name: string, sample = false) {
     const parsed = parseGstr2b(text);
@@ -170,7 +177,7 @@ export function ImportWorkspace() {
       mapReconResponse(response, plan);
       if (currentSession()?.token !== session.token) { setError("signIn"); return; }
       saveRun({ plan, response }, session.token);
-      router.push("/reconcile");
+      setShowResults(true);
     } catch (cause) {
       const status = cause instanceof ApiError ? cause.status : 0;
       setError(status === 401 ? "signIn" : status === 403 ? "forbidden" : status === 422 ? "unprocessable" : "network");
@@ -188,6 +195,8 @@ export function ImportWorkspace() {
             aria-invalid={!!gstin && !validGstin(gstin)} onChange={event => { setBuyer(event.target.value); setError(undefined); }} required /></label>
         </div>
         <p className="muted">{t.privacy}</p>
+        <SaveToAccount {...{ lang, workspace }} />
+        {result && <p><Link className="button-link" href="/reconcile">{t.reconcileTitle}</Link></p>}
         <button type="button" disabled={!!busy} onClick={() => void useSamples()}>{t.sample}</button>
       </section>
       <section className={`panel ${styles.body}`}>

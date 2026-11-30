@@ -1,6 +1,7 @@
 import { NOTICE_TYPES, type NoticeType } from "../../../lib/notices/classify";
 import type { noticeDeadline } from "../../../lib/notices/deadline";
 import { parseNoticeDate } from "../../../lib/notices/extract";
+import { workspaceTabKeys } from "../../../lib/workspacePrefs";
 
 type Source = NonNullable<ReturnType<typeof noticeDeadline>>["source"];
 export type TrackedNotice = {
@@ -8,14 +9,18 @@ export type TrackedNotice = {
   calendarId?: string; period?: string;
 };
 
-const trackerKey = "kw-notice-tracker";
+const trackerKey = workspaceTabKeys.notices;
 
 export function readTracker(): TrackedNotice[] {
-  const value: unknown = JSON.parse(sessionStorage.getItem(trackerKey) ?? "[]");
+  return parseTracker(JSON.parse(sessionStorage.getItem(trackerKey) ?? "[]"));
+}
+
+export function parseTracker(value: unknown): TrackedNotice[] {
   return Array.isArray(value) ? value.filter((row): row is TrackedNotice => row && Number.isSafeInteger(row.id)
     && NOTICE_TYPES.includes(row.type) && (row.reference === undefined || typeof row.reference === "string")
     && (row.calendarId === undefined || typeof row.calendarId === "string")
     && (row.period === undefined || typeof row.period === "string")
+    && (row.edited === undefined || typeof row.edited === "boolean")
     && (row.dueDate === undefined || (typeof row.dueDate === "string" && parseNoticeDate(row.dueDate) === row.dueDate))
     && (row.source === undefined || ["explicit", "stated", "typical"].includes(row.source))) : [];
 }
@@ -26,5 +31,5 @@ export function saveTracker(entries: TrackedNotice[]) {
 
 export async function checklistKey(text: string) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-  return "kw-notice-checks:" + Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+  return workspaceTabKeys.noticeChecks + Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
 }

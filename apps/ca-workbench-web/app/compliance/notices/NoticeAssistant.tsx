@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { SaveToAccount } from "../../../components/app/SaveToAccount";
 import { useAssistantFacts, useWorkbenchLanguage } from "../../../lib/assistantContext";
 import type { AssistantFacts } from "../../../lib/assistantFacts";
 import { COMPLIANCE, fillCompliance } from "../../../lib/complianceText";
@@ -14,9 +15,11 @@ import { extractNotice, parseNoticeDate, type NoticeDetails } from "../../../lib
 import { noticeGuidance, NOTICE_REVIEW } from "../../../lib/notices/guidance";
 import { MAX_NOTICE_LENGTH } from "../../../lib/notices/input";
 import type { Lang } from "../../../lib/ownerText";
+import { useWorkspace } from "../../../lib/useWorkspace";
+import { workspaceTabKeys } from "../../../lib/workspacePrefs";
 import { displayDate, StatusChip } from "../presentation";
 import { NoticeDetailsTable, type DetailField } from "./NoticeDetails";
-import { checklistKey, readTracker, saveTracker, type TrackedNotice } from "./session";
+import { checklistKey, parseTracker, readTracker, saveTracker, type TrackedNotice } from "./session";
 
 type Analysis = {
   text: string;
@@ -44,7 +47,9 @@ export function NoticeAssistant() {
   const [text, setText] = useState("");
   const [asOf, setAsOf] = useState(NOTICE_AS_OF);
   const [analysis, setAnalysis] = useState<Analysis>();
-  const [tracker, setTracker] = useState<TrackedNotice[]>([]);
+  const [tracked, setTracker] = useState<TrackedNotice[]>();
+  const [trackerReady, setTrackerReady] = useState(false);
+  const tracker = tracked ?? [];
   const [checklist, setChecklist] = useState<{ key?: string; checked: string[] }>({ checked: [] });
   const [restoringChecks, setRestoringChecks] = useState(false);
   const [storageError, setStorageError] = useState(false);
@@ -75,12 +80,24 @@ export function NoticeAssistant() {
 
   useEffect(() => {
     try {
+      if (sessionStorage.getItem(workspaceTabKeys.notices) === null) return;
       const stored = readTracker();
       const migrated = stored.map(row => row.calendarId ? row : { ...row, calendarId: crypto.randomUUID() });
       setTracker(migrated);
       if (migrated.some((row, index) => row !== stored[index])) saveTracker(migrated);
     } catch { setStorageError(true); }
+    finally { setTrackerReady(true); }
   }, []);
+
+  const trackerData = useMemo(() => tracked && { items: tracked }, [tracked]);
+  const workspace = useWorkspace({ feature: "saveNotices", kind: "notice", id: "tracker" }, trackerData, ({ items }) => {
+    updateTracker(items);
+    setAnalysis(current => current && { ...current, trackedId: undefined });
+  }, data => {
+    if (!Array.isArray(data.items)) return;
+    const items = parseTracker(data.items);
+    if (items.length === data.items.length && new Set(items.map(row => row.id)).size === items.length) return { items };
+  }, { ready: trackerReady });
 
   useEffect(() => {
     if (!analysedText) return;
@@ -263,6 +280,7 @@ export function NoticeAssistant() {
         </div>
       </div>
       <div className="panel-body">
+        <SaveToAccount {...{ lang, workspace }} />
         {sorted.length === 0 ? <p className="muted">{t.empty}</p> :
           <div className="table-region notice-table">
             <table>

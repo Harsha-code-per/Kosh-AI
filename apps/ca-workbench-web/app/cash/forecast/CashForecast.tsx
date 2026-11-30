@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PrintButton, PrintFooter, PrintMetadata } from "../../../components/app/PrintButton";
+import { SaveToAccount } from "../../../components/app/SaveToAccount";
 import { useAssistantFacts, useWorkbenchLanguage } from "../../../lib/assistantContext";
 import type { AssistantFacts } from "../../../lib/assistantFacts";
 import { advice } from "../../../lib/cash/advice";
@@ -10,16 +11,20 @@ import { forecast, payableDate } from "../../../lib/cash/forecast";
 import { CASH } from "../../../lib/cashText";
 import { decimalPaise } from "../../../lib/money";
 import { rupees } from "../../../lib/tallyFlow";
+import { useWorkspace } from "../../../lib/useWorkspace";
+import { workspaceJson } from "../../../lib/workspace";
 import { displayDate } from "../../compliance/presentation";
 import { AmountField, BidFields, ForecastChart, PaymentRisks } from "../presentation";
-import { defaults, emptyRow, maxDelay, readScenario, sessionKey, type Draft } from "./scenario";
+import { defaults, emptyRow, maxDelay, parseScenario, readScenario, sessionKey, type Draft, type Scenario } from "./scenario";
 
 const start = demoForecast.start;
+const initial: Scenario = { draft: defaults, applied: false };
 
 export function CashForecast() {
   const { lang } = useWorkbenchLanguage(), t = CASH[lang];
   const [draft, setDraft] = useState<Draft | null>(null);
   const [applied, setApplied] = useState(false);
+  const [hasScenario, setHasScenario] = useState(false);
   const [addedId, setAddedId] = useState("");
   const addReceipt = useRef<HTMLButtonElement>(null), addBill = useRef<HTMLButtonElement>(null);
 
@@ -27,10 +32,15 @@ export function CashForecast() {
     try {
       const saved = sessionStorage.getItem(sessionKey);
       if (saved) {
-        const draft = JSON.parse(saved) as Draft;
-        forecast(readScenario(draft).input);
-        setDraft(draft);
-        return;
+        const value = JSON.parse(saved);
+        const scenario = parseScenario(value) ?? parseScenario({ draft: value, applied: false });
+        if (scenario) {
+          forecast(readScenario(scenario.draft).input);
+          setDraft(scenario.draft);
+          setApplied(scenario.applied);
+          setHasScenario("draft" in value || workspaceJson(scenario.draft) !== workspaceJson(defaults));
+          return;
+        }
       }
     } catch {}
     setDraft(defaults);
@@ -47,11 +57,25 @@ export function CashForecast() {
     }
   }, [draft]);
 
-  useEffect(() => {
-    if (draft && result) {
-      try { sessionStorage.setItem(sessionKey, JSON.stringify(draft)); } catch {}
+  const scenario = useMemo(() => draft && hasScenario ? { draft, applied } : undefined, [applied, draft, hasScenario]);
+  const workspace = useWorkspace({ feature: "saveCash", kind: "cash_scenario", id: "default" }, scenario, (saved: Scenario) => {
+    setDraft(saved.draft);
+    setApplied(saved.applied);
+    setHasScenario(true);
+  }, data => {
+    const saved = parseScenario(data);
+    if (saved) {
+      const { input, buffer } = readScenario(saved.draft);
+      advice(input, buffer, saved.draft.bid, forecast(input));
     }
-  }, [draft, result]);
+    return saved;
+  }, { ready: !!draft, writable: !!result, initial });
+
+  useEffect(() => {
+    if (scenario && result) {
+      try { sessionStorage.setItem(sessionKey, JSON.stringify(scenario)); } catch {}
+    }
+  }, [scenario, result]);
 
   useAssistantFacts(useMemo<AssistantFacts | null>(() => result ? ({
     topic: t.forecast,
@@ -69,6 +93,7 @@ export function CashForecast() {
   if (!draft) return <p role="status" lang={lang}>{t.loading}</p>;
 
   function update(next: Partial<Draft>) {
+    setHasScenario(true);
     setApplied(false);
     setDraft(current => current && ({ ...current, ...next }));
   }
@@ -107,7 +132,7 @@ export function CashForecast() {
               <div><dt>{t.cost}</dt><dd>{rupees(plan.costPaise)}</dd></div>
               <div><dt>{t.minimum} · {t.after}</dt><dd>{rupees(plan.newMinimumPaise)}</dd></div>
             </dl>
-            <button className="primary" type="button" onClick={() => setApplied(!applied)}>{applied ? t.undo : t.apply}</button>
+            <button className="primary" type="button" onClick={() => { setHasScenario(true); setApplied(!applied); }}>{applied ? t.undo : t.apply}</button>
           </> : <p>{plan.remainingGapPaise > 0n ? t.noFix : t.noPlan}</p>}
           {plan.remainingGapPaise > 0n && <p className="cash-gap" role="status">{t.gap} · {rupees(plan.remainingGapPaise)}</p>}
           <details>
@@ -126,6 +151,7 @@ export function CashForecast() {
     <section className="panel no-print">
       <div className="panel-heading"><h2>{t.assumptions}</h2></div>
       <div className="panel-body">
+        <SaveToAccount {...{ lang, workspace }} />
         {!result && <p className="error-text" role="status">{t.invalid}</p>}
         <div className="compliance-fields">
           <AmountField label={t.opening + " (₹)"} value={draft.opening} onChange={opening => update({ opening })} />

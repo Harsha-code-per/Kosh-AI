@@ -4,9 +4,11 @@ import type { ForecastInput, Payable } from "../../../lib/cash/forecast.ts";
 import { dateMs } from "../../../lib/compliance/dates.ts";
 import { decimalPaise } from "../../../lib/money.ts";
 import { paise } from "../../../lib/tallyFlow.ts";
+import type { WorkspaceData } from "../../../lib/workspace.ts";
+import { workspaceTabKeys } from "../../../lib/workspacePrefs.ts";
 
 const { start } = demoForecast;
-export const sessionKey = "kw-cash-forecast-v1";
+export const sessionKey = workspaceTabKeys.cash;
 export const maxDelay = 60;
 
 export type DraftRow = { id: string; label: string; amount: string; date: string; eligible: boolean; accepted: string; credit: string };
@@ -24,6 +26,17 @@ export const defaults = {
   fixed: demoForecast.fixed.map(row => decimalPaise(row.amountPaise)),
 };
 export type Draft = typeof defaults;
+export type Scenario = { draft: Draft; applied: boolean };
+
+export function parseScenario(data: WorkspaceData): Scenario | undefined {
+  const { draft, applied } = data as Partial<Scenario>;
+  if (!draft || typeof applied !== "boolean") return;
+  try {
+    readScenario(draft);
+    if ([...draft.payables, ...draft.receivables].every(row => typeof row.eligible === "boolean" &&
+      typeof row.accepted === "string" && typeof row.credit === "string")) return { draft, applied };
+  } catch { return undefined; }
+}
 
 export function readScenario(draft: Draft) {
   function amount(value: string) {

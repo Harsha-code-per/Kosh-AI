@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { PrintButton, PrintFooter, PrintMetadata } from "../../../components/app/PrintButton";
+import { SaveToAccount } from "../../../components/app/SaveToAccount";
 import { useAssistantFacts, useWorkbenchLanguage } from "../../../lib/assistantContext";
 import type { AssistantFacts } from "../../../lib/assistantFacts";
 import { addMonths, financialYearEnd } from "../../../lib/compliance/dates";
@@ -11,10 +12,11 @@ import { COMPLIANCE_RULES } from "../../../lib/compliance/rules";
 import { COMPLIANCE, fillCompliance } from "../../../lib/complianceText";
 import { decimalPaise, formatMoney } from "../../../lib/money";
 import { paise, rupees } from "../../../lib/tallyFlow";
+import { useWorkspace } from "../../../lib/useWorkspace";
 import Loading from "../loading";
 import { displayDate, StatusChip } from "../presentation";
 import { AddInvoice } from "./AddInvoice";
-import { readSessionInvoices, sessionKey, validAssessmentDate } from "./sessionInvoices";
+import { parseAddedInvoices, readSessionInvoices, sessionKey, validAssessmentDate } from "./sessionInvoices";
 
 const filters = ["all", "dueSoon", "overdue", "riskFilter"] as const;
 const rules = COMPLIANCE_RULES.msme;
@@ -42,6 +44,15 @@ export default function MsmePage() {
 
   const hasTaxRate = validRate(taxRate), hasBankRate = validRate(bankRate);
   const asOf = session?.asOf ?? DEMO_AS_OF;
+  const added = session?.invoices;
+  const invoiceData = useMemo(() => added?.length ? { items: added } : undefined, [added]);
+  const workspace = useWorkspace({ feature: "saveMsme", kind: "msme_invoice", id: "added" }, invoiceData, ({ items }) => {
+    saveSession({ asOf, invoices: items });
+  }, data => {
+    if (!Array.isArray(data.items)) return;
+    const items = parseAddedInvoices(data.items, asOf);
+    if (items.length === data.items.length) return { items };
+  }, { ready: !!session });
   const currentCutoff = financialYearEnd(asOf);
   const previousCutoff = addMonths(currentCutoff, -12);
   const cutoff = year === "current" ? currentCutoff : previousCutoff;
@@ -118,6 +129,7 @@ export default function MsmePage() {
           setFilter("all");
           return saveSession({ ...session, invoices: [...session.invoices, invoice] });
         }} />
+        <SaveToAccount {...{ lang, workspace }} />
         <div className="compliance-controls">
           <label className="check-field"><input type="checkbox" checked={showInterest}
             onChange={event => setShowInterest(event.target.checked)} />{t.showInterest}</label>

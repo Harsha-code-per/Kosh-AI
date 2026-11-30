@@ -1,6 +1,7 @@
 "use client";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { SaveToAccount } from "../../components/app/SaveToAccount";
 import { PrintButton, PrintFooter, PrintMetadata } from "../../components/app/PrintButton";
 import { useAssistantFacts, useWorkbenchLanguage } from "../../lib/assistantContext";
 import type { AssistantFact, AssistantFacts } from "../../lib/assistantFacts";
@@ -19,9 +20,12 @@ export function VendorScorecard() {
   const { lang } = useWorkbenchLanguage();
   const t = VENDOR_TEXT[lang];
   const source = IMPORT_TEXT[lang];
-  const { result } = useImportRun();
+  const { result, workspace } = useImportRun();
   const [mine, setMine] = useState(false);
   useEffect(() => setMine(readDataSource()), []);
+  useEffect(() => {
+    if (workspace.restored) { setMine(true); saveDataSource(true); }
+  }, [workspace.restored]);
   const usingMine = !!result && mine;
   const vendors = usingMine ? result.toVendors() : demoVendors;
   const itcAtRisk = vendors.reduce((sum, vendor) => sum + vendor.atRiskPaise, 0);
@@ -74,6 +78,7 @@ export function VendorScorecard() {
         <PrintButton />
       </div>
     </section>
+    {(mine || !result || workspace.conflict) && <SaveToAccount {...{ lang, workspace }} />}
     <section className="summary" aria-label={t.title}>
       {[[t.tracked, vendors.length], [t.atRisk, formatMoney(itcAtRisk)], [t.highRisk, highRisk], [t.clients, clientsAffected]].map(([label, value], i) =>
         <div className={`tile tile-${i}`} key={label}><span>{label}</span><strong className={i === 1 ? "amount" : undefined}>{value}</strong></div>)}

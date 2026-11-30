@@ -12,6 +12,7 @@ const SECTIONS: readonly LegalSection[] = [
     heading: "What data Kosh AI handles",
     paragraphs: [
       "Kosh AI handles only the records needed to show the workbench, check books and compliance figures, and keep signed-in tenant records separate.",
+      "Saving to your account is off by default. If you turn it on, Kosh AI stores the latest reconciliation results, tracked notice details, invoices you add to the MSME tracker, or cash forecast assumptions and the applied-plan setting in your signed-in workspace. The saved copies stay there until deleted. Use Delete saved copy on the relevant page to remove a copy from the server.",
     ],
     bullets: [
       "Demo data: generated sample clients, bills, and workspace figures used in the evaluation and sandbox views.",

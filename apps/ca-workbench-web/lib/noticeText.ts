@@ -3,7 +3,7 @@ import type { Lang } from "./ownerText.ts";
 const en = {
   title: "GST notice assistant", intro: "Identify the form, check your reply deadline and prepare a response.",
   paste: "Paste a GST notice", privacy: "Analysis runs in this browser. The pasted notice is never uploaded or saved.",
-  session: "Notice references, deadlines and checklist progress stay in this tab’s session. Asking a question in Ask Kosh sends summary facts, including the first listed amount, to Ask Kosh.",
+  session: "Checklist progress stays in this tab. If you turn on account saving in the tracker, your workspace stores tracked details such as notice references and deadlines. Asking a question in Ask Kosh sends summary facts, including the first listed amount, to Ask Kosh.",
   limit: "{count} / {max} characters", examples: "Load a synthetic example", analyse: "Analyse notice", clear: "Clear",
   result: "Notice analysis", confidence: "Confidence", high: "High", medium: "Medium", low: "Low",
   evidence: "Matched text", noEvidence: "No matching form or keywords found.",
@@ -36,7 +36,7 @@ export const NOTICE_TEXT: Record<Lang, Record<keyof typeof en, string>> = {
   hi: {
     title: "GST नोटिस सहायक", intro: "फ़ॉर्म पहचानें, जवाब की अंतिम तारीख जाँचें और जवाब तैयार करें।",
     paste: "GST नोटिस चिपकाएं", privacy: "विश्लेषण इसी ब्राउज़र में होता है। चिपकाया गया नोटिस अपलोड या सहेजा नहीं जाता।",
-    session: "नोटिस के संदर्भ, अंतिम तारीखें और सूची की प्रगति इसी टैब के सत्र में रहती हैं। Ask Kosh में सवाल पूछने पर पहली राशि समेत सारांश की जानकारी भेजी जाती है।",
+    session: "जाँच-सूची की प्रगति इसी टैब में रहती है। ट्रैकर में खाते में सहेजने का विकल्प चालू करने पर नोटिस के संदर्भ और अंतिम तारीख जैसी जानकारी आपके कार्यक्षेत्र में सहेजी जाती है। Ask Kosh में सवाल पूछने पर पहली राशि समेत सारांश की जानकारी भेजी जाती है।",
     limit: "{count} / {max} अक्षर", examples: "काल्पनिक उदाहरण खोलें", analyse: "नोटिस का विश्लेषण करें", clear: "साफ़ करें",
     result: "नोटिस का विश्लेषण", confidence: "पहचान का भरोसा", high: "अधिक", medium: "मध्यम", low: "कम",
     evidence: "मिला हुआ पाठ", noEvidence: "कोई मेल खाता फ़ॉर्म या शब्द नहीं मिला।",
@@ -66,7 +66,7 @@ export const NOTICE_TEXT: Record<Lang, Record<keyof typeof en, string>> = {
   kn: {
     title: "GST ನೋಟಿಸ್ ಸಹಾಯಕ", intro: "ಫಾರ್ಮ್ ಗುರುತಿಸಿ, ಉತ್ತರದ ಗಡುವು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಪ್ರತಿಕ್ರಿಯೆ ಸಿದ್ಧಪಡಿಸಿ.",
     paste: "GST ನೋಟಿಸ್ ಅಂಟಿಸಿ", privacy: "ವಿಶ್ಲೇಷಣೆ ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ನಡೆಯುತ್ತದೆ. ಅಂಟಿಸಿದ ನೋಟಿಸ್ ಅಪ್‌ಲೋಡ್ ಅಥವಾ ಉಳಿಸುವುದಿಲ್ಲ.",
-    session: "ನೋಟಿಸ್ ಉಲ್ಲೇಖಗಳು, ಗಡುವುಗಳು ಮತ್ತು ಪರಿಶೀಲನಾ ಪಟ್ಟಿಯ ಪ್ರಗತಿ ಈ ಟ್ಯಾಬ್‌ನ ಸೆಷನ್‌ನಲ್ಲಿ ಉಳಿಯುತ್ತವೆ. Ask Kosh ನಲ್ಲಿ ಪ್ರಶ್ನಿಸಿದಾಗ ಮೊದಲ ಮೊತ್ತ ಸೇರಿ ಸಾರಾಂಶವನ್ನು ಕಳುಹಿಸಲಾಗುತ್ತದೆ.",
+    session: "ಪರಿಶೀಲನಾ ಪಟ್ಟಿಯ ಪ್ರಗತಿ ಈ ಟ್ಯಾಬ್‌ನಲ್ಲೇ ಇರುತ್ತದೆ. ಟ್ರ್ಯಾಕರ್‌ನಲ್ಲಿ ಖಾತೆಗೆ ಉಳಿಸುವ ಆಯ್ಕೆಯನ್ನು ಆನ್ ಮಾಡಿದರೆ, ನೋಟಿಸ್ ಉಲ್ಲೇಖಗಳು ಮತ್ತು ಗಡುವುಗಳಂತಹ ವಿವರಗಳು ನಿಮ್ಮ ಕಾರ್ಯಸ್ಥಳದಲ್ಲಿ ಉಳಿಯುತ್ತವೆ. Ask Kosh ನಲ್ಲಿ ಪ್ರಶ್ನಿಸಿದಾಗ ಮೊದಲ ಮೊತ್ತ ಸೇರಿ ಸಾರಾಂಶವನ್ನು ಕಳುಹಿಸಲಾಗುತ್ತದೆ.",
     limit: "{count} / {max} ಅಕ್ಷರಗಳು", examples: "ಕಾಲ್ಪನಿಕ ಉದಾಹರಣೆ ತೆರೆಯಿರಿ", analyse: "ನೋಟಿಸ್ ವಿಶ್ಲೇಷಿಸಿ", clear: "ತೆರವುಗೊಳಿಸಿ",
     result: "ನೋಟಿಸ್ ವಿಶ್ಲೇಷಣೆ", confidence: "ಗುರುತಿಸುವಿಕೆಯ ವಿಶ್ವಾಸ", high: "ಹೆಚ್ಚು", medium: "ಮಧ್ಯಮ", low: "ಕಡಿಮೆ",
     evidence: "ಹೊಂದಿದ ಪಠ್ಯ", noEvidence: "ಹೊಂದುವ ಫಾರ್ಮ್ ಅಥವಾ ಪದಗಳು ಸಿಗಲಿಲ್ಲ.",

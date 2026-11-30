@@ -1,0 +1,24 @@
+.control {
+  margin-block: 0.75rem;
+}
+
+.control label,
+.actions button {
+  min-height: 44px;
+}
+
+.control label {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+}
+
+.control p {
+  margin-block: 0 0.5rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

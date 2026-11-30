@@ -27,13 +27,13 @@ export interface Bridge { bridge_id: string; company: string; host: string | nul
 export interface Setup { company: string; business_type: "trader" | "service" | "manufacturer"; state_code: string }
 export interface BatchInput { company: string; drafts: Draft[] }
 
-export async function call<T>(path: string, options: { method?: string; body?: unknown; token?: string; headers?: Record<string, string>; signal?: AbortSignal } = {}): Promise<T> {
+export async function call<T>(path: string, options: { method?: string; body?: unknown; token?: string; headers?: Record<string, string>; signal?: AbortSignal; keepalive?: boolean } = {}, fetcher = fetch): Promise<T> {
   const headers: Record<string, string> = { ...options.headers };
   if (options.body !== undefined) headers["Content-Type"] = "application/json";
   if (options.token) headers.Authorization = `Bearer ${options.token}`;
   let response: Response;
   try {
-    response = await fetch(`/api/v1/${path}`, { method: options.method ?? "GET", headers, body: options.body === undefined ? undefined : JSON.stringify(options.body), signal: options.signal });
+    response = await fetcher(`/api/v1/${path}`, { method: options.method ?? "GET", headers, body: options.body === undefined ? undefined : JSON.stringify(options.body), signal: options.signal, keepalive: options.keepalive });
   } catch (error) {
     if (options.signal?.aborted) throw error;
     throw new Error("Cannot reach Kosh AI. Check your connection and try again.");
