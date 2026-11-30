@@ -5,10 +5,12 @@
 **An agentic compliance co-pilot for Indian micro-enterprises.**
 Multi-client workbench for the CA · trilingual explanations for the owner · human OTP approval in a simulated filing workflow.
 
-[![tests](https://github.com/loktrishal-05/taxsetu-ai/actions/workflows/test.yml/badge.svg)](https://github.com/loktrishal-05/taxsetu-ai/actions/workflows/test.yml)
+[![tests](https://github.com/loktrishal-05/Kosh-AI/actions/workflows/test.yml/badge.svg)](https://github.com/loktrishal-05/Kosh-AI/actions/workflows/test.yml)
 ![python](https://img.shields.io/badge/python-3.10%2B-3776ab)
 ![money](https://img.shields.io/badge/money-Decimal%20only-0b6b57)
 ![filing](https://img.shields.io/badge/filing-simulated-b60205)
+
+<p align="center"><a href="https://taxsetu-workbench.vercel.app"><b>Open the live app: https://taxsetu-workbench.vercel.app</b></a><br>Public, no Vercel account needed. On the sign-in page, click <b>Demo admin: sign in with one click</b>.</p>
 
 </div>
 
