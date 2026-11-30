@@ -78,6 +78,76 @@ def test_demo_gstr2b_recon_and_chase(client):
         "return_period": "1", "purchases": [], "gstr2b": []}).status_code == 422
 
 
+def test_recon_details_and_audit(client):
+    def inv(number, **changes):
+        return {"gstin": G2, "inv_no": number, "taxable": "1000.50", "tax": "180.09", "pos": "33", **changes}
+
+    purchases = [inv("EXACT-100", date="2026-10-01"), inv("FUZZY200"), inv("TAX300"), inv("BASE400"),
+                 inv("BOTH500"), inv("POS600"), inv("MISSING700")]
+    unmatched = inv("2B-ONLY800")
+    gstr2b = [inv("EXACT100", date="2026-10-01"), inv("FUZZY211"), inv("TAX300", tax="200.10"),
+              inv("BASE400", taxable="990.25"), inv("BOTH500", taxable="980.50", tax="176.49"),
+              inv("POS600", pos="29"), unmatched]
+    path = f"/api/v1/gst/{G1}/reconcile-2b"
+    body = {"return_period": "102026", "purchases": purchases, "gstr2b": gstr2b}
+    assert client.post(path, headers=hdr("CLERK"), json=body).status_code == 403
+    response = client.post(path, headers=hdr("CA"), json=body)
+    assert response.status_code == 200
+    result = response.json()
+    expected = [
+        ("EXACT", "Matches GSTR-2B"),
+        ("FUZZY", "Invoice number differs slightly (2 characters) but GSTIN and amounts match"),
+        ("MISMATCH", "Tax differs by ₹-20.01"),
+        ("MISMATCH", "Taxable value differs by ₹10.25"),
+        ("MISMATCH", "Taxable value and tax differ"),
+        ("MISMATCH", "Place of supply differs"),
+        ("MISSING_2B", "Not found in GSTR-2B for this supplier"),
+    ]
+    assert result["rows"] == [
+        {"inv_no": purchase["inv_no"], "gstin": G2, "status": status, "reason": reason,
+         "matched": {key: matched[key] for key in ("inv_no", "taxable", "tax", "pos")} if matched else None}
+        for purchase, matched, (status, reason) in zip(purchases, [*gstr2b[:-1], None], expected)
+    ]
+    assert result["unmatched_2b"] == [unmatched]
+    counts = {"purchases": 7, "gstr2b": 7, "exact": 1, "fuzzy": 1, "mismatch": 4, "missing_2b": 1, "unmatched_2b": 1}
+    assert result["counts"] == counts
+
+    audit = client.get("/api/v1/audit", headers=hdr()).json()
+    assert audit["valid"] and audit["entries"] == 1
+    event = audit["events"][0]
+    metadata = {"tenant_id", "actor_role", "ts", "prev_event_hash", "event_hash", "sequence"}
+    assert {key: value for key, value in event.items() if key not in metadata} == {
+        "action": "RECON_COMPLETED", "period": "102026", "counts": counts,
+    }
+
+
+@pytest.mark.parametrize("records", ["purchases", "gstr2b"])
+@pytest.mark.parametrize("field,length", [(None, 5001), ("inv_no", 65), ("gstin", 16)])
+def test_recon_bounds_do_not_echo_input(client, records, field, length):
+    invoice = {"gstin": G2, "inv_no": "PRIVATE-INVOICE", "taxable": "1000", "tax": "180"}
+    if field:
+        invoice[field] = "X" * length
+    body = {"return_period": "PRIVATE-PERIOD", "purchases": [], "gstr2b": []}
+    body[records] = [invoice] * (1 if field else length)
+    response = client.post(f"/api/v1/gst/{G1}/reconcile-2b", headers=hdr(), json=body)
+    assert response.status_code == 422
+    assert isinstance(response.json()["detail"], str)
+    assert all(value not in response.text for value in ["PRIVATE-PERIOD", *invoice.values()])
+    assert client.get("/api/v1/audit", headers=hdr()).json()["events"] == []
+
+
+def test_recon_accepts_limits_and_returns_all_unmatched_2b(client):
+    invoice = {"gstin": G2, "inv_no": "X" * 64, "taxable": "1000", "tax": "180", "pos": "33"}
+    response = client.post(f"/api/v1/gst/{G1}/reconcile-2b", headers=hdr(), json={
+        "return_period": "102026", "purchases": [], "gstr2b": [invoice] * 5000,
+    })
+    assert response.status_code == 200
+    result = response.json()
+    assert result["unmatched_2b"] == [invoice] * 5000
+    assert result["counts"] == {"purchases": 0, "gstr2b": 5000, "exact": 0, "fuzzy": 0, "mismatch": 0,
+                                "missing_2b": 0, "unmatched_2b": 5000}
+
+
 def test_demo_mov07_72k_to_1k(client):
     body = {"mode": "DEFEND_MOV07", "gstin": G1, "vehicle_no": "TN01AB1234", "defect": "VEHICLE_TYPO",
             "declared_vehicle": "TN01AB1234", "actual_vehicle": "TN01AB1243", "valid_invoice_on_file": True, "tax_payable": "36000"}

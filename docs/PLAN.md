@@ -35,6 +35,30 @@ workbench) · MCP servers (JSON-RPC 2.0) · LangGraph agents. Local Python is 3.
 | 8 | Tally Assistant (see `docs/TALLY.md`) | books engine, classifier, bank importer, bridge, approval outbox, UI | **built; verified on a real TallyPrime 7.2 (Education)**; other Tally versions, UTF-16 names, real login pending |
 | 9 | Books from your notebook (see `docs/BOOKS.md`) | engine, stored books with void/close/rollover, Tally export, UI | **done and verified**: hand-computed + simulated + production + real Tally (0 mismatches); AI assist for Tally entries built, live-model run pending |
 
+## Reconcile API
+
+`POST /api/v1/gst/{gstin}/reconcile-2b` accepts `OWNER` and `CA` credentials and checks the path GSTIN checksum.
+Send `return_period`, `purchases`, and `gstr2b`. Each invoice has `gstin`, `inv_no`, `taxable`, `tax`, and optional `pos`
+(defaults to an empty string). Extra invoice fields such as `date` are ignored. Each list accepts up to 5,000 records,
+`inv_no` up to 64 characters, and `gstin` up to 15. Requests exceeding these limits return HTTP 422 with a plain
+`detail` message that contains no submitted values.
+
+The response keeps `eligible_itc`, `deferred_itc`, `to_chase` (invoice numbers), and `rows` in purchase order.
+Each row has `inv_no`, `gstin`, `status`, `matched`, and `reason`. `matched` is the 2B record's `inv_no`, `taxable`,
+`tax`, and `pos`, or `null` for `MISSING_2B`. Reasons are deterministic and human-readable.
+
+| Status | Reason |
+|---|---|
+| `EXACT` | Matches GSTR-2B |
+| `FUZZY` | Invoice number differs slightly (N characters) but GSTIN and amounts match, where N is the edit distance between normalized invoice numbers |
+| `MISMATCH` | Tax differs by ₹X, Taxable value differs by ₹X, Taxable value and tax differ, or Place of supply differs |
+| `MISSING_2B` | Not found in GSTR-2B for this supplier |
+
+Mismatch amounts are purchase minus 2B, shown to two decimal places. Response money fields are decimal strings.
+`unmatched_2b` contains up to 5,000 unused 2B records with `gstin`, `inv_no`, `taxable`, `tax`, and `pos`.
+`counts` contains `purchases`, `gstr2b`, `exact`, `fuzzy`, `mismatch`, `missing_2b`, and `unmatched_2b`.
+The `RECON_COMPLETED` audit event records the period and counts alongside standard audit metadata.
+
 ## Build order & cadence
 Phase 0 → 1 → 6 (gate + mock portals) → 2/3 → 4/5 → workbench UI. Each phase ends with passing tests, a commit and a push.
 Small, self-contained chores (fixtures, boilerplate, extra test tables) may be delegated to Codex CLI.
