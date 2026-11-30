@@ -1,0 +1,22 @@
+.cash .tile strong { font-size: clamp(1.1rem, 2.8vw, 1.6rem); overflow-wrap: anywhere; }
+.cash .tile:hover, .cash .chart-card:hover { transform: none; }
+.cash .chart-card { transition: none; }
+.cash .chart-card svg { min-width: 0; }
+.cash .chart-card svg text { font-size: 14px; }
+.cash .panel-body > * + *, .cash .cash-spaced { margin-top: 12px; }
+.cash .cash-comparison { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 16px; }
+.cash .cash-charts { margin-bottom: 20px; }
+.cash .cash-row { border: 1px solid var(--border); border-radius: 8px; padding: 12px; min-width: 0; margin: 0 0 12px; }
+.cash .cash-row legend { font-weight: 700; overflow-wrap: anywhere; max-width: 100%; }
+.cash .cash-row button { margin-top: 10px; }
+.cash .cash-list { padding-inline-start: 20px; overflow-wrap: anywhere; }
+.cash .cash-list li + li { margin-top: 6px; }
+.cash .check-field input { min-height: 44px; }
+.cash .cash-key { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .875rem; }
+.cash .cash-key span::before { content: ""; display: inline-block; width: .75em; height: .75em; margin-inline-end: .35em; background: var(--cash-key); }
+.cash .cash-key span:last-child::before { height: 3px; vertical-align: middle; }
+.cash .cash-gap { color: var(--warning); font-weight: 700; }
+.cash .cash-risks > div, .cash .cash-choices > div { min-width: 0; overflow-wrap: anywhere; }
+.cash .cash-choices dl { margin: 8px 0; }
+.cash .chart-table table { min-width: 580px; }
+.cash .chart-table tbody th { min-width: 0; }
