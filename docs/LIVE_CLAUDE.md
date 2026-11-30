@@ -20,3 +20,12 @@ Put `XAI_API_KEY=...` in the gitignored `.env` at the repo root, then:
     TAXSETU_GROK_MODEL=<model> python scripts/live_claude_check.py --provider grok --limit 5
 
 The same prompts, schemas and downstream re-validation are used (`taxsetu_agents/grok_client.py` adapts xAI's OpenAI-compatible API). A Grok result shows the pipeline works with a hosted model; it says nothing about Claude's accuracy. With no `ANTHROPIC_API_KEY`, the API server also uses Grok for AI assist when `XAI_API_KEY` is set. Bill-photo reading needs a vision-capable Grok model and has not been tried.
+
+## First live result (30 Nov 2026, Groq `openai/gpt-oss-120b`, not Claude)
+
+Run through the Grok/OpenAI-compatible adapter against Groq's endpoint (`XAI_BASE_URL=https://api.groq.com/openai/v1`), all 33 synthetic cases:
+
+- 32 of 33 cases passed. Ledger suggestion 25/25; typed-sentence head 24/25; supplier-bill text fields 8/8 on every field (name, GSTIN, number, date, taxable, rate, total).
+- The one miss (N06, "Bought receipt books and printer paper for Rs 640 cash") was filed as `Purchases` instead of `Printing and Stationery`. The classifier downstream re-validates heads, so a wrong head still needs a person to confirm.
+- 58 requests, about 23.7k input and 6.5k output tokens. Free-tier rate limits needed retry with backoff.
+- Synthetic cases written by us, one run, text only. No photos, no Claude, no real shopkeeper wording. It shows the pipeline works with a hosted model; it is not an accuracy claim for production. Claude has still not been run.

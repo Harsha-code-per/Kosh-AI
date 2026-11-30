@@ -2,6 +2,7 @@
 Uses xAI's OpenAI-compatible chat endpoint over httpx (already a dependency); no extra SDK. The answer is still UNTRUSTED data, checked downstream.
 Model: TAXSETU_GROK_MODEL (default below; list what your key can use with `python scripts/live_claude_check.py --provider grok --list-models`)."""
 import os
+import time
 from types import SimpleNamespace
 
 import httpx
@@ -31,10 +32,18 @@ class GrokMessages:
         body = {"model": model, "max_tokens": max_tokens, "temperature": 0,
                 "messages": [{"role": "system", "content": system}] +
                             [{"role": m["role"], "content": _content(m["content"])} for m in messages]}
+        if "gpt-oss" in model:      # reasoning model: reasoning tokens count against max_tokens, so keep it short and leave room
+            body.update(reasoning_effort="low", max_tokens=max(max_tokens, 2000))
         schema = ((output_config or {}).get("format") or {}).get("schema")
         if schema:
             body["response_format"] = {"type": "json_schema", "json_schema": {"name": "out", "strict": True, "schema": schema}}
-        r = httpx.post(f"{BASE}/chat/completions", json=body, headers={"authorization": f"Bearer {self.key}"}, timeout=self.timeout)
+        for attempt in range(5):        # free tiers rate-limit in bursts: wait as told, then retry
+            r = httpx.post(f"{BASE}/chat/completions", json=body, headers={"authorization": f"Bearer {self.key}"}, timeout=self.timeout)
+            if r.status_code not in (429, 500, 502, 503) or attempt == 4:
+                break
+            time.sleep(min(float(r.headers.get("retry-after", 0) or 0) or 2 ** attempt, 30))
+        if r.status_code == 400 and "json_validate_failed" in r.text:      # model produced no valid JSON: same as an empty answer upstream
+            return SimpleNamespace(stop_reason="end_turn", content=[SimpleNamespace(type="text", text="")], usage=None)
         r.raise_for_status()
         data = r.json()
         choice = data["choices"][0]
