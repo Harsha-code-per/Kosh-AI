@@ -29,6 +29,7 @@ const T = {
     pay: (a: string) => `ಈ ತಿಂಗಳು ಪಾವತಿಸಬೇಕಾದ ತೆರಿಗೆ: ${a}`, safe: "Kosh AI ಎಂದಿಗೂ ರಿಟರ್ನ್ ಸಲ್ಲಿಸುವುದಿಲ್ಲ. ನೀವು ಅಥವಾ ನಿಮ್ಮ CA ನಿಮ್ಮ OTP ಯಿಂದ ಸಲ್ಲಿಸುತ್ತೀರಿ.",
   },
 } as const;
+export { T as OWNER };
 
 export type Card = { id: string; act: boolean; text: string };
 
