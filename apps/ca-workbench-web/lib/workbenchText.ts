@@ -1,6 +1,13 @@
 import type { Lang } from "./ownerText.ts";
 
 const en = {
+  generatedDemoClients: "This client list uses generated demo data.", generatedDemoData: "Generated demo data",
+  verifyWithServer: "Verify with server", verifying: "Checking with the Kosh engine…", checkedDemoData: "Demo data, checked by the Kosh engine",
+  signInToVerify: "Sign in to verify with the server. You can still review the demo invoices.",
+  verificationForbidden: "Server verification requires a CA or owner account. You can still review the demo invoices.",
+  verificationUnavailable: "Server verification is unavailable. You can still review the demo invoices.",
+  vendorDemoStatus: "Vendor / demo status", serverStatus: "Server status", noServerStatus: "No server status returned",
+  reconciliationDisagreement: "Differs from demo status", eligibleItc: "Eligible ITC", deferredItc: "Deferred ITC",
   clients: "Clients", books: "Books", tally: "Tally Assistant", owner: "Owner view", impact: "Impact", welcome: "Welcome", navigation: "Main navigation", client: "Client record",
   commands: "Commands", commandTitle: "Go to a workspace", commandSearch: "Search pages or clients", commandHelp: "Use ↑ and ↓ to choose, Enter to open, Esc to close.", close: "Close", noCommands: "No matching pages", changeSearch: "Clear search", results: "Matching pages",
   darkTheme: "Dark theme", lightTheme: "Light theme", theme: "Colour theme", dataTable: "View data table", item: "Item", value: "Value",
@@ -14,6 +21,13 @@ type Text = { [K in keyof typeof en]: string };
 export const WORKBENCH: Record<Lang, Text> = {
   en,
   hi: {
+    generatedDemoClients: "इस ग्राहक सूची में बनाए गए डेमो रिकॉर्ड हैं।", generatedDemoData: "बनाया गया डेमो डेटा",
+    verifyWithServer: "सर्वर से जाँचें", verifying: "Kosh इंजन से जाँच हो रही है…", checkedDemoData: "डेमो डेटा, Kosh इंजन से जाँचा गया",
+    signInToVerify: "सर्वर से जाँचने के लिए साइन इन करें। आप डेमो बिल अब भी देख सकते हैं।",
+    verificationForbidden: "सर्वर से जाँचने के लिए सीए या मालिक का खाता चाहिए। आप डेमो बिल अब भी देख सकते हैं।",
+    verificationUnavailable: "सर्वर से जाँच अभी उपलब्ध नहीं है। आप डेमो बिल अब भी देख सकते हैं।",
+    vendorDemoStatus: "आपूर्तिकर्ता / डेमो स्थिति", serverStatus: "सर्वर की स्थिति", noServerStatus: "सर्वर से कोई स्थिति नहीं मिली",
+    reconciliationDisagreement: "डेमो स्थिति से अलग", eligibleItc: "पात्र आईटीसी", deferredItc: "स्थगित आईटीसी",
     clients: "ग्राहक", books: "खाते", tally: "Tally सहायक", owner: "मालिक का नज़रिया", impact: "असर", welcome: "परिचय", navigation: "मुख्य नेविगेशन", client: "ग्राहक रिकॉर्ड",
     commands: "कमांड", commandTitle: "कार्यस्थल खोलें", commandSearch: "पन्ने या ग्राहक खोजें", commandHelp: "↑ और ↓ से चुनें, Enter से खोलें, Esc से बंद करें।", close: "बंद करें", noCommands: "कोई पन्ना नहीं मिला", changeSearch: "खोज हटाएँ", results: "मिलते पन्ने",
     darkTheme: "गहरा रंग", lightTheme: "हल्का रंग", theme: "रंग थीम", dataTable: "आँकड़ों की तालिका देखें", item: "मद", value: "मान",
@@ -24,6 +38,13 @@ export const WORKBENCH: Record<Lang, Text> = {
     ownerEyebrow: "दुकान मालिक के लिए", language: "भाषा", business: "डेमो व्यवसाय", emptyOwner: "अभी समझाने के लिए कोई व्यवसाय नहीं है।", speechError: "पढ़ना रुक गया। फिर कोशिश करें या कार्ड पढ़ें।", speechUnavailable: "सुनने के लिए बोलने की सुविधा वाला फ़ोन या ब्राउज़र चाहिए। लिखी बात वही है।", ownerNote: "हिंदी और कन्नड़ का मसौदा मूल वक्ता की समीक्षा की प्रतीक्षा में है। सैंडबॉक्स डेटा।",
   },
   kn: {
+    generatedDemoClients: "ಈ ಗ್ರಾಹಕರ ಪಟ್ಟಿಯಲ್ಲಿ ರಚಿಸಿದ ಡೆಮೊ ದಾಖಲೆಗಳಿವೆ.", generatedDemoData: "ರಚಿಸಿದ ಡೆಮೊ ಡೇಟಾ",
+    verifyWithServer: "ಸರ್ವರ್ ಮೂಲಕ ಪರಿಶೀಲಿಸಿ", verifying: "Kosh ಎಂಜಿನ್ ಮೂಲಕ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…", checkedDemoData: "ಡೆಮೊ ಡೇಟಾವನ್ನು Kosh ಎಂಜಿನ್ ಪರಿಶೀಲಿಸಿದೆ",
+    signInToVerify: "ಸರ್ವರ್ ಮೂಲಕ ಪರಿಶೀಲಿಸಲು ಸೈನ್ ಇನ್ ಮಾಡಿ. ನೀವು ಡೆಮೊ ಬಿಲ್‌ಗಳನ್ನು ಇನ್ನೂ ನೋಡಬಹುದು.",
+    verificationForbidden: "ಸರ್ವರ್ ಪರಿಶೀಲನೆಗೆ ಸಿಎ ಅಥವಾ ಮಾಲೀಕರ ಖಾತೆ ಬೇಕು. ನೀವು ಡೆಮೊ ಬಿಲ್‌ಗಳನ್ನು ಇನ್ನೂ ನೋಡಬಹುದು.",
+    verificationUnavailable: "ಸರ್ವರ್ ಪರಿಶೀಲನೆ ಸದ್ಯ ಲಭ್ಯವಿಲ್ಲ. ನೀವು ಡೆಮೊ ಬಿಲ್‌ಗಳನ್ನು ಇನ್ನೂ ನೋಡಬಹುದು.",
+    vendorDemoStatus: "ಪೂರೈಕೆದಾರ / ಡೆಮೊ ಸ್ಥಿತಿ", serverStatus: "ಸರ್ವರ್ ಸ್ಥಿತಿ", noServerStatus: "ಸರ್ವರ್‌ನಿಂದ ಸ್ಥಿತಿ ಬಂದಿಲ್ಲ",
+    reconciliationDisagreement: "ಡೆಮೊ ಸ್ಥಿತಿಗಿಂತ ಭಿನ್ನವಾಗಿದೆ", eligibleItc: "ಅರ್ಹ ಐಟಿಸಿ", deferredItc: "ಮುಂದೂಡಿದ ಐಟಿಸಿ",
     clients: "ಗ್ರಾಹಕರು", books: "ಖಾತೆಗಳು", tally: "Tally ಸಹಾಯಕ", owner: "ಮಾಲೀಕರ ನೋಟ", impact: "ಪರಿಣಾಮ", welcome: "ಪರಿಚಯ", navigation: "ಮುಖ್ಯ ನ್ಯಾವಿಗೇಶನ್", client: "ಗ್ರಾಹಕರ ದಾಖಲೆ",
     commands: "ಆದೇಶಗಳು", commandTitle: "ಕಾರ್ಯಸ್ಥಳ ತೆರೆಯಿರಿ", commandSearch: "ಪುಟ ಅಥವಾ ಗ್ರಾಹಕರನ್ನು ಹುಡುಕಿ", commandHelp: "↑ ಮತ್ತು ↓ ಬಳಸಿ ಆಯ್ಕೆ ಮಾಡಿ, Enter ಬಳಸಿ ತೆರೆಯಿರಿ, Esc ಬಳಸಿ ಮುಚ್ಚಿರಿ.", close: "ಮುಚ್ಚಿರಿ", noCommands: "ಹೊಂದುವ ಪುಟಗಳಿಲ್ಲ", changeSearch: "ಹುಡುಕಾಟ ಅಳಿಸಿ", results: "ಹೊಂದುವ ಪುಟಗಳು",
     darkTheme: "ಗಾಢ ಬಣ್ಣ", lightTheme: "ತಿಳಿ ಬಣ್ಣ", theme: "ಬಣ್ಣದ ಥೀಮ್", dataTable: "ದತ್ತಾಂಶ ಕೋಷ್ಟಕ ನೋಡಿ", item: "ವಿಷಯ", value: "ಮೌಲ್ಯ",
