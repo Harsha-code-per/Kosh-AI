@@ -216,6 +216,9 @@ None. All entries passed the non-empty text, placeholder and script checks.
 | auditTrail | Audit trail | ऑडिट ट्रेल | ಆಡಿಟ್ ಜಾಡು | | |
 | signOut | Sign out | साइन आउट | ಸೈನ್ ಔಟ್ | | |
 | demoTag | demo | डेमो | ಡೆಮೊ | | |
+| noticeSandbox | Sandbox data. This console cannot file returns. | सैंडबॉक्स डेटा। यह कंसोल रिटर्न दाखिल नहीं कर सकता। | ಸ್ಯಾಂಡ್‌ಬಾಕ್ಸ್ ಡೇಟಾ. ಈ ಕನ್ಸೋಲ್ ರಿಟರ್ನ್ ಸಲ್ಲಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. | | |
+| noticeBooks | Nothing is filed or sent automatically. Choose when to save your books. | कुछ भी अपने-आप दाखिल या भेजा नहीं जाता। अपनी बही कब सहेजनी है, यह आप तय करें। | ಯಾವುದೂ ತಾನಾಗಿ ಸಲ್ಲಿಕೆಯಾಗುವುದಿಲ್ಲ ಅಥವಾ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ. ನಿಮ್ಮ ಪುಸ್ತಕಗಳನ್ನು ಯಾವಾಗ ಉಳಿಸಬೇಕೆಂದು ನೀವು ಆರಿಸಿ. | | |
+| noticeTally | Nothing reaches your Tally until you approve it. Kosh AI cannot file returns. | आपकी मंज़ूरी के बिना कुछ भी आपके Tally तक नहीं पहुँचता। Kosh AI रिटर्न दाखिल नहीं कर सकता। | ನಿಮ್ಮ ಅನುಮೋದನೆ ಇಲ್ಲದೆ ಯಾವುದೂ ನಿಮ್ಮ Tally ಗೆ ತಲುಪುವುದಿಲ್ಲ. Kosh AI ರಿಟರ್ನ್ ಸಲ್ಲಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. | | |
 | brandNote | CA Workbench | सीए वर्कबेंच | ಸಿಎ ವರ್ಕ್‌ಬೆಂಚ್ | | |
 | client | Client record | ग्राहक रिकॉर्ड | ಗ್ರಾಹಕರ ದಾಖಲೆ | | |
 | commands | Commands | कमांड | ಆದೇಶಗಳು | | |
@@ -275,7 +278,7 @@ None. All entries passed the non-empty text, placeholder and script checks.
 | noFacts | There are no figures to explain here yet. Open a client or load your books to ask about those figures. | यहाँ अभी समझाने के लिए कोई आँकड़े नहीं हैं। सवाल पूछने के लिए किसी ग्राहक का रिकॉर्ड या अपनी बही खोलें। | ವಿವರಿಸಲು ಇಲ್ಲಿ ಇನ್ನೂ ಅಂಕಿಅಂಶಗಳಿಲ್ಲ. ಪ್ರಶ್ನೆ ಕೇಳಲು ಗ್ರಾಹಕರ ದಾಖಲೆ ಅಥವಾ ನಿಮ್ಮ ಲೆಕ್ಕಪುಸ್ತಕವನ್ನು ತೆರೆಯಿರಿ. | | |
 | question | Your question | आपका सवाल | ನಿಮ್ಮ ಪ್ರಶ್ನೆ | | |
 | starters | Suggested questions | सुझाए गए सवाल | ಸೂಚಿಸಿದ ಪ್ರಶ್ನೆಗಳು | | |
-| starter | What does this figure show: {label}? | यह आँकड़ा क्या बताता है: {label}? | ಈ ಅಂಕಿ ಏನನ್ನು ತೋರಿಸುತ್ತದೆ: {label}? | | |
+| starter | {label}? | {label} क्या है? | {label} ಏನು? | | |
 | send | Send | भेजें | ಕಳುಹಿಸಿ | | |
 | asking | Reading the figures… | आँकड़े देख रहे हैं… | ಅಂಕಿಅಂಶಗಳನ್ನು ನೋಡುತ್ತಿದ್ದೇವೆ… | | |
 | mic | Speak | बोलें | ಮಾತನಾಡಿ | | |
