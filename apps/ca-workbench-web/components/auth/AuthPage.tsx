@@ -27,6 +27,6 @@ export function AuthPage({ lang, onLanguage, clips, signup = false, children }: 
       </div>
     </header>
     <main id="auth-main" className="auth-main">{children}</main>
-    <p className="auth-assurance">{t.assurance}</p>
+    <p className="auth-assurance">{t.assurance} · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link></p>
   </div>;
 }

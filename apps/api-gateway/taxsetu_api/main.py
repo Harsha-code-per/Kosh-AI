@@ -20,6 +20,7 @@ from fastapi import encoders
 from . import assistant, auth, books_routes, books_store, demo, gsp_live, login, store, tally_routes, tally_store, users
 from .hitl import HitlGate
 from .portal import PortalError
+from .security_headers import SecurityHeadersMiddleware
 
 # FastAPI encodes Decimal as a JSON float/int by default (180.00 -> 180.0), which breaks exact-money guarantees.
 # Emit every Decimal as a plain-decimal string instead.
@@ -39,6 +40,7 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
     user_store = users.MemoryUsers(gate.audit) if drafts is None else users.PgUsers(drafts.pg, gate.audit)
     memory_tenants = {login.DEMO_TENANT}
     app = FastAPI(title="Kosh AI API", version="0.1.0")
+    app.add_middleware(SecurityHeadersMiddleware)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request, exc):
