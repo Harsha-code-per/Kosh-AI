@@ -4,6 +4,9 @@ import { LAND, LAND_LANGS } from "../apps/ca-workbench-web/lib/landingText.ts";
 import { OWNER, LANGS, LISTEN } from "../apps/ca-workbench-web/lib/ownerText.ts";
 import { WORKBENCH } from "../apps/ca-workbench-web/lib/workbenchText.ts";
 import { ASSISTANT } from "../apps/ca-workbench-web/lib/assistantText.ts";
+import { AUDIT_TEXT } from "../apps/ca-workbench-web/lib/auditText.ts";
+import { COMPLIANCE } from "../apps/ca-workbench-web/lib/complianceText.ts";
+import { VENDOR_TEXT } from "../apps/ca-workbench-web/lib/vendorText.ts";
 
 const languages = ["en", "hi", "kn"];
 const labels = (choices, lang) => choices.find(({ code }) => code === lang)?.label;
@@ -16,6 +19,9 @@ const catalogs = {
   "authText.ts": AUTH,
   "workbenchText.ts": WORKBENCH,
   "assistantText.ts": ASSISTANT,
+  "complianceText.ts": COMPLIANCE,
+  "vendorText.ts": VENDOR_TEXT,
+  "auditText.ts": AUDIT_TEXT,
 };
 
 // Owner formatters interpolate their arguments directly. Pass named markers to show the templates.

@@ -162,6 +162,20 @@ None. All entries passed the non-empty text, placeholder and script checks.
 
 | key | English | Hindi | Kannada | Reviewer verdict (OK / change) | Suggested wording |
 | --- | --- | --- | --- | --- | --- |
+| generatedDemoClients | This client list uses generated demo data. | इस ग्राहक सूची में बनाए गए डेमो रिकॉर्ड हैं। | ಈ ಗ್ರಾಹಕರ ಪಟ್ಟಿಯಲ್ಲಿ ರಚಿಸಿದ ಡೆಮೊ ದಾಖಲೆಗಳಿವೆ. | | |
+| generatedDemoData | Generated demo data | बनाया गया डेमो डेटा | ರಚಿಸಿದ ಡೆಮೊ ಡೇಟಾ | | |
+| verifyWithServer | Verify with server | सर्वर से जाँचें | ಸರ್ವರ್ ಮೂಲಕ ಪರಿಶೀಲಿಸಿ | | |
+| verifying | Checking with the Kosh engine… | Kosh इंजन से जाँच हो रही है… | Kosh ಎಂಜಿನ್ ಮೂಲಕ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ… | | |
+| checkedDemoData | Demo data, checked by the Kosh engine | डेमो डेटा, Kosh इंजन से जाँचा गया | ಡೆಮೊ ಡೇಟಾವನ್ನು Kosh ಎಂಜಿನ್ ಪರಿಶೀಲಿಸಿದೆ | | |
+| signInToVerify | Sign in to verify with the server. You can still review the demo invoices. | सर्वर से जाँचने के लिए साइन इन करें। आप डेमो बिल अब भी देख सकते हैं। | ಸರ್ವರ್ ಮೂಲಕ ಪರಿಶೀಲಿಸಲು ಸೈನ್ ಇನ್ ಮಾಡಿ. ನೀವು ಡೆಮೊ ಬಿಲ್‌ಗಳನ್ನು ಇನ್ನೂ ನೋಡಬಹುದು. | | |
+| verificationForbidden | Server verification requires a CA or owner account. You can still review the demo invoices. | सर्वर से जाँचने के लिए सीए या मालिक का खाता चाहिए। आप डेमो बिल अब भी देख सकते हैं। | ಸರ್ವರ್ ಪರಿಶೀಲನೆಗೆ ಸಿಎ ಅಥವಾ ಮಾಲೀಕರ ಖಾತೆ ಬೇಕು. ನೀವು ಡೆಮೊ ಬಿಲ್‌ಗಳನ್ನು ಇನ್ನೂ ನೋಡಬಹುದು. | | |
+| verificationUnavailable | Server verification is unavailable. You can still review the demo invoices. | सर्वर से जाँच अभी उपलब्ध नहीं है। आप डेमो बिल अब भी देख सकते हैं। | ಸರ್ವರ್ ಪರಿಶೀಲನೆ ಸದ್ಯ ಲಭ್ಯವಿಲ್ಲ. ನೀವು ಡೆಮೊ ಬಿಲ್‌ಗಳನ್ನು ಇನ್ನೂ ನೋಡಬಹುದು. | | |
+| vendorDemoStatus | Vendor / demo status | आपूर्तिकर्ता / डेमो स्थिति | ಪೂರೈಕೆದಾರ / ಡೆಮೊ ಸ್ಥಿತಿ | | |
+| serverStatus | Server status | सर्वर की स्थिति | ಸರ್ವರ್ ಸ್ಥಿತಿ | | |
+| noServerStatus | No server status returned | सर्वर से कोई स्थिति नहीं मिली | ಸರ್ವರ್‌ನಿಂದ ಸ್ಥಿತಿ ಬಂದಿಲ್ಲ | | |
+| reconciliationDisagreement | Differs from demo status | डेमो स्थिति से अलग | ಡೆಮೊ ಸ್ಥಿತಿಗಿಂತ ಭಿನ್ನವಾಗಿದೆ | | |
+| eligibleItc | Eligible ITC | पात्र आईटीसी | ಅರ್ಹ ಐಟಿಸಿ | | |
+| deferredItc | Deferred ITC | स्थगित आईटीसी | ಮುಂದೂಡಿದ ಐಟಿಸಿ | | |
 | clients | Clients | ग्राहक | ಗ್ರಾಹಕರು | | |
 | books | Books | खाते | ಖಾತೆಗಳು | | |
 | tally | Tally Assistant | Tally सहायक | Tally ಸಹಾಯಕ | | |
@@ -169,6 +183,36 @@ None. All entries passed the non-empty text, placeholder and script checks.
 | impact | Impact | असर | ಪರಿಣಾಮ | | |
 | welcome | Welcome | परिचय | ಪರಿಚಯ | | |
 | navigation | Main navigation | मुख्य नेविगेशन | ಮುಖ್ಯ ನ್ಯಾವಿಗೇಶನ್ | | |
+| menuOpen | Open menu | मेनू खोलें | ಮೆನು ತೆರೆಯಿರಿ | | |
+| menuClose | Close menu | मेनू बंद करें | ಮೆನು ಮುಚ್ಚಿ | | |
+| collapseNav | Collapse sidebar | साइडबार समेटें | ಸೈಡ್‌ಬಾರ್ ಮುಚ್ಚಿ | | |
+| expandNav | Expand sidebar | साइडबार फैलाएँ | ಸೈಡ್‌ಬಾರ್ ವಿಸ್ತರಿಸಿ | | |
+| groupWork | Work | काम | ಕೆಲಸ | | |
+| groupViews | Views | नज़रिए | ನೋಟಗಳು | | |
+| groupOverview | Overview | अवलोकन | ಅವಲೋಕನ | | |
+| groupCompliance | Compliance | अनुपालन | ಅನುಸರಣೆ | | |
+| groupAccounting | Accounting | लेखा | ಲೆಕ್ಕಪತ್ರ | | |
+| groupTally | Tally | Tally | Tally | | |
+| groupInsights | Insights | जानकारी | ಒಳನೋಟಗಳು | | |
+| deadlines | Deadlines | अंतिम तिथियाँ | ಕೊನೆಯ ದಿನಾಂಕಗಳು | | |
+| msmePayments | MSME payments | MSME भुगतान | MSME ಪಾವತಿಗಳು | | |
+| vendorRisk | Vendor risk | आपूर्तिकर्ता जोखिम | ಪೂರೈಕೆದಾರ ಅಪಾಯ | | |
+| notebook | Notebook | नोटबुक | ನೋಟ್‌ಬುಕ್ | | |
+| summary | Summary | सारांश | ಸಾರಾಂಶ | | |
+| statements | Statements | विवरण | ಹೇಳಿಕೆಗಳು | | |
+| ledgers | Ledgers and trial balance | खाता बही और तलपट | ಖಾತೆಬಹಿ ಮತ್ತು ತಾಳೆಪಟ್ಟಿ | | |
+| journal | Journal | रोज़नामचा | ಜರ್ನಲ್ | | |
+| checks | Checks | जाँच | ಪರಿಶೀಲನೆಗಳು | | |
+| myBooks | My books | मेरी बही | ನನ್ನ ಪುಸ್ತಕಗಳು | | |
+| tallyEntry | Voucher entry | वाउचर प्रविष्टि | ವೌಚರ್ ನಮೂದು | | |
+| bankImport | Bank import | बैंक आयात | ಬ್ಯಾಂಕ್ ಆಮದು | | |
+| approvals | Approvals | स्वीकृतियाँ | ಅನುಮೋದನೆಗಳು | | |
+| tallySetup | Setup | सेटअप | ಸೆಟಪ್ | | |
+| connection | Connection | कनेक्शन | ಸಂಪರ್ಕ | | |
+| auditTrail | Audit trail | ऑडिट ट्रेल | ಆಡಿಟ್ ಜಾಡು | | |
+| signOut | Sign out | साइन आउट | ಸೈನ್ ಔಟ್ | | |
+| demoTag | demo | डेमो | ಡೆಮೊ | | |
+| brandNote | CA Workbench | सीए वर्कबेंच | ಸಿಎ ವರ್ಕ್‌ಬೆಂಚ್ | | |
 | client | Client record | ग्राहक रिकॉर्ड | ಗ್ರಾಹಕರ ದಾಖಲೆ | | |
 | commands | Commands | कमांड | ಆದೇಶಗಳು | | |
 | commandTitle | Go to a workspace | कार्यस्थल खोलें | ಕಾರ್ಯಸ್ಥಳ ತೆರೆಯಿರಿ | | |
@@ -287,3 +331,194 @@ None. All entries passed the non-empty text, placeholder and script checks.
 | labels.total\_assets | Total assets | कुल संपत्ति | ಒಟ್ಟು ಆಸ್ತಿಗಳು | | |
 | labels.total\_liabilities | Total liabilities | कुल देनदारियाँ | ಒಟ್ಟು ಹೊಣೆಗಾರಿಕೆಗಳು | | |
 | labels.capital | Capital or net worth | पूँजी या शुद्ध संपत्ति | ಬಂಡವಾಳ ಅಥವಾ ನಿವ್ವಳ ಆಸ್ತಿ | | |
+
+## `complianceText.ts`
+
+| key | English | Hindi | Kannada | Reviewer verdict (OK / change) | Suggested wording |
+| --- | --- | --- | --- | --- | --- |
+| calendarTitle | Compliance deadline calendar | अनुपालन की अंतिम तारीखों का कैलेंडर | ಅನುಸರಣೆ ಗಡುವುಗಳ ಕ್ಯಾಲೆಂಡರ್ | | |
+| msmeTitle | MSME 45-day payables tracker | MSME 45-दिन भुगतान ट्रैकर | MSME 45 ದಿನಗಳ ಪಾವತಿ ಪಟ್ಟಿ | | |
+| demo | Generated demo data | बनाया गया डेमो डेटा | ರಚಿಸಿದ ಡೆಮೊ ಡೇಟಾ | | |
+| added | Session entry | इस सत्र की एंट्री | ಈ ಸೆಷನ್‌ನ ದಾಖಲೆ | | |
+| caveat | Verify with your CA; rules change by notification | अपने CA से पुष्टि करें; अधिसूचना से नियम बदलते हैं | ನಿಮ್ಮ CA ಜೊತೆ ಪರಿಶೀಲಿಸಿ; ಅಧಿಸೂಚನೆಯಿಂದ ನಿಯಮಗಳು ಬದಲಾಗುತ್ತವೆ | | |
+| asOf | As of {date} | {date} की स्थिति | {date} ರ ಸ್ಥಿತಿ | | |
+| month | Due month | देय महीना | ಗಡುವಿನ ತಿಂಗಳು | | |
+| batch | Client batch | ग्राहक समूह | ಗ್ರಾಹಕ ಗುಂಪು | | |
+| allClients | All clients | सभी ग्राहक | ಎಲ್ಲ ಗ್ರಾಹಕರು | | |
+| monthly | Monthly | मासिक | ಮಾಸಿಕ | | |
+| form | Form | फ़ॉर्म | ನಮೂನೆ | | |
+| allForms | All forms | सभी फ़ॉर्म | ಎಲ್ಲ ನಮೂನೆಗಳು | | |
+| advanceTax | Advance tax | अग्रिम कर | ಮುಂಗಡ ತೆರಿಗೆ | | |
+| agenda | Deadline agenda | अंतिम तारीखों की सूची | ಗಡುವುಗಳ ಪಟ್ಟಿ | | |
+| week | Due this week | इस सप्ताह देय | ಈ ವಾರದ ಗಡುವು | | |
+| overdue | Overdue | समय सीमा पार | ಗಡುವು ಮೀರಿದೆ | | |
+| next30 | Next 30 days | अगले 30 दिन | ಮುಂದಿನ 30 ದಿನಗಳು | | |
+| nextDue | Next due date | अगली देय तारीख | ಮುಂದಿನ ಗಡುವಿನ ದಿನಾಂಕ | | |
+| monthOverdue | Selected month | चुना गया महीना | ಆಯ್ದ ತಿಂಗಳು | | |
+| weeklyWindow | Today through Sunday | आज से रविवार तक | ಇಂದಿನಿಂದ ಭಾನುವಾರದವರೆಗೆ | | |
+| rollingWindow | Includes today | आज सहित | ಇಂದೂ ಸೇರಿ | | |
+| dueToday | Due today | आज देय | ಇಂದೇ ಗಡುವು | | |
+| dueSoon | Due soon | जल्द देय | ಹತ್ತಿರದ ಗಡುವು | | |
+| upcoming | Upcoming | आगामी | ಮುಂಬರುವ ಗಡುವು | | |
+| paidOnTime | Paid on time | समय पर भुगतान | ಸಮಯಕ್ಕೆ ಪಾವತಿ | | |
+| paidLate | Paid late | देर से भुगतान | ತಡವಾಗಿ ಪಾವತಿ | | |
+| notApplicable | Not applicable | लागू नहीं | ಅನ್ವಯಿಸುವುದಿಲ್ಲ | | |
+| noDeadlines | No deadlines match the selected month and filters. | चुने गए महीने और फ़िल्टर में कोई अंतिम तारीख नहीं मिली। | ಆಯ್ದ ತಿಂಗಳು ಮತ್ತು ಫಿಲ್ಟರ್‌ಗಳಿಗೆ ಗಡುವುಗಳು ಸಿಗಲಿಲ್ಲ. | | |
+| calendarNote | Counts are client obligations. Past dates are shown as overdue because the demo tracks schedule dates only. | गिनती ग्राहकों की देनदारियों की है। डेमो में केवल तय तारीखें हैं, इसलिए पिछली तारीखें समय सीमा पार दिखती हैं। | ಎಣಿಕೆಯು ಗ್ರಾಹಕರ ಬಾಧ್ಯತೆಗಳದ್ದು. ಡೆಮೊದಲ್ಲಿ ನಿಗದಿತ ದಿನಾಂಕಗಳು ಮಾತ್ರ ಇವೆ. ಹಿಂದಿನ ದಿನಾಂಕಗಳು ಗಡುವು ಮೀರಿದಂತೆ ಕಾಣುತ್ತವೆ. | | |
+| noUpcoming | No upcoming deadlines match these filters. | इन फ़िल्टर में कोई आगामी तारीख नहीं मिली। | ಈ ಫಿಲ್ಟರ್‌ಗಳಿಗೆ ಹೊಂದುವ ಮುಂದಿನ ಗಡುವುಗಳಿಲ್ಲ. | | |
+| weekend | Weekend · stated date retained | सप्ताहांत · तय तारीख बरकरार | ವಾರಾಂತ್ಯ · ನಿಗದಿತ ದಿನಾಂಕವೇ ಅನ್ವಯ | | |
+| holiday | Holiday · stated date retained ({name}) | छुट्टी · तय तारीख बरकरार ({name}) | ರಜೆ · ನಿಗದಿತ ದಿನಾಂಕವೇ ಅನ್ವಯ ({name}) | | |
+| standard | Standard date | मानक तारीख | ಸಾಮಾನ್ಯ ದಿನಾಂಕ | | |
+| extension | Extended from {date} | {date} से बढ़ाई गई | {date} ರಿಂದ ವಿಸ್ತರಿಸಲಾಗಿದೆ | | |
+| clientCount | Clients ({count}) | ग्राहक ({count}) | ಗ್ರಾಹಕರು ({count}) | | |
+| period | Period {period} | अवधि {period} | ಅವಧಿ {period} | | |
+| calculator | Late fee and interest calculator | विलंब शुल्क और ब्याज कैलकुलेटर | ವಿಳಂಬ ಶುಲ್ಕ ಮತ್ತು ಬಡ್ಡಿ ಲೆಕ್ಕ | | |
+| nil | Nil return | शून्य रिटर्न | ಶೂನ್ಯ ರಿಟರ್ನ್ | | |
+| turnover | Prior-year annual turnover (AATO) | पिछले साल का कुल वार्षिक कारोबार (AATO) | ಹಿಂದಿನ ವರ್ಷದ ಒಟ್ಟು ವಹಿವಾಟು (AATO) | | |
+| slabLow | Up to ₹1.5 crore | ₹1.5 करोड़ तक | ₹1.5 ಕೋಟಿ ತನಕ | | |
+| slabMiddle | Over ₹1.5 crore to ₹5 crore | ₹1.5 करोड़ से ज़्यादा, ₹5 करोड़ तक | ₹1.5 ಕೋಟಿಗಿಂತ ಹೆಚ್ಚು, ₹5 ಕೋಟಿ ತನಕ | | |
+| slabHigh | Over ₹5 crore | ₹5 करोड़ से ज़्यादा | ₹5 ಕೋಟಿಗಿಂತ ಹೆಚ್ಚು | | |
+| dueDate | Due date | देय तारीख | ಗಡುವಿನ ದಿನಾಂಕ | | |
+| filedOn | Filing date | दाखिल करने की तारीख | ಸಲ್ಲಿಸಿದ ದಿನಾಂಕ | | |
+| paidOn | Payment date (optional) | भुगतान की तारीख (वैकल्पिक) | ಪಾವತಿ ದಿನಾಂಕ (ಐಚ್ಛಿಕ) | | |
+| cashTax | Net cash tax (₹) | शुद्ध नकद कर (₹) | ನಿವ್ವಳ ನಗದು ತೆರಿಗೆ (₹) | | |
+| sameDate | Uses the filing date when blank. | खाली छोड़ने पर दाखिल करने की तारीख ली जाएगी। | ಖಾಲಿ ಬಿಟ್ಟರೆ ಸಲ್ಲಿಸಿದ ದಿನಾಂಕ ಬಳಸಲಾಗುತ್ತದೆ. | | |
+| fee | Late fee | विलंब शुल्क | ವಿಳಂಬ ಶುಲ್ಕ | | |
+| interest | Interest | ब्याज | ಬಡ್ಡಿ | | |
+| total | Total | कुल | ಒಟ್ಟು | | |
+| feeFormula | {days} days × {daily} per day, capped at {cap}. | {days} दिन × {daily} प्रति दिन, अधिकतम {cap}। | {days} ದಿನಗಳು × ದಿನಕ್ಕೆ {daily}, ಗರಿಷ್ಠ {cap}. | | |
+| interestFormula | {tax} × {rate}% × {days} days ÷ {yearDays}. | {tax} × {rate}% × {days} दिन ÷ {yearDays}। | {tax} × {rate}% × {days} ದಿನಗಳು ÷ {yearDays}. | | |
+| noGstr1Interest | GSTR-1 late filing carries a fee only. | GSTR-1 देर से दाखिल करने पर केवल शुल्क लगता है। | GSTR-1 ತಡವಾಗಿ ಸಲ್ಲಿಸಿದರೆ ವಿಳಂಬ ಶುಲ್ಕ ಮಾತ್ರ ಅನ್ವಯಿಸುತ್ತದೆ. | | |
+| noNilInterest | A nil return has no net cash tax. | शून्य रिटर्न में नकद कर नहीं है। | ಶೂನ್ಯ ರಿಟರ್ನ್‌ಗೆ ನಗದು ತೆರಿಗೆ ಇಲ್ಲ. | | |
+| calcInputError | Enter valid dates and an amount with up to two decimal places. | मान्य तारीखें और अधिकतम दो दशमलव अंकों वाली रकम दर्ज करें। | ಮಾನ್ಯ ದಿನಾಂಕಗಳನ್ನು ಮತ್ತು ಎರಡು ದಶಮಾಂಶಗಳವರೆಗಿನ ಮೊತ್ತವನ್ನು ನಮೂದಿಸಿ. | | |
+| all | All | सभी | ಎಲ್ಲ | | |
+| riskFilter | Disallowance risk | कटौती अस्वीकार होने का जोखिम | ಕಡಿತ ನಿರಾಕರಣೆಯ ಅಪಾಯ | | |
+| riskBanner | Amount at risk of disallowance if unpaid by 31 March | 31 मार्च तक भुगतान न होने पर कटौती अस्वीकार होने के जोखिम में राशि | ಮಾರ್ಚ್ 31ರೊಳಗೆ ಪಾವತಿಸದಿದ್ದರೆ ಕಡಿತ ನಿರಾಕರಣೆಯ ಅಪಾಯದಲ್ಲಿರುವ ಮೊತ್ತ | | |
+| riskAmount | Amount at risk | जोखिम में राशि | ಅಪಾಯದಲ್ಲಿರುವ ಮೊತ್ತ | | |
+| taxEffect | Estimated tax effect | अनुमानित कर प्रभाव | ಅಂದಾಜು ತೆರಿಗೆ ಪರಿಣಾಮ | | |
+| taxRate | Estimated tax rate (%) | अनुमानित कर दर (%) | ಅಂದಾಜು ತೆರಿಗೆ ದರ (%) | | |
+| cutoff | Financial year ends {date} | वित्त वर्ष की अंतिम तारीख {date} | ಹಣಕಾಸು ವರ್ಷ ಮುಗಿಯುವ ದಿನ {date} | | |
+| projection | Unpaid balances are projected at year-end. Payments already made late in a later financial year are included. | बकाया का अनुमान वित्त वर्ष के अंत के लिए है। बाद के वित्त वर्ष में किए गए देर के भुगतान भी शामिल हैं। | ವರ್ಷಾಂತ್ಯದಲ್ಲಿ ಬಾಕಿ ಉಳಿಯುವ ಮೊತ್ತದ ಅಂದಾಜು. ನಂತರದ ಹಣಕಾಸು ವರ್ಷದಲ್ಲಿ ತಡವಾಗಿ ಮಾಡಿದ ಪಾವತಿಗಳೂ ಸೇರಿವೆ. | | |
+| financialYearEnd | Financial year-end | वित्त वर्ष का अंत | ಹಣಕಾಸು ವರ್ಷದ ಕೊನೆ | | |
+| supplierInvoices | Supplier invoices | आपूर्तिकर्ता के बिल | ಪೂರೈಕೆದಾರರ ಬಿಲ್‌ಗಳು | | |
+| supplier | Supplier | आपूर्तिकर्ता | ಪೂರೈಕೆದಾರ | | |
+| invoiceDate | Invoice date | बिल की तारीख | ಬಿಲ್ ದಿನಾಂಕ | | |
+| acceptanceDate | Acceptance date (optional) | स्वीकृति की तारीख (वैकल्पिक) | ಸ್ವೀಕಾರ ದಿನಾಂಕ (ಐಚ್ಛಿಕ) | | |
+| status | Status | स्थिति | ಸ್ಥಿತಿ | | |
+| days | Days left / overdue | शेष दिन / देरी | ಉಳಿದ / ತಡವಾದ ದಿನಗಳು | | |
+| daysLeft | {days} days left | {days} दिन शेष | {days} ದಿನಗಳು ಉಳಿದಿವೆ | | |
+| daysOverdue | {days} days overdue | {days} दिन की देरी | {days} ದಿನ ತಡ | | |
+| dueDetails | Due date calculation | देय तारीख की गणना | ಗಡುವಿನ ಲೆಕ್ಕಾಚಾರ | | |
+| taxable | Taxable invoice value (₹) | बिल का कर योग्य मूल्य (₹) | ಬಿಲ್‌ನ ತೆರಿಗೆಗೆ ಒಳಪಡುವ ಮೌಲ್ಯ (₹) | | |
+| noInvoices | No invoices match this filter. | इस फ़िल्टर में कोई बिल नहीं मिला। | ಈ ಫಿಲ್ಟರ್‌ಗೆ ಹೊಂದುವ ಬಿಲ್ ಸಿಗಲಿಲ್ಲ. | | |
+| noAgreement | No written agreement | लिखित समझौता नहीं | ಲಿಖಿತ ಒಪ್ಪಂದ ಇಲ್ಲ | | |
+| written | Written agreement | लिखित समझौता | ಲಿಖಿತ ಒಪ್ಪಂದ | | |
+| writtenDays | Agreed credit days | तय उधार अवधि (दिन) | ಒಪ್ಪಿದ ಸಾಲದ ದಿನಗಳು | | |
+| term | {date} acceptance + {days} days = {due} | {date} की स्वीकृति + {days} दिन = {due} | {date} ರಂದು ಸ್ವೀಕಾರ + {days} ದಿನಗಳು = {due} | | |
+| capped | The written term is capped at {days} days. | लिखित समझौते की अधिकतम अवधि {days} दिन है। | ಲಿಖಿತ ಅವಧಿಯ ಗರಿಷ್ಠ ಮಿತಿ {days} ದಿನಗಳು. | | |
+| exclusion | Applies to Udyam-registered micro and small manufacturers or service providers. | उद्यम-पंजीकृत सूक्ष्म और लघु निर्माताओं या सेवा प्रदाताओं पर लागू। | ಉದ್ಯಮ್ ನೋಂದಾಯಿತ ಸೂಕ್ಷ್ಮ ಮತ್ತು ಸಣ್ಣ ತಯಾರಕರು ಅಥವಾ ಸೇವಾ ಪೂರೈಕೆದಾರರಿಗೆ ಅನ್ವಯಿಸುತ್ತದೆ. | | |
+| paidDate | Payment date | भुगतान की तारीख | ಪಾವತಿ ದಿನಾಂಕ | | |
+| unpaid | Unpaid | भुगतान बाकी | ಪಾವತಿ ಬಾಕಿ | | |
+| addInvoice | Add supplier invoice | आपूर्तिकर्ता का बिल जोड़ें | ಪೂರೈಕೆದಾರರ ಬಿಲ್ ಸೇರಿಸಿ | | |
+| saveInvoice | Save invoice | बिल सहेजें | ಬಿಲ್ ಉಳಿಸಿ | | |
+| saved | Invoice added. | बिल जोड़ दिया गया। | ಬಿಲ್ ಸೇರಿಸಲಾಗಿದೆ. | | |
+| storageError | Invoice added for this visit. Session storage is unavailable. | बिल इस विज़िट के लिए जुड़ा। सत्र स्टोरेज उपलब्ध नहीं है। | ಈ ಭೇಟಿಗೆ ಬಿಲ್ ಸೇರಿಸಲಾಗಿದೆ. ಸೆಷನ್ ಸಂಗ್ರಹ ಲಭ್ಯವಿಲ್ಲ. | | |
+| invalidInvoice | Check the amount, credit term and date order. | रकम, उधार अवधि और तारीखों का क्रम जाँचें। | ಮೊತ್ತ, ಸಾಲದ ದಿನಗಳು ಮತ್ತು ದಿನಾಂಕಗಳ ಕ್ರಮವನ್ನು ಪರಿಶೀಲಿಸಿ. | | |
+| supplierType | Supplier type | आपूर्तिकर्ता का प्रकार | ಪೂರೈಕೆದಾರರ ವಿಧ | | |
+| manufacturer | Manufacturer | निर्माता | ತಯಾರಕ | | |
+| service | Service provider | सेवा प्रदाता | ಸೇವಾ ಪೂರೈಕೆದಾರ | | |
+| trader | Trader | व्यापारी | ವ್ಯಾಪಾರಿ | | |
+| supplierSize | Supplier size | आपूर्तिकर्ता का आकार | ಪೂರೈಕೆದಾರರ ಗಾತ್ರ | | |
+| micro | Micro | सूक्ष्म | ಸೂಕ್ಷ್ಮ | | |
+| small | Small | लघु | ಸಣ್ಣ | | |
+| medium | Medium | मध्यम | ಮಧ್ಯಮ | | |
+| large | Large | बड़ा | ದೊಡ್ಡ | | |
+| udyam | Udyam registered | उद्यम पंजीकृत | ಉದ್ಯಮ್ ನೋಂದಾಯಿತ | | |
+| asOfInput | Assessment date | आकलन की तारीख | ಮೌಲ್ಯಮಾಪನ ದಿನಾಂಕ | | |
+| rateError | Enter a rate from 0 to 100 with up to two decimal places. | 0 से 100 तक की दर दर्ज करें, अधिकतम दो दशमलव अंक। | 0 ರಿಂದ 100 ರವರೆಗೆ, ಎರಡು ದಶಮಾಂಶಗಳ ಒಳಗೆ ದರ ನಮೂದಿಸಿ. | | |
+| showInterest | Show indicative MSMED interest | संकेतात्मक MSMED ब्याज दिखाएँ | ಸೂಚಕ MSMED ಬಡ್ಡಿ ತೋರಿಸಿ | | |
+| bankRate | Bank rate (%) | बैंक दर (%) | ಬ್ಯಾಂಕ್ ದರ (%) | | |
+| indicativeInterest | Indicative MSMED interest | संकेतात्मक MSMED ब्याज | ಸೂಚಕ MSMED ಬಡ್ಡಿ | | |
+| bankNote | Uses three times the entered bank rate, compounded with monthly rests. | दर्ज बैंक दर की तीन गुना दर पर हर महीने चक्रवृद्धि ब्याज। | ನಮೂದಿಸಿದ ಬ್ಯಾಂಕ್ ದರದ ಮೂರು ಪಟ್ಟು ದರದಲ್ಲಿ ಪ್ರತಿ ತಿಂಗಳು ಚಕ್ರಬಡ್ಡಿ. | | |
+| acceptanceDefault | Uses the invoice date when blank. | खाली छोड़ने पर बिल की तारीख ली जाएगी। | ಖಾಲಿ ಬಿಟ್ಟರೆ ಬಿಲ್ ದಿನಾಂಕ ಬಳಸಲಾಗುತ್ತದೆ. | | |
+| paymentDefault | Leave blank for unpaid invoices. | बकाया बिलों के लिए खाली छोड़ें। | ಬಾಕಿ ಬಿಲ್‌ಗಳಿಗೆ ಖಾಲಿ ಬಿಡಿ. | | |
+| loading | Preparing compliance records… | अनुपालन रिकॉर्ड तैयार हो रहे हैं… | ಅನುಸರಣೆ ದಾಖಲೆಗಳು ಸಿದ್ಧವಾಗುತ್ತಿವೆ… | | |
+| invoiceCount | Invoice count | बिलों की संख्या | ಬಿಲ್‌ಗಳ ಸಂಖ್ಯೆ | | |
+| riskInvoiceCount | Invoices at financial-year risk | वित्त वर्ष के जोखिम वाले बिल | ಹಣಕಾಸು ವರ್ಷದ ಅಪಾಯದಲ್ಲಿರುವ ಬಿಲ್‌ಗಳು | | |
+
+## `vendorText.ts`
+
+| key | English | Hindi | Kannada | Reviewer verdict (OK / change) | Suggested wording |
+| --- | --- | --- | --- | --- | --- |
+| title | Vendor risk scorecard | आपूर्तिकर्ता जोखिम स्कोरकार्ड | ಪೂರೈಕೆದಾರರ ಅಪಾಯ ಸ್ಕೋರ್‌ಕಾರ್ಡ್ | | |
+| demo | Generated demo data | जनरेट किया गया डेमो डेटा | ರಚಿಸಿದ ಡೆಮೊ ಡೇಟಾ | | |
+| description | See which suppliers account for ITC at risk from missing or mismatched GSTR-2B invoices. | देखें कि GSTR-2B में गायब या बेमेल बिलों से किन आपूर्तिकर्ताओं के कारण ITC जोखिम में है। | GSTR-2B ಯಲ್ಲಿ ಕಾಣೆಯಾಗಿರುವ ಅಥವಾ ಹೊಂದಿಕೆಯಾಗದ ಬಿಲ್‌ಗಳಿಂದ ಯಾವ ಪೂರೈಕೆದಾರರ ITC ಅಪಾಯದಲ್ಲಿದೆ ಎಂದು ನೋಡಿ. | | |
+| tracked | Vendors tracked | निगरानी में आपूर्तिकर्ता | ಗಮನಿಸಿದ ಪೂರೈಕೆದಾರರು | | |
+| atRisk | ITC at risk | जोखिम में ITC | ಅಪಾಯದಲ್ಲಿರುವ ITC | | |
+| highRisk | High-risk vendors | उच्च जोखिम वाले आपूर्तिकर्ता | ಹೆಚ್ಚಿನ ಅಪಾಯದ ಪೂರೈಕೆದಾರರು | | |
+| clients | Clients affected | प्रभावित ग्राहक | ಬಾಧಿತ ಗ್ರಾಹಕರು | | |
+| ranking | Vendors ranked by ITC at risk | ITC जोखिम के अनुसार आपूर्तिकर्ता | ITC ಅಪಾಯದ ಆಧಾರದ ಮೇಲೆ ಪೂರೈಕೆದಾರರು | | |
+| search | Search by vendor name or GSTIN | आपूर्तिकर्ता के नाम या GSTIN से खोजें | ಪೂರೈಕೆದಾರರ ಹೆಸರು ಅಥವಾ GSTIN ಮೂಲಕ ಹುಡುಕಿ | | |
+| tier | Risk tier | जोखिम स्तर | ಅಪಾಯದ ಹಂತ | | |
+| all | All tiers | सभी स्तर | ಎಲ್ಲ ಹಂತಗಳು | | |
+| Reliable | Reliable | विश्वसनीय | ವಿಶ್ವಾಸಾರ್ಹ | | |
+| Watch | Watch | नज़र रखें | ಗಮನಿಸಿ | | |
+| High risk | High risk | उच्च जोखिम | ಹೆಚ್ಚಿನ ಅಪಾಯ | | |
+| vendor | Vendor / GSTIN | आपूर्तिकर्ता / GSTIN | ಪೂರೈಕೆದಾರ / GSTIN | | |
+| invoices | Invoices | बिल | ಬಿಲ್‌ಗಳು | | |
+| taxable | Taxable value | कर योग्य मूल्य | ತೆರಿಗೆಗೆ ಒಳಪಡುವ ಮೌಲ್ಯ | | |
+| tax | Tax | कर | ತೆರಿಗೆ | | |
+| score | Filing reliability | फ़ाइलिंग की विश्वसनीयता | ಸಲ್ಲಿಕೆಯ ವಿಶ್ವಾಸಾರ್ಹತೆ | | |
+| formula | The score weights invoices by taxable value. Multiply the exact-match share by 100, subtract 25 times the missing share, then round and limit the result to 0–100. If the total value is zero, use invoice counts. Reliable starts at 85 and Watch starts at 60. | स्कोर में बिलों के कर योग्य मूल्य का भार है। सटीक मिलान के हिस्से को 100 से गुणा करें, गायब हिस्से का 25 गुना घटाएँ, फिर पूर्णांक को 0–100 में रखें। कुल मूल्य शून्य हो तो बिलों की संख्या लें। विश्वसनीय 85 से और नज़र रखें 60 से शुरू होता है। | ಸ್ಕೋರ್ ಬಿಲ್‌ಗಳ ತೆರಿಗೆಗೆ ಒಳಪಡುವ ಮೌಲ್ಯವನ್ನು ಆಧರಿಸಿದೆ. ನಿಖರ ಹೊಂದಿಕೆಯ ಪಾಲನ್ನು 100 ರಿಂದ ಗುಣಿಸಿ, ಕಾಣೆಯಾದ ಪಾಲಿನ 25 ಪಟ್ಟು ಕಳೆಯಿರಿ. ಫಲಿತಾಂಶವನ್ನು ಪೂರ್ಣಾಂಕಕ್ಕೆ ಸುತ್ತುಗೊಳಿಸಿ 0–100 ಕ್ಕೆ ಮಿತಿಗೊಳಿಸಿ. ಒಟ್ಟು ಮೌಲ್ಯ ಶೂನ್ಯವಾದರೆ ಬಿಲ್‌ಗಳ ಸಂಖ್ಯೆಯನ್ನು ಬಳಸಿ. ವಿಶ್ವಾಸಾರ್ಹ ಹಂತ 85 ರಿಂದ ಮತ್ತು ಗಮನಿಸಿ ಹಂತ 60 ರಿಂದ ಆರಂಭವಾಗುತ್ತದೆ. | | |
+| EXACT | Exact | सटीक | ನಿಖರ | | |
+| FUZZY | Near match | करीबी मिलान | ಸುಮಾರು ಹೊಂದಿಕೆ | | |
+| MISMATCH | Mismatch | बेमेल | ಹೊಂದಿಕೆಯಾಗಿಲ್ಲ | | |
+| MISSING\_2B | Missing in 2B | 2B में गायब | 2B ಯಲ್ಲಿ ಕಾಣೆಯಾಗಿದೆ | | |
+| actions | Actions | कार्रवाई | ಕ್ರಮಗಳು | | |
+| chase | Chase | याद दिलाएँ | ನೆನಪಿಸಿ | | |
+| details | Affected clients and invoices | प्रभावित ग्राहक और बिल | ಬಾಧಿತ ಗ್ರಾಹಕರು ಮತ್ತು ಬಿಲ್‌ಗಳು | | |
+| none | No vendors match your filters. | इन फ़िल्टर से कोई आपूर्तिकर्ता नहीं मिला। | ಈ ಫಿಲ್ಟರ್‌ಗಳಿಗೆ ಯಾವುದೇ ಪೂರೈಕೆದಾರ ಹೊಂದಿಕೆಯಾಗಿಲ್ಲ. | | |
+| more | Show more | और दिखाएँ | ಇನ್ನಷ್ಟು ತೋರಿಸಿ | | |
+| draft | Reminder draft | रिमाइंडर का मसौदा | ನೆನಪೋಲೆಯ ಕರಡು | | |
+| draftOnly | Copy and review this draft. Kosh AI never sends it. | मसौदा कॉपी करें और पढ़ें। Kosh AI इसे नहीं भेजता। | ಈ ಕರಡನ್ನು ನಕಲಿಸಿ ಪರಿಶೀಲಿಸಿ. Kosh AI ಇದನ್ನು ಕಳುಹಿಸುವುದಿಲ್ಲ. | | |
+| copy | Copy reminder | रिमाइंडर कॉपी करें | ನೆನಪೋಲೆಯನ್ನು ನಕಲಿಸಿ | | |
+| copied | Reminder copied. | रिमाइंडर कॉपी हुआ। | ನೆನಪೋಲೆಯನ್ನು ನಕಲಿಸಲಾಗಿದೆ. | | |
+| copyFailed | Select the draft text and copy it manually. | मसौदे का टेक्स्ट चुनकर कॉपी करें। | ಕರಡು ಪಠ್ಯವನ್ನು ಆಯ್ಕೆ ಮಾಡಿ ನಕಲಿಸಿ. | | |
+| greeting | Hello | नमस्ते | ನಮಸ್ಕಾರ | | |
+| reminderRequest | Could you please check the following invoices against your GST filing and confirm when any missing or mismatched details will be corrected so they appear correctly in GSTR-2B? | कृपया इन बिलों को अपनी GST फ़ाइलिंग से मिलाएँ और बताएँ कि गायब या बेमेल विवरण कब सुधारे जाएँगे, ताकि वे GSTR-2B में सही दिखें। | ದಯವಿಟ್ಟು ಕೆಳಗಿನ ಬಿಲ್‌ಗಳನ್ನು ನಿಮ್ಮ GST ಸಲ್ಲಿಕೆಯೊಂದಿಗೆ ಹೋಲಿಸಿ. ಕಾಣೆಯಾದ ಅಥವಾ ಹೊಂದಿಕೆಯಾಗದ ವಿವರಗಳು GSTR-2B ಯಲ್ಲಿ ಸರಿಯಾಗಿ ಕಾಣುವಂತೆ ಯಾವಾಗ ತಿದ್ದಲಾಗುತ್ತದೆ ಎಂದು ತಿಳಿಸಿ. | | |
+| reminderThanks | Thank you. | धन्यवाद। | ಧನ್ಯವಾದಗಳು. | | |
+
+## `auditText.ts`
+
+| key | English | Hindi | Kannada | Reviewer verdict (OK / change) | Suggested wording |
+| --- | --- | --- | --- | --- | --- |
+| title | Audit trail | ऑडिट ट्रेल | ಆಡಿಟ್ ದಾಖಲೆ | | |
+| proof | The hash chain detects changes to recorded entries or gaps between them. | हैश चेन दर्ज प्रविष्टियों में बदलाव या उनके बीच की कमी का पता लगाती है। | ದಾಖಲಾದ ನಮೂದುಗಳಲ್ಲಿನ ಬದಲಾವಣೆಗಳನ್ನು ಅಥವಾ ಅವುಗಳ ನಡುವಿನ ಕೊರತೆಯನ್ನು ಹ್ಯಾಶ್ ಸರಪಳಿ ಪತ್ತೆ ಮಾಡುತ್ತದೆ. | | |
+| limit | It does not prove the recorded information was true. | यह साबित नहीं करती कि दर्ज जानकारी सच थी। | ದಾಖಲಿಸಿದ ಮಾಹಿತಿ ನಿಜವಾಗಿತ್ತು ಎಂದು ಇದು ಸಾಬೀತುಪಡಿಸುವುದಿಲ್ಲ. | | |
+| entries | Entries | प्रविष्टियाँ | ನಮೂದುಗಳು | | |
+| status | Chain status | चेन की स्थिति | ಸರಪಳಿಯ ಸ್ಥಿತಿ | | |
+| last | Last action time | आखिरी कार्रवाई का समय | ಕೊನೆಯ ಕ್ರಿಯೆಯ ಸಮಯ | | |
+| verified | Verified | सत्यापित | ಪರಿಶೀಲಿಸಲಾಗಿದೆ | | |
+| broken | Broken at #{n} | #{n} पर टूटी | #{n} ರಲ್ಲಿ ಮುರಿದಿದೆ | | |
+| unknownBreak | Broken | टूटी | ಮುರಿದಿದೆ | | |
+| time | Time | समय | ಸಮಯ | | |
+| actor | Actor role | भूमिका | ಕರ್ತೃ ಪಾತ್ರ | | |
+| action | Action type | कार्रवाई का प्रकार | ಕ್ರಿಯೆಯ ವಿಧ | | |
+| timeline | Timeline | समयरेखा | ಕಾಲಕ್ರಮ | | |
+| search | Search audit events | ऑडिट इवेंट खोजें | ಆಡಿಟ್ ಘಟನೆಗಳನ್ನು ಹುಡುಕಿ | | |
+| all | All actions | सभी कार्रवाइयाँ | ಎಲ್ಲ ಕ್ರಿಯೆಗಳು | | |
+| details | Details | विवरण | ವಿವರಗಳು | | |
+| hash | Entry hash | प्रविष्टि हैश | ನಮೂದಿನ ಹ್ಯಾಶ್ | | |
+| previous | Previous hash | पिछला हैश | ಹಿಂದಿನ ಹ್ಯಾಶ್ | | |
+| verify | Verify chain now | चेन अभी सत्यापित करें | ಸರಪಳಿಯನ್ನು ಈಗ ಪರಿಶೀಲಿಸಿ | | |
+| verifying | Verifying… | सत्यापित हो रहा है… | ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ… | | |
+| loading | Loading audit trail… | ऑडिट ट्रेल लोड हो रहा है… | ಆಡಿಟ್ ದಾಖಲೆ ತೆರೆಯಲಾಗುತ್ತಿದೆ… | | |
+| signIn | Sign in with an owner or CA account to view the live audit trail. The demo workspace has no live audit trail. | लाइव ऑडिट ट्रेल देखने के लिए मालिक या CA खाते से साइन इन करें। डेमो वर्कस्पेस में लाइव ऑडिट ट्रेल उपलब्ध नहीं है। | ಲೈವ್ ಆಡಿಟ್ ದಾಖಲೆ ನೋಡಲು ಮಾಲೀಕರ ಅಥವಾ CA ಖಾತೆಯಿಂದ ಸೈನ್ ಇನ್ ಮಾಡಿ. ಡೆಮೊ ಕಾರ್ಯಕ್ಷೇತ್ರದಲ್ಲಿ ಲೈವ್ ಆಡಿಟ್ ದಾಖಲೆ ಲಭ್ಯವಿಲ್ಲ. | | |
+| forbidden | An owner or CA account can access this audit trail. | मालिक या CA का खाता इस ऑडिट ट्रेल को देख सकता है। | ಮಾಲೀಕರ ಅಥವಾ CA ಖಾತೆಗೆ ಈ ಆಡಿಟ್ ದಾಖಲೆಯನ್ನು ನೋಡುವ ಪ್ರವೇಶವಿದೆ. | | |
+| loadFailed | Could not refresh the audit trail. | ऑडिट ट्रेल रीफ़्रेश नहीं हो सका। | ಆಡಿಟ್ ದಾಖಲೆಯನ್ನು ನವೀಕರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. | | |
+| verifyFailed | Could not verify the chain. Try again. | चेन सत्यापित नहीं हो सकी। फिर कोशिश करें। | ಸರಪಳಿಯನ್ನು ಪರಿಶೀಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. | | |
+| retry | Retry | फिर कोशिश करें | ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ | | |
+| empty | No audit events yet. | अभी कोई ऑडिट इवेंट नहीं है। | ಇನ್ನೂ ಆಡಿಟ್ ಘಟನೆಗಳಿಲ್ಲ. | | |
+| noMatch | No events match your filters. | इन फ़िल्टर से कोई इवेंट नहीं मिला। | ಈ ಫಿಲ್ಟರ್‌ಗಳಿಗೆ ಯಾವುದೇ ಘಟನೆ ಹೊಂದಿಕೆಯಾಗಿಲ್ಲ. | | |
+| more | Show more | और दिखाएँ | ಇನ್ನಷ್ಟು ತೋರಿಸಿ | | |
+| signInLink | Sign in | साइन इन करें | ಸೈನ್ ಇನ್ | | |

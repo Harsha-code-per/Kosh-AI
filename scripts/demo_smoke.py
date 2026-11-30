@@ -8,7 +8,7 @@ import urllib.request
 
 API = (sys.argv[1] if len(sys.argv) > 1 else "https://taxsetu-ai.vercel.app").rstrip("/")
 WEB = (sys.argv[2] if len(sys.argv) > 2 else "https://taxsetu-workbench.vercel.app").rstrip("/")
-PAGES = ["/welcome", "/signin", "/signup", "/", "/owner", "/impact", "/books", "/tally", "/clients/ca-001"]
+PAGES = ["/welcome", "/signin", "/signup", "/", "/owner", "/impact", "/clients/ca-001", "/books", "/books/summary", "/books/statements", "/books/ledgers", "/books/journal", "/books/checks", "/books/saved", "/tally", "/tally/bank", "/tally/approvals", "/tally/setup", "/tally/connection", "/compliance/calendar", "/compliance/msme", "/vendors", "/audit"]
 
 
 def call(url, body=None, token=None):
@@ -58,6 +58,8 @@ if token:
     step("reconcile-2b: bad GSTIN checksum rejected", s == 422, f"status {s}")
     s, r = call(f"{API}/api/v1/books", token=token)
     step("books list readable for the demo tenant", s == 200, str(r)[:120])
+    s, r = call(f"{API}/api/v1/audit/verify", token=token)
+    step("audit chain verifies for the demo tenant", s == 200 and r.get("valid") is True, str(r)[:120])
     s, r = call(f"{API}/api/v1/tally/ledgers", token=token)
     step("tally ledgers readable for the demo tenant", s == 200, str(r)[:120])
 s, _ = call(f"{API}/api/v1/books")

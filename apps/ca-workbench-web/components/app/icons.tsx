@@ -22,7 +22,7 @@ export const DashboardIcon = () => <Icon><rect x="3" y="3" width="6" height="7.5
 export const CalendarIcon = () => <Icon><rect x="3" y="4.25" width="14" height="12.5" rx="2" /><path d="M3 8.25h14M7 2.75v3M13 2.75v3" /><path d="M7 11.5h.01M10 11.5h.01M13 11.5h.01M7 14h.01M10 14h.01" /></Icon>;
 export const ClockIcon = () => <Icon><circle cx="10" cy="10" r="7" /><path d="M10 5.75V10l2.75 1.75" /></Icon>;
 export const VendorIcon = () => <Icon><path d="M10 2.75 16 5v4.6c0 3.5-2.3 6-6 7.65-3.7-1.65-6-4.15-6-7.65V5l6-2.25Z" /><path d="M10 7.25v3.25M10 13h.01" /></Icon>;
-export const PieIcon = () => <Icon><path d="M10 3.25v6.75h6.75" /><path d="M16.6 12.25A6.75 6.75 0 1 1 7.75 3.4" /></Icon>;
+export const PieIcon = () => <Icon><circle cx="10" cy="10" r="7" /><path d="M10 3v7h7" /><path d="m10 10-4.95 4.95" /></Icon>;
 export const FileIcon = () => <Icon><path d="M5 2.75h6.5L15.75 7v10.25H5V2.75Z" /><path d="M11.25 2.75V7h4.5M7.75 10.5h5M7.75 13.5h5" /></Icon>;
 export const ScaleIcon = () => <Icon><path d="M10 3.5v13M6 16.5h8M3.5 6.5h13" /><path d="m3.5 6.5-2 5.25a2.5 2.5 0 0 0 4 0l-2-5.25ZM16.5 6.5l-2 5.25a2.5 2.5 0 0 0 4 0l-2-5.25Z" transform="translate(.5 0)" /></Icon>;
 export const ListIcon = () => <Icon><path d="M7.5 5.5h9M7.5 10h9M7.5 14.5h9" /><path d="M3.5 5.5h.01M3.5 10h.01M3.5 14.5h.01" /></Icon>;
