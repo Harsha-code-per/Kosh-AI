@@ -87,5 +87,11 @@ for p in PAGES:
         ok = False
     step(f"page {p}", ok)
 
+try:
+    with urllib.request.urlopen(urllib.request.Request(WEB + "/", headers={"user-agent": "demo-smoke"}), timeout=40) as r:
+        step("bare address shows the landing page to a visitor who is not signed in", r.geturl().rstrip("/").endswith("/welcome"), r.geturl())
+except Exception as err:
+    step("bare address shows the landing page to a visitor who is not signed in", False, str(err))
+
 print(f"\n{sum(results)}/{len(results)} steps passed")
 sys.exit(0 if all(results) else 1)
