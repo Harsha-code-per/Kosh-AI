@@ -211,3 +211,23 @@ def test_injection_is_only_model_data_and_invented_rupee_is_rejected(client, bod
     assert req["output_config"]["format"]["schema"] == claude_llm.ANSWER_SCHEMA and "tools" not in req
     assert out["source"] == "rules" and out["used"] == ["tax_payable"] and "₹1,23,456.00" in out["answer"]
     assert question not in caplog.text
+
+
+def _facts():
+    return {"topic": "GST status", "items": [
+        {"key": "tax", "label": "Tax payable", "value": "99848.00", "unit": "INR"},
+        {"key": "missing", "label": "Missing supplier bills", "value": 2, "unit": "count"},
+        {"key": "due", "label": "GST due date", "value": "20 November 2026", "unit": "date"},
+        {"key": "itc", "label": "Input tax credit", "value": "5000.00", "unit": "INR"}]}
+
+
+def test_script_only_hindi_and_kannada_questions_match_and_unrelated_facts_stay_out():
+    from taxsetu_api import assistant
+
+    def used(q, loc):
+        return assistant.rules_answer(assistant.AskIn(question=q, locale=loc, facts=_facts())).used
+
+    assert used("कितने सप्लायर बिल नहीं आए", "hi") == ["missing"]
+    assert used("ನಾನು ಎಷ್ಟು ತೆರಿಗೆ ಕಟ್ಟಬೇಕು", "kn") == ["tax"]
+    assert used("how much tax do I owe", "en") == ["tax"]
+    assert used("when is the due date", "en") == ["due"]

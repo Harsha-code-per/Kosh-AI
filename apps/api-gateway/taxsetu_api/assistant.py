@@ -14,7 +14,7 @@ Locale = Literal["en", "hi", "kn"]
 
 # Family names and aliases match both screen keys/labels and questions.
 SYNONYMS = {
-    "tax payable": ("gst due", "tax due", "gst payable", "net payable", "net cash payable", "kitna tax", "kitna gst", "देय कर", "कितना टैक्स", "कितना जीएसटी", "ತೆರಿಗೆ ಬಾಕಿ", "ಎಷ್ಟು ತೆರಿಗೆ", "eshtu tax", "gst eshtu"),
+    "tax payable": ("tax due", "gst payable", "net payable", "net cash payable", "kitna tax", "kitna gst", "देय कर", "कितना टैक्स", "कितना जीएसटी", "ತೆರಿಗೆ ಬಾಕಿ", "ಎಷ್ಟು ತೆರಿಗೆ", "eshtu tax", "gst eshtu"),
     "due date": ("last date", "deadline", "when is gst due", "when is tax due", "when is it due", "aakhri tareekh", "kab tak", "अंतिम तारीख", "आखिरी तारीख", "कब तक", "ಕೊನೆಯ ದಿನಾಂಕ", "ಕೊನೆಯ ದಿನ", "kone dina", "last date yavaga", "koneya dina"),
     "input credit": ("input tax credit", "itc", "eligible itc", "kitna itc", "इनपुट टैक्स क्रेडिट", "आईटीसी", "इनपुट क्रेडिट", "ಇನ್ಪುಟ್ ತೆರಿಗೆ ಕ್ರೆಡಿಟ್", "ಐಟಿಸಿ", "ಇನ್ಪುಟ್ ಕ್ರೆಡಿಟ್", "itc eshtu"),
     "missing supplier bills": ("missing bills", "missing invoices", "to chase", "bill kam", "supplier bill nahi", "गायब बिल", "कम बिल", "सप्लायर के बिल नहीं", "ಕಾಣೆಯಾದ ಬಿಲ್", "ಬಿಲ್ ಕಾಣೆಯಾಗಿದೆ", "bill kadime", "supplier bill bandilla", "bill illa"),
@@ -30,6 +30,18 @@ SYNONYMS = {
     "capital": ("net worth", "owner equity", "equity", "poonji", "पूंजी", "निवल संपत्ति", "ನಿವ್ವಳ ಮೌಲ್ಯ", "ಬಂಡವಾಳ", "bandavaala", "bandavala"),
     "receivables": ("receivable", "customers owe", "customers owe me", "money to receive", "grahak se lena", "ग्राहकों से लेना", "प्राप्य", "ಗ್ರಾಹಕರಿಂದ ಬರಬೇಕಾದ ಹಣ", "ಪಡೆಯಬೇಕಾದ ಹಣ", "grahakarinda barabeku", "customers inda barabeku"),
     "payables": ("accounts payable", "i owe", "supplier dues", "money to pay", "supplier ko dena", "सप्लायर को देना", "देय राशि", "ಪೂರೈಕೆದಾರರಿಗೆ ಕೊಡಬೇಕಾದ ಹಣ", "ಕೊಡಬೇಕಾದ ಹಣ", "supplier ge kodabeku", "nanu kodabeku"),
+}
+
+# Loose keywords that count only when the QUESTION contains them; they never decide which family a fact belongs to,
+# so a generic word like "tax" cannot pull "Input tax credit" into "tax payable".
+QUESTION_ONLY = {
+    "tax payable": ("tax", "टैक्स", "जीएसटी", "कितना देना", "ತೆರಿಗೆ", "ಕಟ್ಟಬೇಕು", "ಜಿಎಸ್ಟಿ", "dena hai", "kattabeku"),
+    "due date": ("तारीख", "कब", "ದಿನಾಂಕ", "ಯಾವಾಗ", "tareekh", "dinanka", "yavaga"),
+    "missing supplier bills": ("सप्लायर बिल", "बिल नहीं आए", "बिल नहीं", "बिल कम", "ಬಿಲ್ ಬಂದಿಲ್ಲ", "ಸರಬರಾಜುದಾರ", "bill banda illa"),
+    "mismatched bills": ("बिल अलग", "रकम मेल", "बिल गलत", "ಬಿಲ್ ಬೇರೆ", "ಹೊಂದಿಕೆ"),
+    "input credit": ("क्रेडिट", "ಕ್ರೆಡಿಟ್", "credit"),
+    "cash ledger": ("नकद", "ನಗದು", "cash"),
+    "profit loss": ("कमाई", "ಲಾಭ", "ನಷ್ಟ"),
 }
 
 COPY = {
@@ -136,7 +148,7 @@ def fact_score(question: str, fact: Fact) -> int:
     for family, aliases in SYNONYMS.items():
         phrases = (family, *aliases)
         if any(f" {phrase} " in identity for phrase in phrases):
-            hits = (len(phrase.split()) for phrase in phrases if f" {phrase} " in question)
+            hits = (len(phrase.split()) for phrase in (*phrases, *QUESTION_ONLY.get(family, ())) if f" {phrase} " in question)
             synonym_hits = max(synonym_hits, max(hits, default=0))
     return label_hits + 2 * synonym_hits
 
@@ -181,7 +193,8 @@ def rules_answer(request: AskIn) -> AskOut:
         return AskOut(answer=redirect, used=[], source="rules")
     scored = [(fact_score(question, fact), fact) for fact in request.facts.items]
     ranked = sorted(scored, key=lambda entry: entry[0], reverse=True)
-    matches = [fact for score, fact in ranked if score][:3]
+    top = ranked[0][0] if ranked else 0
+    matches = [fact for score, fact in ranked if score and score * 2 >= top][:3]
     if not matches:
         labels = ", ".join(fact.label for fact in request.facts.items[:5])
         return AskOut(answer=no_match.format(labels=labels), used=[], source="rules")
