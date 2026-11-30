@@ -3,6 +3,8 @@ import hashlib
 import hmac
 import os
 import uuid
+from collections import Counter
+from dataclasses import asdict
 from datetime import date, datetime
 from decimal import Decimal
 
@@ -14,6 +16,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 from taxsetu_engine import ewb, gst, itr, recon, refund
+from taxsetu_engine.money import r2
 
 from fastapi import encoders
 
@@ -26,6 +29,28 @@ from .security_headers import SecurityHeadersMiddleware
 # Emit every Decimal as a plain-decimal string instead.
 encoders.ENCODERS_BY_TYPE[Decimal] = lambda x: format(x, "f")
 encoders.encoders_by_class_tuples = encoders.generate_encoders_by_class_tuples(encoders.ENCODERS_BY_TYPE)
+
+RECON_PATH = "/api/v1/gst/{gstin}/reconcile-2b"
+
+
+def _recon_reason(status: str, invoice: recon.Inv, matched: recon.Inv | None) -> str:
+    if matched is None:
+        return "Not found in GSTR-2B for this supplier"
+    if status == "EXACT":
+        return "Matches GSTR-2B"
+    if status == "FUZZY":
+        distance = recon.levenshtein(recon.norm_inv(invoice.inv_no), recon.norm_inv(matched.inv_no))
+        return f"Invoice number differs slightly ({distance} characters) but GSTIN and amounts match"
+
+    taxable_differs = r2(invoice.taxable) != r2(matched.taxable)
+    tax_differs = r2(invoice.tax) != r2(matched.tax)
+    if taxable_differs and tax_differs:
+        return "Taxable value and tax differ"
+    if taxable_differs:
+        return f"Taxable value differs by ₹{r2(invoice.taxable - matched.taxable):.2f}"
+    if tax_differs:
+        return f"Tax differs by ₹{r2(invoice.tax - matched.tax):.2f}"
+    return "Place of supply differs"
 
 
 def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=None) -> FastAPI:
@@ -44,6 +69,10 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request, exc):
+        if getattr(request.scope.get("route"), "path", None) == RECON_PATH:
+            return JSONResponse({"detail": "Invalid reconciliation request. Use at most 5,000 records per list, "
+                                           "64 characters per invoice number, and 15 characters per GSTIN."},
+                                status_code=422)
         if request.url.path.rstrip("/") in ("/api/v1/auth/login", "/api/v1/auth/users", assistant.ASK_PATH):
             # Validation errors may include submitted text, even for a whole-body error.
             return JSONResponse({"detail": [{k: error[k] for k in ("loc", "msg", "type")} for error in exc.errors()]},
@@ -169,27 +198,38 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
 
     # ---- GSTR-2B reconciliation --------------------------------------------------------------------------------
     class InvIn(BaseModel):
-        gstin: str
-        inv_no: str
+        gstin: str = Field(max_length=15)
+        inv_no: str = Field(max_length=64)
         taxable: Decimal
         tax: Decimal
         pos: str = ""
 
     class ReconIn(BaseModel):
         return_period: str
-        purchases: list[InvIn]
-        gstr2b: list[InvIn]
+        purchases: list[InvIn] = Field(max_length=5000)
+        gstr2b: list[InvIn] = Field(max_length=5000)
 
-    @app.post("/api/v1/gst/{gstin}/reconcile-2b")
+    @app.post(RECON_PATH)
     def reconcile(gstin: str, body: ReconIn, c: dict = Depends(need("OWNER", "CA"))):
         if not gst.is_valid_gstin(gstin):
             raise HTTPException(422, "invalid GSTIN checksum")
         mk = lambda x: recon.Inv(x.gstin, x.inv_no, x.taxable, x.tax, x.pos)
         out = recon.reconcile([mk(p) for p in body.purchases], [mk(g) for g in body.gstr2b])
-        rows = [{"inv_no": r["invoice"].inv_no, "gstin": r["invoice"].gstin, "status": r["status"]} for r in out["rows"]]
-        gate.audit.append(c["tenant_id"], c["role"], "RECON_COMPLETED", period=body.return_period, rows=len(rows))
+        rows = []
+        for row in out["rows"]:
+            invoice, status, matched = row["invoice"], row["status"], row["matched"]
+            rows.append({"inv_no": invoice.inv_no, "gstin": invoice.gstin, "status": status,
+                         "matched": {"inv_no": matched.inv_no, "taxable": matched.taxable,
+                                     "tax": matched.tax, "pos": matched.pos} if matched is not None else None,
+                         "reason": _recon_reason(status, invoice, matched)})
+        unmatched_2b = [asdict(invoice) for invoice in out["unmatched_2b"]]
+        statuses = Counter(row["status"] for row in rows)
+        counts = {"purchases": len(body.purchases), "gstr2b": len(body.gstr2b), "exact": statuses["EXACT"],
+                  "fuzzy": statuses["FUZZY"], "mismatch": statuses["MISMATCH"], "missing_2b": statuses["MISSING_2B"],
+                  "unmatched_2b": len(unmatched_2b)}
+        gate.audit.append(c["tenant_id"], c["role"], "RECON_COMPLETED", period=body.return_period, counts=counts)
         return {"rows": rows, "eligible_itc": out["eligible_itc"], "deferred_itc": out["deferred_itc"],
-                "to_chase": [i.inv_no for i in out["chase"]]}
+                "to_chase": [i.inv_no for i in out["chase"]], "unmatched_2b": unmatched_2b, "counts": counts}
 
     # ---- e-Way Bill: generate (staged, 1-tap) or defend MOV-07 -------------------------------------------------
     class EwbIn(BaseModel):
