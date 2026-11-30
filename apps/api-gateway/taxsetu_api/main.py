@@ -330,7 +330,13 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
 
     @app.get("/api/v1/audit")
     def audit_log(c: dict = Depends(need("OWNER", "CA"))):
-        return {"valid": gate.audit.verify(c["tenant_id"]), "events": gate.audit.events(c["tenant_id"])}
+        result = gate.audit.verification(c["tenant_id"], include_events=True)
+        result["events"] = [{**event, "sequence": i} for i, event in enumerate(result["events"], 1)]
+        return result
+
+    @app.get("/api/v1/audit/verify")
+    def audit_verify(c: dict = Depends(need("OWNER", "CA"))):
+        return gate.audit.verification(c["tenant_id"])
 
     return app
 

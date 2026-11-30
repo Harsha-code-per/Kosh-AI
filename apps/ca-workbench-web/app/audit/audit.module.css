@@ -1,0 +1,6 @@
+.summary { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.table th, .table td { padding: 7px 12px; }
+.table tbody th { min-width: 0; }
+.details { white-space: normal; overflow-wrap: anywhere; background: var(--surface-alt); }
+.details dd { margin: 0 0 8px; }
+.details pre { white-space: pre-wrap; font-size: 12px; }
