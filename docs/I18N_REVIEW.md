@@ -194,6 +194,10 @@ None. All entries passed the non-empty text, placeholder and script checks.
 | groupAccounting | Accounting | लेखा | ಲೆಕ್ಕಪತ್ರ | | |
 | groupTally | Tally | Tally | Tally | | |
 | groupInsights | Insights | जानकारी | ಒಳನೋಟಗಳು | | |
+| groupCash | Cash and funding | नकदी और वित्त | ನಗದು ಮತ್ತು ಹಣಕಾಸು | | |
+| notices | GST notices | GST नोटिस | GST ನೋಟಿಸ್ | | |
+| cashForecast | Cash forecast | नकदी पूर्वानुमान | ನಗದು ಮುನ್ನೋಟ | | |
+| discounting | Invoice discounting | बिल डिस्काउंटिंग | ಇನ್ವಾಯ್ಸ್ ಡಿಸ್ಕೌಂಟಿಂಗ್ | | |
 | deadlines | Deadlines | अंतिम तिथियाँ | ಕೊನೆಯ ದಿನಾಂಕಗಳು | | |
 | msmePayments | MSME payments | MSME भुगतान | MSME ಪಾವತಿಗಳು | | |
 | vendorRisk | Vendor risk | आपूर्तिकर्ता जोखिम | ಪೂರೈಕೆದಾರ ಅಪಾಯ | | |
@@ -487,6 +491,173 @@ None. All entries passed the non-empty text, placeholder and script checks.
 | greeting | Hello | नमस्ते | ನಮಸ್ಕಾರ | | |
 | reminderRequest | Could you please check the following invoices against your GST filing and confirm when any missing or mismatched details will be corrected so they appear correctly in GSTR-2B? | कृपया इन बिलों को अपनी GST फ़ाइलिंग से मिलाएँ और बताएँ कि गायब या बेमेल विवरण कब सुधारे जाएँगे, ताकि वे GSTR-2B में सही दिखें। | ದಯವಿಟ್ಟು ಕೆಳಗಿನ ಬಿಲ್‌ಗಳನ್ನು ನಿಮ್ಮ GST ಸಲ್ಲಿಕೆಯೊಂದಿಗೆ ಹೋಲಿಸಿ. ಕಾಣೆಯಾದ ಅಥವಾ ಹೊಂದಿಕೆಯಾಗದ ವಿವರಗಳು GSTR-2B ಯಲ್ಲಿ ಸರಿಯಾಗಿ ಕಾಣುವಂತೆ ಯಾವಾಗ ತಿದ್ದಲಾಗುತ್ತದೆ ಎಂದು ತಿಳಿಸಿ. | | |
 | reminderThanks | Thank you. | धन्यवाद। | ಧನ್ಯವಾದಗಳು. | | |
+
+## `noticeText.ts`
+
+| key | English | Hindi | Kannada | Reviewer verdict (OK / change) | Suggested wording |
+| --- | --- | --- | --- | --- | --- |
+| title | GST notice assistant | GST नोटिस सहायक | GST ನೋಟಿಸ್ ಸಹಾಯಕ | | |
+| intro | Identify the form, check your reply deadline and prepare a response. | फ़ॉर्म पहचानें, जवाब की अंतिम तारीख जाँचें और जवाब तैयार करें। | ಫಾರ್ಮ್ ಗುರುತಿಸಿ, ಉತ್ತರದ ಗಡುವು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಪ್ರತಿಕ್ರಿಯೆ ಸಿದ್ಧಪಡಿಸಿ. | | |
+| paste | Paste a GST notice | GST नोटिस चिपकाएं | GST ನೋಟಿಸ್ ಅಂಟಿಸಿ | | |
+| privacy | Analysis runs in this browser. The pasted notice is never uploaded or saved. | विश्लेषण इसी ब्राउज़र में होता है। चिपकाया गया नोटिस अपलोड या सहेजा नहीं जाता। | ವಿಶ್ಲೇಷಣೆ ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ನಡೆಯುತ್ತದೆ. ಅಂಟಿಸಿದ ನೋಟಿಸ್ ಅಪ್‌ಲೋಡ್ ಅಥವಾ ಉಳಿಸುವುದಿಲ್ಲ. | | |
+| session | Notice references, deadlines and checklist progress stay in this tab’s session. Asking a question in Ask Kosh sends summary facts, including the first listed amount, to Ask Kosh. | नोटिस के संदर्भ, अंतिम तारीखें और सूची की प्रगति इसी टैब के सत्र में रहती हैं। Ask Kosh में सवाल पूछने पर पहली राशि समेत सारांश की जानकारी भेजी जाती है। | ನೋಟಿಸ್ ಉಲ್ಲೇಖಗಳು, ಗಡುವುಗಳು ಮತ್ತು ಪರಿಶೀಲನಾ ಪಟ್ಟಿಯ ಪ್ರಗತಿ ಈ ಟ್ಯಾಬ್‌ನ ಸೆಷನ್‌ನಲ್ಲಿ ಉಳಿಯುತ್ತವೆ. Ask Kosh ನಲ್ಲಿ ಪ್ರಶ್ನಿಸಿದಾಗ ಮೊದಲ ಮೊತ್ತ ಸೇರಿ ಸಾರಾಂಶವನ್ನು ಕಳುಹಿಸಲಾಗುತ್ತದೆ. | | |
+| limit | {count} / {max} characters | {count} / {max} अक्षर | {count} / {max} ಅಕ್ಷರಗಳು | | |
+| examples | Load a synthetic example | काल्पनिक उदाहरण खोलें | ಕಾಲ್ಪನಿಕ ಉದಾಹರಣೆ ತೆರೆಯಿರಿ | | |
+| analyse | Analyse notice | नोटिस का विश्लेषण करें | ನೋಟಿಸ್ ವಿಶ್ಲೇಷಿಸಿ | | |
+| clear | Clear | साफ़ करें | ತೆರವುಗೊಳಿಸಿ | | |
+| result | Notice analysis | नोटिस का विश्लेषण | ನೋಟಿಸ್ ವಿಶ್ಲೇಷಣೆ | | |
+| confidence | Confidence | पहचान का भरोसा | ಗುರುತಿಸುವಿಕೆಯ ವಿಶ್ವಾಸ | | |
+| high | High | अधिक | ಹೆಚ್ಚು | | |
+| medium | Medium | मध्यम | ಮಧ್ಯಮ | | |
+| low | Low | कम | ಕಡಿಮೆ | | |
+| evidence | Matched text | मिला हुआ पाठ | ಹೊಂದಿದ ಪಠ್ಯ | | |
+| noEvidence | No matching form or keywords found. | कोई मेल खाता फ़ॉर्म या शब्द नहीं मिला। | ಹೊಂದುವ ಫಾರ್ಮ್ ಅಥವಾ ಪದಗಳು ಸಿಗಲಿಲ್ಲ. | | |
+| deadline | Reply deadline | जवाब की अंतिम तारीख | ಉತ್ತರದ ಗಡುವು | | |
+| asOf | As of date | स्थिति जाँचने की तारीख | ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸುವ ದಿನಾಂಕ | | |
+| dueDate | Due date | अंतिम तारीख | ಗಡುವಿನ ದಿನಾಂಕ | | |
+| noDueDate | Verify the deadline in the original notice or on the GST portal. | मूल नोटिस या GST पोर्टल पर अंतिम तारीख की पुष्टि करें। | ಮೂಲ ನೋಟಿಸ್ ಅಥವಾ GST ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಗಡುವನ್ನು ದೃಢಪಡಿಸಿ. | | |
+| explicit | Stated on notice | नोटिस में लिखी तारीख | ನೋಟಿಸ್‌ನಲ್ಲಿ ನೀಡಿದ ದಿನಾಂಕ | | |
+| stated | Calculated from the window stated on notice | नोटिस में लिखी अवधि से निकाली गई तारीख | ನೋಟಿಸ್‌ನಲ್ಲಿ ನೀಡಿದ ಅವಧಿಯಿಂದ ಲೆಕ್ಕಿಸಲಾಗಿದೆ | | |
+| typical | Typical, verify on your notice | सामान्य अवधि, अपने नोटिस पर जाँचें | ಸಾಮಾನ್ಯ ಅವಧಿ, ನಿಮ್ಮ ನೋಟಿಸ್‌ನಲ್ಲಿ ಪರಿಶೀಲಿಸಿ | | |
+| daysLeft | {days} days left | {days} दिन बाकी | {days} ದಿನ ಬಾಕಿ | | |
+| daysLeftLabel | Days left | बाकी दिन | ಬಾಕಿ ದಿನಗಳು | | |
+| daysOverdue | {days} days overdue | {days} दिन की देरी | {days} ದಿನ ತಡ | | |
+| dueSoon | Due within 3 days | 3 दिन के भीतर | 3 ದಿನದೊಳಗೆ ಗಡುವು | | |
+| weekend | Working-day windows skip Saturdays and Sundays only. Holidays are not considered. Dates are never moved to the next business day. | कार्यदिवस गिनते समय सिर्फ़ शनिवार और रविवार छोड़ते हैं। छुट्टियों को ध्यान में नहीं रखा जाता। तारीख अगले कार्यदिवस पर नहीं खिसकती। | ಕೆಲಸದ ದಿನಗಳನ್ನು ಎಣಿಸುವಾಗ ಶನಿವಾರ ಮತ್ತು ಭಾನುವಾರ ಮಾತ್ರ ಬಿಡಲಾಗುತ್ತದೆ. ರಜಾದಿನಗಳನ್ನು ಪರಿಗಣಿಸುವುದಿಲ್ಲ. ದಿನಾಂಕವನ್ನು ಮುಂದಿನ ಕೆಲಸದ ದಿನಕ್ಕೆ ಸರಿಸುವುದಿಲ್ಲ. | | |
+| receipt | The notice refers to receipt, service or communication. The estimate uses the notice date. Verify the actual start date and enter the confirmed deadline. | नोटिस में प्राप्ति, तामील या सूचना का ज़िक्र है। अनुमान नोटिस की तारीख से है। असली शुरुआत जाँचें और पक्की अंतिम तारीख भरें। | ನೋಟಿಸ್‌ನಲ್ಲಿ ಸ್ವೀಕೃತಿ, ಜಾರಿ ಅಥವಾ ಸಂವಹನದ ಉಲ್ಲೇಖವಿದೆ. ಅಂದಾಜು ನೋಟಿಸ್ ದಿನಾಂಕದಿಂದ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ. ನಿಜವಾದ ಆರಂಭವನ್ನು ಪರಿಶೀಲಿಸಿ ದೃಢಪಡಿಸಿದ ಗಡುವನ್ನು ನಮೂದಿಸಿ. | | |
+| unreadable | The pasted deadline is unclear. Enter the date printed on the notice or confirmed on the portal. | चिपकाए गए पाठ में अंतिम तारीख साफ़ नहीं है। नोटिस में लिखी या पोर्टल पर पक्की तारीख भरें। | ಅಂಟಿಸಿದ ಪಠ್ಯದಲ್ಲಿನ ಗಡುವು ಸ್ಪಷ್ಟವಾಗಿಲ್ಲ. ನೋಟಿಸ್‌ನಲ್ಲಿ ನೀಡಿದ ಅಥವಾ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ದೃಢಪಡಿಸಿದ ದಿನಾಂಕ ನಮೂದಿಸಿ. | | |
+| details | Extracted details | मिली जानकारी | ಕಂಡುಬಂದ ವಿವರಗಳು | | |
+| gstin | GSTIN | GSTIN (जीएसटी पहचान संख्या) | GSTIN (ಜಿಎಸ್‌ಟಿ ಗುರುತಿನ ಸಂಖ್ಯೆ) | | |
+| reference | Notice reference | नोटिस संदर्भ | ನೋಟಿಸ್ ಉಲ್ಲೇಖ | | |
+| noticeDate | Notice date | नोटिस की तारीख | ನೋಟಿಸ್ ದಿನಾಂಕ | | |
+| taxPeriod | Tax period | कर अवधि | ತೆರಿಗೆ ಅವಧಿ | | |
+| financialYear | Financial year | वित्त वर्ष | ಹಣಕಾಸು ವರ್ಷ | | |
+| section | Section cited | बताई गई धारा | ಉಲ್ಲೇಖಿಸಿದ ಕಲಂ | | |
+| amounts | Amounts in rupees | रुपये में राशि | ರೂಪಾಯಿಯಲ್ಲಿನ ಮೊತ್ತಗಳು | | |
+| explicitDueDate | Stated reply date | लिखी गई जवाब की तारीख | ನೀಡಿದ ಉತ್ತರದ ದಿನಾಂಕ | | |
+| responseWindow | Stated response window | लिखी गई जवाब की अवधि | ನೀಡಿದ ಉತ್ತರದ ಅವಧಿ | | |
+| found | Found in text | पाठ में मिला | ಪಠ್ಯದಲ್ಲಿ ಸಿಕ್ಕಿದೆ | | |
+| missing | Not found | नहीं मिला | ಸಿಗಲಿಲ್ಲ | | |
+| corrected | Edited | संपादित | ತಿದ್ದಲಾಗಿದೆ | | |
+| edit | Edit | बदलें | ತಿದ್ದಿ | | |
+| editField | Edit {field} | {field} बदलें | {field} ತಿದ್ದಿ | | |
+| save | Save | सहेजें | ಉಳಿಸಿ | | |
+| cancel | Cancel | रद्द करें | ರದ್ದುಮಾಡಿ | | |
+| editDate | Use YYYY-MM-DD or DD/MM/YYYY. | YYYY-MM-DD या DD/MM/YYYY इस्तेमाल करें। | YYYY-MM-DD ಅಥವಾ DD/MM/YYYY ಬಳಸಿ. | | |
+| editWindow | Use a number followed by days or working days. | संख्या के बाद days या working days लिखें। | ಸಂಖ್ಯೆಯ ನಂತರ days ಅಥವಾ working days ಬರೆಯಿರಿ. | | |
+| editMoney | Use rupees without a currency symbol. Separate multiple amounts with \|. | मुद्रा चिह्न के बिना रुपये लिखें। अलग राशियों के बीच \| लगाएं। | ಕರೆನ್ಸಿ ಚಿಹ್ನೆಯಿಲ್ಲದೆ ರೂಪಾಯಿ ಬರೆಯಿರಿ. ಹಲವು ಮೊತ್ತಗಳ ನಡುವೆ \| ಬಳಸಿ. | | |
+| invalid | Enter a valid value or leave the field blank. | सही मान भरें या फ़ील्ड खाली छोड़ें। | ಮಾನ್ಯವಾದ ಮೌಲ್ಯ ನಮೂದಿಸಿ ಅಥವಾ ಖಾಲಿ ಬಿಡಿ. | | |
+| workingDays | {days} working days | {days} कार्यदिवस | {days} ಕೆಲಸದ ದಿನಗಳು | | |
+| calendarDays | {days} days | {days} दिन | {days} ದಿನಗಳು | | |
+| meaning | What it means | इसका मतलब | ಇದರ ಅರ್ಥ | | |
+| seriousness | Seriousness | गंभीरता | ಗಂಭೀರತೆ | | |
+| checklist | Documents to gather | इकट्ठा करने वाले दस्तावेज़ | ಸಂಗ್ರಹಿಸಬೇಕಾದ ದಾಖಲೆಗಳು | | |
+| route | Reply route | जवाब का तरीका | ಉತ್ತರ ಸಲ್ಲಿಸುವ ವಿಧಾನ | | |
+| outline | Reply outline | जवाब की रूपरेखा | ಉತ್ತರದ ರೂಪರೇಖೆ | | |
+| copy | Copy outline | रूपरेखा कॉपी करें | ರೂಪರೇಖೆ ನಕಲಿಸಿ | | |
+| copied | Outline copied. | रूपरेखा कॉपी हुई। | ರೂಪರೇಖೆ ನಕಲಾಗಿದೆ. | | |
+| manualCopy | Outline selected. Use your device’s Copy command. | रूपरेखा चुनी गई है। अपने डिवाइस का कॉपी विकल्प इस्तेमाल करें। | ರೂಪರೇಖೆ ಆಯ್ಕೆಯಾಗಿದೆ. ನಿಮ್ಮ ಸಾಧನದ ನಕಲು ಆಯ್ಕೆಯನ್ನು ಬಳಸಿ. | | |
+| tracker | Notice tracker | नोटिस ट्रैकर | ನೋಟಿಸ್ ಟ್ರ್ಯಾಕರ್ | | |
+| track | Add to tracker | ट्रैकर में जोड़ें | ಟ್ರ್ಯಾಕರ್‌ಗೆ ಸೇರಿಸಿ | | |
+| tracked | Notice added to tracker. | नोटिस ट्रैकर में जुड़ा। | ನೋಟಿಸ್ ಟ್ರ್ಯಾಕರ್‌ಗೆ ಸೇರಿದೆ. | | |
+| update | Update tracker | ट्रैकर अपडेट करें | ಟ್ರ್ಯಾಕರ್ ನವೀಕರಿಸಿ | | |
+| updated | Tracker entry updated. | ट्रैकर की प्रविष्टि अपडेट हुई। | ಟ್ರ್ಯಾಕರ್ ನಮೂದು ನವೀಕರಿಸಲಾಗಿದೆ. | | |
+| remove | Remove | हटाएं | ತೆಗೆದುಹಾಕಿ | | |
+| removeEntry | Remove {entry} | {entry} हटाएं | {entry} ತೆಗೆದುಹಾಕಿ | | |
+| firstAmount | First listed amount | पहली लिखी राशि | ಪಟ್ಟಿಯ ಮೊದಲ ಮೊತ್ತ | | |
+| empty | Analyse a notice and select Add to tracker to see its due date here. | नोटिस का विश्लेषण करके ट्रैकर में जोड़ें। अंतिम तारीख यहाँ दिखेगी। | ನೋಟಿಸ್ ವಿಶ್ಲೇಷಿಸಿ ಟ್ರ್ಯಾಕರ್‌ಗೆ ಸೇರಿಸಿ. ಅದರ ಗಡುವು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ. | | |
+| type | Notice type | नोटिस का प्रकार | ನೋಟಿಸ್ ವಿಧ | | |
+| status | Status | स्थिति | ಸ್ಥಿತಿ | | |
+| noDate | Date unconfirmed | तारीख की पुष्टि बाकी | ದಿನಾಂಕ ದೃಢಪಟ್ಟಿಲ್ಲ | | |
+| removed | Notice removed. | नोटिस हटाया गया। | ನೋಟಿಸ್ ತೆಗೆದುಹಾಕಲಾಗಿದೆ. | | |
+| storageError | Session storage is unavailable. Changes will last while this page is open. | सत्र का संग्रह उपलब्ध नहीं है। बदलाव पेज खुला रहने तक रहेंगे। | ಸೆಷನ್ ಸಂಗ್ರಹ ಲಭ್ಯವಿಲ್ಲ. ಈ ಪುಟ ತೆರೆದಿರುವವರೆಗೆ ಬದಲಾವಣೆಗಳು ಉಳಿಯುತ್ತವೆ. | | |
+| demandYears | For demand notices, section 74A applies from FY 2024–25 onward. Sections 73 and 74 apply through FY 2023–24. Check the period and section in the original notice. | कर माँग के लिए धारा 74A वित्त वर्ष 2024–25 से लागू है। धाराएं 73 और 74 वित्त वर्ष 2023–24 तक लागू हैं। मूल नोटिस में अवधि और धारा जाँचें। | ತೆರಿಗೆ ಬೇಡಿಕೆಗೆ ಕಲಂ 74A ಹಣಕಾಸು ವರ್ಷ 2024–25 ರಿಂದ ಅನ್ವಯಿಸುತ್ತದೆ. ಕಲಂ 73 ಮತ್ತು 74 ಹಣಕಾಸು ವರ್ಷ 2023–24 ರವರೆಗೆ ಅನ್ವಯಿಸುತ್ತವೆ. ಮೂಲ ನೋಟಿಸ್‌ನಲ್ಲಿ ಅವಧಿ ಮತ್ತು ಕಲಂ ಪರಿಶೀಲಿಸಿ. | | |
+
+## `cashText.ts`
+
+| key | English | Hindi | Kannada | Reviewer verdict (OK / change) | Suggested wording |
+| --- | --- | --- | --- | --- | --- |
+| forecast | 13-week cash forecast | 13 सप्ताह का नकदी पूर्वानुमान | 13 ವಾರಗಳ ನಗದು ಮುನ್ಸೂಚನೆ | | |
+| discounting | Invoice discounting estimator | इनवॉइस डिस्काउंटिंग अनुमानक | ಇನ್‌ವಾಯ್ಸ್ ಡಿಸ್ಕೌಂಟಿಂಗ್ ಅಂದಾಜು | | |
+| demo | Generated demo data | उदाहरण के लिए बनाया गया डेटा | ಉದಾಹರಣೆಗಾಗಿ ರಚಿಸಿದ ಡೇಟಾ | | |
+| start | Forecast starts | पूर्वानुमान की शुरुआत | ಮುನ್ಸೂಚನೆಯ ಆರಂಭ | | |
+| opening | Opening balance | शुरुआती शेष | ಆರಂಭಿಕ ಶಿಲ್ಕು | | |
+| minimum | Lowest balance | सबसे कम शेष | ಕನಿಷ್ಠ ಶಿಲ್ಕು | | |
+| shortfallWeek | First shortfall week | नकदी की कमी का पहला सप्ताह | ನಗದು ಕೊರತೆಯ ಮೊದಲ ವಾರ | | |
+| shortfall | Total shortfall | कुल नकदी की कमी | ಒಟ್ಟು ನಗದು ಕೊರತೆ | | |
+| noShortfall | No shortfall | कोई कमी नहीं | ಕೊರತೆ ಇಲ್ಲ | | |
+| week | Week | सप्ताह | ವಾರ | | |
+| dates | Dates | तारीखें | ದಿನಾಂಕಗಳು | | |
+| inflows | Cash in | नकदी प्राप्ति | ನಗದು ಒಳಹರಿವು | | |
+| outflows | Cash out | नकदी भुगतान | ನಗದು ಹೊರಹರಿವು | | |
+| closing | Closing balance | अंतिम शेष | ಅಂತಿಮ ಶಿಲ್ಕು | | |
+| dataTable | View weekly data table | साप्ताहिक डेटा की तालिका देखें | ವಾರದ ದತ್ತಾಂಶ ಕೋಷ್ಟಕ ನೋಡಿ | | |
+| before | Before discounting | डिस्काउंटिंग से पहले | ಡಿಸ್ಕೌಂಟಿಂಗ್ ಮೊದಲು | | |
+| after | With the plan | योजना के साथ | ಯೋಜನೆಯೊಂದಿಗೆ | | |
+| assumptions | Forecast assumptions | पूर्वानुमान की मान्यताएँ | ಮುನ್ಸೂಚನೆಯ ಊಹೆಗಳು | | |
+| buffer | Minimum cash buffer | न्यूनतम नकदी भंडार | ಕನಿಷ್ಠ ನಗದು ಮೀಸಲು | | |
+| delay | Extra days to collect receivables | प्राप्तियाँ वसूलने में अतिरिक्त दिन | ಬಾಕಿ ವಸೂಲಿಗೆ ಹೆಚ್ಚುವರಿ ದಿನಗಳು | | |
+| receivables | Receivables | प्राप्तियाँ | ಬರಬೇಕಾದ ಮೊತ್ತಗಳು | | |
+| payables | Supplier bills | आपूर्तिकर्ता बिल | ಪೂರೈಕೆದಾರರ ಬಿಲ್‌ಗಳು | | |
+| fixed | Fixed payments and taxes | निश्चित भुगतान और कर | ನಿಗದಿತ ಪಾವತಿಗಳು ಮತ್ತು ತೆರಿಗೆಗಳು | | |
+| fixedNote | GST and TDS dates use the standard monthly compliance calendar. Edit the amounts below. | GST और TDS की तारीखें मानक मासिक अनुपालन कैलेंडर से हैं। नीचे राशि बदलें। | GST ಮತ್ತು TDS ದಿನಾಂಕಗಳಿಗೆ ಪ್ರಮಾಣಿತ ಮಾಸಿಕ ಅನುಸರಣೆ ಕ್ಯಾಲೆಂಡರ್ ಬಳಸಲಾಗಿದೆ. ಕೆಳಗೆ ಮೊತ್ತಗಳನ್ನು ಬದಲಾಯಿಸಿ. | | |
+| wages | Wages | वेतन | ವೇತನ | | |
+| rent | Rent | किराया | ಬಾಡಿಗೆ | | |
+| name | Name | नाम | ಹೆಸರು | | |
+| amount | Amount (₹) | राशि (₹) | ಮೊತ್ತ (₹) | | |
+| expected | Expected receipt date before delay | देरी से पहले अपेक्षित प्राप्ति तारीख | ವಿಳಂಬಕ್ಕೂ ಮುನ್ನ ನಿರೀಕ್ಷಿತ ಸ್ವೀಕೃತಿ ದಿನಾಂಕ | | |
+| due | Due date | देय तारीख | ಪಾವತಿ ಗಡುವು | | |
+| acceptance | Invoice or acceptance date | इनवॉइस या स्वीकृति की तारीख | ಇನ್‌ವಾಯ್ಸ್ ಅಥವಾ ಸ್ವೀಕೃತಿ ದಿನಾಂಕ | | |
+| creditDays | Written credit days (0 if none) | लिखित उधार अवधि के दिन (न हो तो 0) | ಲಿಖಿತ ಸಾಲದ ಅವಧಿಯ ದಿನಗಳು (ಇಲ್ಲದಿದ್ದರೆ 0) | | |
+| micro | Eligible micro/small supplier | पात्र सूक्ष्म/लघु आपूर्तिकर्ता | ಅರ್ಹ ಸೂಕ್ಷ್ಮ/ಸಣ್ಣ ಪೂರೈಕೆದಾರ | | |
+| legalDate | Section 43B(h) due date | धारा 43B(h) की देय तारीख | ಸೆಕ್ಷನ್ 43B(h) ಗಡುವು | | |
+| addReceipt | Add receivable | प्राप्ति जोड़ें | ಬರಬೇಕಾದ ಮೊತ್ತ ಸೇರಿಸಿ | | |
+| addBill | Add supplier bill | आपूर्तिकर्ता बिल जोड़ें | ಪೂರೈಕೆದಾರರ ಬಿಲ್ ಸೇರಿಸಿ | | |
+| remove | Remove | हटाएँ | ತೆಗೆದುಹಾಕಿ | | |
+| empty | No entries | कोई प्रविष्टि नहीं | ಯಾವುದೇ ನಮೂದುಗಳಿಲ್ಲ | | |
+| invalid | Enter valid dates and amounts. Use up to two decimal places for rupees and percentages, and whole numbers for days. | सही तारीखें और राशियाँ भरें। रुपये और प्रतिशत में अधिकतम दो दशमलव अंक और दिनों में पूर्णांक रखें। | ಮಾನ್ಯ ದಿನಾಂಕ ಮತ್ತು ಮೊತ್ತ ನಮೂದಿಸಿ. ರೂಪಾಯಿ ಮತ್ತು ಶೇಕಡಾವಾರಿಗೆ ಎರಡು ದಶಮಾಂಶದವರೆಗೆ ಹಾಗೂ ದಿನಗಳಿಗೆ ಪೂರ್ಣ ಸಂಖ್ಯೆಯನ್ನು ಬಳಸಿ. | | |
+| loading | Loading forecast… | पूर्वानुमान लोड हो रहा है… | ಮುನ್ಸೂಚನೆ ಲೋಡ್ ಆಗುತ್ತಿದೆ… | | |
+| suggested | Suggested fix | सुझाया गया समाधान | ಸೂಚಿಸಿದ ಪರಿಹಾರ | | |
+| apply | Apply plan | योजना लागू करें | ಯೋಜನೆ ಅನ್ವಯಿಸಿ | | |
+| undo | Remove plan | योजना हटाएँ | ಯೋಜನೆ ತೆಗೆದುಹಾಕಿ | | |
+| noPlan | No invoice discounting needed for this buffer. | इस नकदी भंडार के लिए इनवॉइस डिस्काउंटिंग की ज़रूरत नहीं है। | ಈ ನಗದು ಮೀಸಲಿಗೆ ಇನ್‌ವಾಯ್ಸ್ ಡಿಸ್ಕೌಂಟಿಂಗ್ ಅಗತ್ಯವಿಲ್ಲ. | | |
+| noFix | No suggested plan improves the lowest balance. | किसी सुझाई गई योजना से सबसे कम शेष नहीं सुधरता। | ಯಾವುದೇ ಸೂಚಿಸಿದ ಯೋಜನೆಯು ಕನಿಷ್ಠ ಶಿಲ್ಕನ್ನು ಸುಧಾರಿಸುವುದಿಲ್ಲ. | | |
+| gap | Remaining gap to buffer | नकदी भंडार तक बाकी कमी | ಮೀಸಲು ತಲುಪಲು ಉಳಿದ ಕೊರತೆ | | |
+| raised | Cash raised | जुटाई गई नकदी | ಸಂಗ್ರಹಿಸಿದ ನಗದು | | |
+| cost | Total cost | कुल लागत | ಒಟ್ಟು ವೆಚ್ಚ | | |
+| risk | Projected late MSME payments · Section 43B(h) | अनुमानित विलंबित MSME भुगतान · धारा 43B(h) | ವಿಳಂಬವಾಗಬಹುದಾದ MSME ಪಾವತಿಗಳು · ಸೆಕ್ಷನ್ 43B(h) | | |
+| noLate | No late payments projected | किसी भुगतान में देरी का अनुमान नहीं | ವಿಳಂಬ ಪಾವತಿಯ ಅಂದಾಜಿಲ್ಲ | | |
+| unpaid | Unpaid by forecast end | पूर्वानुमान के अंत तक बकाया | ಮುನ್ಸೂಚನೆಯ ಅಂತ್ಯಕ್ಕೆ ಬಾಕಿ | | |
+| paid | Projected payment | अनुमानित भुगतान | ನಿರೀಕ್ಷಿತ ಪಾವತಿ | | |
+| bid | Discounting bid assumptions | डिस्काउंटिंग बोली की मान्यताएँ | ಡಿಸ್ಕೌಂಟಿಂಗ್ ಬಿಡ್ ಊಹೆಗಳು | | |
+| illustrative | Illustrative, check the actual bid. | ये उदाहरण हैं। वास्तविक बोली जाँचें। | ಇದು ಉದಾಹರಣೆ. ನಿಜವಾದ ಬಿಡ್ ಪರಿಶೀಲಿಸಿ. | | |
+| face | Invoice value (₹) | इनवॉइस का मूल्य (₹) | ಇನ್‌ವಾಯ್ಸ್ ಮೌಲ್ಯ (₹) | | |
+| term | Remaining days to payment | भुगतान तक बाकी दिन | ಪಾವತಿಗೆ ಉಳಿದ ದಿನಗಳು | | |
+| accept | Bid acceptance date | बोली स्वीकार करने की तारीख | ಬಿಡ್ ಸ್ವೀಕೃತಿ ದಿನಾಂಕ | | |
+| annualRate | Annual discount rate (%) | वार्षिक डिस्काउंट दर (%) | ವಾರ್ಷಿಕ ಡಿಸ್ಕೌಂಟ್ ದರ (%) | | |
+| feeRate | Fee on invoice (%) | इनवॉइस पर शुल्क (%) | ಇನ್‌ವಾಯ್ಸ್ ಮೇಲಿನ ಶುಲ್ಕ (%) | | |
+| flatFee | Flat fee (₹) | निश्चित शुल्क (₹) | ನಿಗದಿತ ಶುಲ್ಕ (₹) | | |
+| gstRate | GST on fees (%) | शुल्क पर GST (%) | ಶುಲ್ಕದ ಮೇಲೆ GST (%) | | |
+| discount | Discount | डिस्काउंट | ಡಿಸ್ಕೌಂಟ್ | | |
+| fees | Fees | शुल्क | ಶುಲ್ಕಗಳು | | |
+| tax | GST on fees | शुल्क पर GST | ಶುಲ್ಕದ ಮೇಲೆ GST | | |
+| net | Net proceeds | शुद्ध प्राप्ति | ನಿವ್ವಳ ಆದಾಯ | | |
+| effective | Effective annualised cost | प्रभावी वार्षिक लागत | ಪರಿಣಾಮಕಾರಿ ವಾರ್ಷಿಕ ವೆಚ್ಚ | | |
+| arrival | Cash arrival | नकदी मिलने की तारीख | ನಗದು ಬರುವ ದಿನಾಂಕ | | |
+| calc | Single-invoice calculator | एक इनवॉइस का कैलकुलेटर | ಒಂದು ಇನ್‌ವಾಯ್ಸ್‌ನ ಲೆಕ್ಕಯಂತ್ರ | | |
+| calculation | Calculation steps | गणना के चरण | ಲೆಕ್ಕದ ಹಂತಗಳು | | |
+| dayCount | Simple interest, 365-day basis. Each charge is rounded half up to the nearest paise. | साधारण ब्याज, 365 दिन का आधार। हर शुल्क निकटतम पैसे तक आधा ऊपर पूर्णांकित है। | ಸರಳ ಬಡ್ಡಿ, 365 ದಿನಗಳ ಆಧಾರ. ಪ್ರತಿ ಶುಲ್ಕವನ್ನು ಹತ್ತಿರದ ಪೈಸೆಗೆ ಅರ್ಧದ ಮೇಲೆ ಪೂರ್ಣಾಂಕಿಸಲಾಗಿದೆ. | | |
+| compare | Wait for payment vs discount now | भुगतान का इंतज़ार या अभी डिस्काउंटिंग | ಪಾವತಿಗಾಗಿ ಕಾಯುವುದು ಅಥವಾ ಈಗ ಡಿಸ್ಕೌಂಟಿಂಗ್ | | |
+| wait | Wait for payment | भुगतान का इंतज़ार | ಪಾವತಿಗಾಗಿ ಕಾಯಿರಿ | | |
+| now | Discount now | अभी डिस्काउंट करें | ಈಗ ಡಿಸ್ಕೌಂಟ್ ಮಾಡಿ | | |
+| noAdvance | This estimate provides no positive cash before the payment date. | इस अनुमान में देय तारीख से पहले नकदी नहीं बढ़ती। | ಈ ಅಂದಾಜಿನಲ್ಲಿ ಪಾವತಿ ದಿನಾಂಕಕ್ಕೂ ಮುನ್ನ ಧನಾತ್ಮಕ ನಗದು ಸಿಗುವುದಿಲ್ಲ. | | |
+| riskContext | Use Estimate on a demo receivable to compare supplier payment risk with its original value and dates. | मूल राशि और तारीखों पर आपूर्तिकर्ता भुगतान जोखिम की तुलना के लिए किसी डेमो प्राप्ति पर अनुमान चुनें। | ಮೂಲ ಮೊತ್ತ ಮತ್ತು ದಿನಾಂಕಗಳೊಂದಿಗೆ ಪೂರೈಕೆದಾರ ಪಾವತಿ ಅಪಾಯ ಹೋಲಿಸಲು ಡೆಮೊ ಇನ್‌ವಾಯ್ಸ್‌ನಲ್ಲಿ ಅಂದಾಜು ಆಯ್ಕೆಮಾಡಿ. | | |
+| demoRisk | Supplier payment risk uses the generated business forecast. | आपूर्तिकर्ता भुगतान जोखिम उदाहरण के कारोबारी पूर्वानुमान पर आधारित है। | ಪೂರೈಕೆದಾರ ಪಾವತಿ ಅಪಾಯಕ್ಕೆ ರಚಿಸಿದ ವ್ಯವಹಾರ ಮುನ್ಸೂಚನೆ ಬಳಸಲಾಗಿದೆ. | | |
+| estimate | Estimate | अनुमान | ಅಂದಾಜು | | |
+| how | How TReDS works | TReDS कैसे काम करता है | TReDS ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ | | |
+| steps | The MSME uploads an invoice and the buyer accepts it. Financiers submit bids. After a bid is accepted, the MSME typically receives cash in about a day. The buyer pays the financier on the due date. | MSME इनवॉइस अपलोड करता है और खरीदार उसे स्वीकार करता है। वित्तदाता बोलियाँ देते हैं। बोली स्वीकार होने पर आम तौर पर करीब एक दिन में MSME को नकदी मिलती है। खरीदार देय तारीख पर वित्तदाता को भुगतान करता है। | MSME ಇನ್‌ವಾಯ್ಸ್ ಅಪ್‌ಲೋಡ್ ಮಾಡುತ್ತದೆ ಮತ್ತು ಖರೀದಿದಾರ ಅದನ್ನು ಸ್ವೀಕರಿಸುತ್ತಾನೆ. ಹಣಕಾಸುದಾರರು ಬಿಡ್ ಸಲ್ಲಿಸುತ್ತಾರೆ. ಬಿಡ್ ಸ್ವೀಕರಿಸಿದ ಬಳಿಕ ಸಾಮಾನ್ಯವಾಗಿ ಸುಮಾರು ಒಂದು ದಿನದಲ್ಲಿ MSMEಗೆ ನಗದು ಸಿಗುತ್ತದೆ. ಖರೀದಿದಾರ ಗಡುವಿನ ದಿನ ಹಣಕಾಸುದಾರರಿಗೆ ಪಾವತಿಸುತ್ತಾನೆ. | | |
+| caveat | Figures are indicative. Kosh AI does not arrange financing. | आँकड़े सांकेतिक हैं। Kosh AI वित्तपोषण की व्यवस्था नहीं करता। | ಅಂಕಿಅಂಶಗಳು ಸೂಚಕ ಮಾತ್ರ. Kosh AI ಹಣಕಾಸು ವ್ಯವಸ್ಥೆ ಮಾಡುವುದಿಲ್ಲ. | | |
+| forecastNote | The lowest balance uses daily cash movements. Total shortfall is the peak amount below zero. | सबसे कम शेष दैनिक नकदी लेनदेन पर आधारित है। कुल कमी शून्य से नीचे की सबसे बड़ी राशि है। | ಕನಿಷ್ಠ ಶಿಲ್ಕನ್ನು ದಿನದ ನಗದು ಚಲನೆಯಿಂದ ಅಳೆಯಲಾಗುತ್ತದೆ. ಒಟ್ಟು ಕೊರತೆ ಶೂನ್ಯಕ್ಕಿಂತ ಕೆಳಗಿನ ಗರಿಷ್ಠ ಮೊತ್ತ. | | |
 
 ## `auditText.ts`
 

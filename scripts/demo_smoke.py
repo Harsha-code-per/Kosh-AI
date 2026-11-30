@@ -8,7 +8,7 @@ import urllib.request
 
 API = (sys.argv[1] if len(sys.argv) > 1 else "https://taxsetu-ai.vercel.app").rstrip("/")
 WEB = (sys.argv[2] if len(sys.argv) > 2 else "https://taxsetu-workbench.vercel.app").rstrip("/")
-PAGES = ["/welcome", "/signin", "/signup", "/", "/owner", "/impact", "/clients/ca-001", "/books", "/books/summary", "/books/statements", "/books/ledgers", "/books/journal", "/books/checks", "/books/saved", "/tally", "/tally/bank", "/tally/approvals", "/tally/setup", "/tally/connection", "/compliance/calendar", "/compliance/msme", "/vendors", "/audit"]
+PAGES = ["/welcome", "/signin", "/signup", "/", "/owner", "/impact", "/clients/ca-001", "/books", "/books/summary", "/books/statements", "/books/ledgers", "/books/journal", "/books/checks", "/books/saved", "/tally", "/tally/bank", "/tally/approvals", "/tally/setup", "/tally/connection", "/compliance/calendar", "/compliance/notices", "/compliance/msme", "/cash/forecast", "/cash/discounting", "/vendors", "/audit"]
 
 
 def call(url, body=None, token=None):

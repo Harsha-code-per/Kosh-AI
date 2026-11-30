@@ -34,3 +34,6 @@ export const SlidersIcon = () => <Icon><path d="M3.5 6h5.5M13 6h3.5M3.5 14h2M9 1
 export const PlugIcon = () => <Icon><path d="M7.25 2.75v3.5M12.75 2.75v3.5M5 6.25h10v2.5a5 5 0 0 1-10 0v-2.5ZM10 13.75v3.5" /></Icon>;
 export const HistoryIcon = () => <Icon><path d="M3.25 10a6.75 6.75 0 1 0 2-4.8L3.25 7.25" /><path d="M3.25 3.5v3.75H7M10 6.5V10l2.5 1.5" /></Icon>;
 export const ChevronIcon = () => <Icon><path d="m6 8 4 4 4-4" /></Icon>;
+export const BellIcon = () => <Icon><path d="M5 8.25a5 5 0 0 1 10 0c0 4 1.5 5.25 1.5 5.25h-13S5 12.25 5 8.25Z" /><path d="M8.5 16.5a1.75 1.75 0 0 0 3 0" /></Icon>;
+export const TrendIcon = () => <Icon><path d="M3 16.5h14M3.5 12.5l4-4 3 3 6-6.25" /><path d="M12.5 5.25h4v4" /></Icon>;
+export const PercentIcon = () => <Icon><path d="m15.5 4.5-11 11" /><circle cx="6" cy="6" r="2" /><circle cx="14" cy="14" r="2" /></Icon>;

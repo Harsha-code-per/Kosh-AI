@@ -9,8 +9,8 @@ import { useWorkbenchLanguage } from "../lib/assistantContext";
 import { WORKBENCH } from "../lib/workbenchText";
 import { CommandPalette } from "./app/CommandPalette";
 import {
-  ArchiveIcon, BankIcon, BooksIcon, CalendarIcon, CheckIcon, ChevronIcon, ClockIcon, CloseIcon, DashboardIcon, FileIcon, HistoryIcon, ImpactIcon, ListIcon, MenuIcon, MoonIcon,
-  OwnerIcon, PieIcon, PlugIcon, ScaleIcon, SidebarIcon, SignOutIcon, SlidersIcon, StampIcon, SunIcon, TallyIcon, VendorIcon,
+  ArchiveIcon, BankIcon, BellIcon, BooksIcon, CalendarIcon, CheckIcon, ChevronIcon, ClockIcon, CloseIcon, DashboardIcon, FileIcon, HistoryIcon, ImpactIcon, ListIcon, MenuIcon, MoonIcon,
+  OwnerIcon, PercentIcon, PieIcon, PlugIcon, ScaleIcon, SidebarIcon, SignOutIcon, SlidersIcon, StampIcon, SunIcon, TallyIcon, TrendIcon, VendorIcon,
 } from "./app/icons";
 
 const display = Fraunces({ subsets: ["latin"], variable: "--f-display", axes: ["opsz", "SOFT"], display: "swap" });
@@ -19,7 +19,7 @@ const hi = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--f-hi", d
 const kn = Noto_Sans_Kannada({ subsets: ["kannada"], variable: "--f-kn", display: "swap" });
 
 const ICONS: Record<NavId, () => ReactNode> = {
-  clients: DashboardIcon, deadlines: CalendarIcon, msmePayments: ClockIcon, vendorRisk: VendorIcon,
+  clients: DashboardIcon, deadlines: CalendarIcon, notices: BellIcon, msmePayments: ClockIcon, vendorRisk: VendorIcon, cashForecast: TrendIcon, discounting: PercentIcon,
   notebook: BooksIcon, summary: PieIcon, statements: FileIcon, ledgers: ScaleIcon, journal: ListIcon, checks: CheckIcon, myBooks: ArchiveIcon,
   tallyEntry: TallyIcon, bankImport: BankIcon, approvals: StampIcon, tallySetup: SlidersIcon, connection: PlugIcon,
   owner: OwnerIcon, impact: ImpactIcon, auditTrail: HistoryIcon,

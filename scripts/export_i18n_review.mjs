@@ -7,6 +7,8 @@ import { ASSISTANT } from "../apps/ca-workbench-web/lib/assistantText.ts";
 import { AUDIT_TEXT } from "../apps/ca-workbench-web/lib/auditText.ts";
 import { COMPLIANCE } from "../apps/ca-workbench-web/lib/complianceText.ts";
 import { VENDOR_TEXT } from "../apps/ca-workbench-web/lib/vendorText.ts";
+import { NOTICE_TEXT } from "../apps/ca-workbench-web/lib/noticeText.ts";
+import { CASH } from "../apps/ca-workbench-web/lib/cashText.ts";
 
 const languages = ["en", "hi", "kn"];
 const labels = (choices, lang) => choices.find(({ code }) => code === lang)?.label;
@@ -21,6 +23,8 @@ const catalogs = {
   "assistantText.ts": ASSISTANT,
   "complianceText.ts": COMPLIANCE,
   "vendorText.ts": VENDOR_TEXT,
+  "noticeText.ts": NOTICE_TEXT,
+  "cashText.ts": CASH,
   "auditText.ts": AUDIT_TEXT,
 };
 
