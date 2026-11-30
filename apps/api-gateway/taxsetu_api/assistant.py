@@ -203,7 +203,7 @@ def rules_answer(request: AskIn) -> AskOut:
 
 
 def model_facts(items: list[Fact]) -> list[dict]:
-    return [{**fact.model_dump(mode="json"), "key": clean(fact.key, 40)} for fact in items]
+    return [{k: v for k, v in fact.model_dump(mode="json").items() if k != "key"} for fact in items]      # the model sees labels only, so it cannot echo internal field names
 
 
 def numbers(text: str):
