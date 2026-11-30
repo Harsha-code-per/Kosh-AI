@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Fraunces, Instrument_Sans, Noto_Sans_Devanagari, Noto_Sans_Kannada } from "next/font/google";
 import { Shell } from "../components/Shell";
 import "./globals.css";
+import "./shell.css";
 
 const display = Fraunces({ subsets: ["latin"], variable: "--f-display", axes: ["opsz", "SOFT"], display: "swap" });
 const text = Instrument_Sans({ subsets: ["latin"], variable: "--f-text", display: "swap" });
