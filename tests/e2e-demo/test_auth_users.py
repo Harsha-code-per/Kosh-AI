@@ -116,3 +116,13 @@ def test_missing_user_verifies_against_the_fixed_dummy_hash(client, monkeypatch)
     response = client.post(LOGIN, json={"username": "does.not.exist", "password": PASSWORD})
     assert response.status_code == 401
     verify.assert_called_once_with(PASSWORD, users.DUMMY_HASH)
+
+
+def test_broken_user_store_fails_closed_not_500():
+    from taxsetu_api import login
+
+    class Broken:
+        def lookup(self, username):
+            raise RuntimeError("function auth_lookup_user does not exist")
+
+    assert login.authenticate("someone.real", "a-long-password", Broken()) is None

@@ -1,5 +1,6 @@
 """Sign-in for admin-created users and the opt-in shared demo account."""
 import hmac
+import logging
 import os
 import re
 import time
@@ -25,7 +26,11 @@ def authenticate(username: str, password: str, user_store) -> dict | None:
         if same:
             return {"tenant_id": DEMO_TENANT, "role": "OWNER", "name": "Demo Admin", "demo": True}
     key = username.lower()
-    user = user_store.lookup(key) if re.fullmatch(users.USERNAME_PATTERN, key) else None
+    try:
+        user = user_store.lookup(key) if re.fullmatch(users.USERNAME_PATTERN, key) else None
+    except Exception:                      # user store down or migration 0008 not applied: fail closed (401), never 500, and say why in the logs
+        logging.getLogger(__name__).exception("user lookup failed")
+        user = None
     verified = users.verify_password(password, user.password_hash if user else users.DUMMY_HASH)
     if user and verified and not user.disabled:
         return {"tenant_id": user.tenant_id, "role": user.role, "name": user.display_name}
