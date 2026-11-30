@@ -1,5 +1,7 @@
 "use client";
-import { useId, useState } from "react";
+import { useId, useMemo, useState } from "react";
+import { useAssistantFacts } from "../../lib/assistantContext";
+import { booksFacts } from "../../lib/assistantFacts";
 import type { Conversion, EntityType } from "../../lib/booksApi";
 import { explainSource, glance, journalCsv, journalLedgerTotals, journalRows, money, plainLabel, statementRows } from "../../lib/booksFlow";
 import { rupees } from "../../lib/tallyFlow";
@@ -7,6 +9,7 @@ const tabs = ["At a glance", "Statements", "Journal", "Ledgers and trial balance
 export function BooksResults({ result, entity }: { result: Conversion; entity: EntityType }) {
   const [tab, setTab] = useState(0), [filter, setFilter] = useState("all");
   const id = useId();
+  useAssistantFacts(useMemo(() => booksFacts(result, entity), [result, entity]));
   const cards = glance(result, entity);
   const ledgerTotals = journalLedgerTotals(result.journal);
   const checks: [string, boolean][] = [["Trial balance - do both sides of the records match?", result.trial_balance.balanced], ["Balance sheet - do things owned equal amounts owed plus your share?", result.statements.balance_sheet?.balanced === true], ["Independent cross-check agrees", result.crosscheck.agrees === true]];

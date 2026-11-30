@@ -1,0 +1,47 @@
+.ask-kosh-launch {
+  position: sticky;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 4;
+  width: fit-content;
+  margin: 16px env(safe-area-inset-right) 0 auto;
+}
+.ask-kosh-launch button { box-shadow: var(--shadow); border-radius: 24px; padding-inline: 18px; }
+.ask-kosh {
+  position: fixed;
+  inset: auto max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  margin: 0 0 0 auto;
+  width: min(440px, calc(100% - max(16px, env(safe-area-inset-left)) - max(16px, env(safe-area-inset-right))));
+  max-width: none;
+  max-height: calc(100dvh - max(16px, env(safe-area-inset-top)) - max(16px, env(safe-area-inset-bottom)));
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 20px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  overflow-wrap: anywhere;
+}
+.ask-kosh::backdrop { background: color-mix(in srgb, var(--bg) 72%, transparent); }
+.ask-kosh-heading, .ask-kosh-actions, .ask-kosh-read { display: flex; align-items: center; gap: 8px; }
+.ask-kosh-heading { justify-content: space-between; }
+.ask-kosh-heading h2 { font-family: var(--f-display, Georgia), var(--f-hi, system-ui), var(--f-kn, system-ui), serif; font-size: 24px; }
+.ask-kosh-topic { color: var(--muted); }
+.ask-kosh-actions { flex-wrap: wrap; margin: 8px 0; }
+.ask-kosh-starters button {
+  background: var(--tint);
+  border-radius: 22px;
+  font-size: 13px;
+  text-align: start;
+}
+.ask-kosh form label { margin-bottom: 4px; }
+.ask-kosh-read { width: fit-content; min-height: 44px; cursor: pointer; font-size: 14px; }
+.ask-kosh-read input { width: 18px; min-height: 0; height: 18px; margin: 0 4px 0 0; }
+.ask-kosh-help, .ask-kosh-note { font-size: 13px; color: var(--muted); }
+.ask-kosh-error { color: var(--warning); }
+.ask-kosh-answer { margin: 8px 0; padding: 4px 12px; border-radius: 8px; background: var(--tint); white-space: pre-wrap; }
+.ask-kosh-note { border-top: 1px solid var(--border); margin-bottom: 0; padding-top: 10px; }
+@media (prefers-reduced-motion: reduce) {
+  .ask-kosh button, .ask-kosh-launch button { transition: none; transform: none; }
+}

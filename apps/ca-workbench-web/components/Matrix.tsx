@@ -1,6 +1,8 @@
 "use client";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useAssistantFacts } from "../lib/assistantContext";
+import { matrixFacts } from "../lib/assistantFacts";
 import type { Client } from "../lib/mock";
 import { byPriority, priorityScore } from "../lib/priority";
 import { formatMoney } from "../lib/money";
@@ -29,8 +31,10 @@ function MatrixContent({ initialClients }: { initialClients: Client[] }) {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<{ key: SortKey; ascending: boolean }>({ key: "priority", ascending: false });
   const [message, setMessage] = useState("");
-  const searched = clients.filter(c => `${c.businessName} ${c.gstin} ${c.id}`.toLowerCase().includes(search.trim().toLowerCase()));
-  const visible = searched.filter(batches.find(b => b.id === filter)!.match).sort((a, b) => {
+  const searched = useMemo(() => clients.filter(c => `${c.businessName} ${c.gstin} ${c.id}`.toLowerCase().includes(search.trim().toLowerCase())), [clients, search]);
+  const filtered = useMemo(() => searched.filter(batches.find(b => b.id === filter)!.match), [searched, filter]);
+  useAssistantFacts(useMemo(() => matrixFacts(filtered), [filtered]));
+  const visible = [...filtered].sort((a, b) => {
     const first = sort.key === "priority" ? priorityScore(a) : a[sort.key];
     const second = sort.key === "priority" ? priorityScore(b) : b[sort.key];
     const comparison = typeof first === "number" && typeof second === "number" ? first - second : String(first).localeCompare(String(second));
