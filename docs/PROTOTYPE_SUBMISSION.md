@@ -7,17 +7,17 @@ Kosh AI reads supplier bill photos, checks the invoice fields and GST calculatio
 ## What to submit
 
 - [Live app](https://kosh-ai-app.vercel.app) (one-click demo sign-in; the older taxsetu-workbench.vercel.app address still works) and [source repository](https://github.com/loktrishal-05/Kosh-AI)
-- **Deck:** "Kosh AI - Tech4Bharat deck (light)" as `.pptx` and PDF, 16 slides in the app's light theme. Its cover and closing slides carry clickable **Video Explanation**, live-app, source and screenshot buttons. [Drive folder](https://drive.google.com/drive/folders/17mkFXdVpMKH2FFvFz7usmJUT_GprdBE3) (anyone with the link can view)
+- **Deck:** "Kosh AI - Tech4Bharat deck (light)", 16 slides in the app's light theme. Its cover and closing slides carry clickable **Video Explanation**, live-app, source and screenshot buttons. [PowerPoint](https://drive.google.com/file/d/1ObM8II_BwOcAhrxhrQZs7yFReFRoy7tP/view) · [PDF](https://drive.google.com/file/d/1NZrfudGQD6OSxLrCqI6FNCb6WYhFJus5/view) · [Drive folder](https://drive.google.com/drive/folders/17mkFXdVpMKH2FFvFz7usmJUT_GprdBE3)
 - **Video Explanation:** 69 seconds, light theme, eight scenes including the live WhatsApp run, narrated in an ElevenLabs Indian English voice with burned-in and soft captions. [Watch on Drive](https://drive.google.com/file/d/1jFVJILZfeErWSD826XTOSwktGoW7U7vf/view?usp=sharing) · [local copy](assets/video-explanation.mp4)
 - Supporting material: [demo script](DEMO_SCRIPT.md), [AI evaluation](LIVE_CLAUDE.md), [WhatsApp run](WHATSAPP.md#live-phone-run-10-dec-2026), [language review](I18N_REVIEW.md)
 - The release commit verified by CI and the production smoke check
 
-## Evidence (10 December 2026)
+## Prototype evidence
 
 - **AI in production:** bill reading and Ask Kosh (English, Hindi, Kannada) run on a Lyzr Studio agent (Claude Sonnet 5.5) on the hosted deployment, with Groq and rules as fallbacks.
-- **Bill reading:** 40/40 generated bills accepted and correct; 10 public sample invoices with zero silent errors (the printed-total check caught all four first-line misreads); the live WhatsApp photo matched every figure. [Details](LIVE_CLAUDE.md)
-- **WhatsApp:** on the Meta test number a bill photo came back as the checked card and Approve staged exactly one batch ([phone screenshots](assets/whatsapp-bill-card.png), [approve](assets/whatsapp-approve.png)). The webhook now points at the hosted gateway; the first hosted photo is pending.
-- **Quality:** 1,111 Python tests and 180 workbench tests pass on `main`; all 46 production smoke checks pass.
+- **Bill reading:** 40/40 generated bills were accepted and correct after deterministic validation. Of 10 public-format sample invoices, one was accepted and correct and nine were routed to review, with zero silent errors. Consented shop-bill accuracy remains unmeasured. [Details](LIVE_CLAUDE.md)
+- **WhatsApp:** the free Meta test number returned a checked card, and Approve staged exactly one batch through the local gateway and tunnel. The hosted webhook has verified with Meta. A phone-to-hosted-gateway run after the app-secret fix is pending. [Bill card](assets/whatsapp-bill-card.png) · [Approval](assets/whatsapp-approve.png) · [Hosting status](https://github.com/loktrishal-05/Kosh-AI/issues/4)
+- **Quality:** release commit `dc610dbd548617137bd96fbede0496aba0f552f4` passed CI with 1,110 Python passes, six skips, 177 workbench passes, type checking and the production build. The canonical workbench and hosted API passed all 46 production smoke checks and all nine browser scenarios, including navigation across 24 workbench routes at desktop and phone widths. [Release CI](https://github.com/loktrishal-05/Kosh-AI/actions/runs/48689444312)
 - **Languages:** 16 Hindi and Kannada meaning errors fixed, and the 55 owner-screen lines in each language back-translated with their meaning intact. Native-speaker review is planned for the final.
 - **Still for the final:** pilot timings with real shops and a CA firm, consented shop bills, native-speaker review, and Meta-approved supplier templates. [Pilot plan](PILOT_PLAN.md) · [Bill test kit](BILL_TEST_KIT.md)
 
