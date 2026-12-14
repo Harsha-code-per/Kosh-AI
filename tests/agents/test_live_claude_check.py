@@ -107,7 +107,7 @@ def test_live_path_with_fake_sdk(fixture_dir, monkeypatch, capsys):
     assert "18k by UPI" in calls[0]["messages"][0]["content"]
     assert "18k by UPI" in json.loads(calls[1]["messages"][0]["content"])["rows"][0]["narration"]
     blocks = calls[2]["messages"][0]["content"]
-    assert len(blocks) == 1 and blocks[0]["type"] == "text" and "27ZZZZZ0101Z1ZO" in blocks[0]["text"]
+    assert len(blocks) == 1 and blocks[0]["type"] == "text" and "27ZZZZZ0101Z1ZO" not in blocks[0]["text"] and "GSTIN_1" in blocks[0]["text"]
     out = capsys.readouterr().out
     assert all(issue in out for issue in ("refusal", "schema_error", "request_error (RuntimeError)"))
     assert key not in out

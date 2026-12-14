@@ -333,6 +333,23 @@ def test_statement_still_works_when_the_ai_is_down(client, monkeypatch):
     assert r["summary"]["count"] == 3 and r["ai"]["suggested"] == 0
 
 
+def test_a_bill_photo_is_refused_not_sent_when_this_server_cannot_read_it(client, monkeypatch):
+    import base64
+    from types import SimpleNamespace as NS
+    from taxsetu_agents.claude_llm import ClaudeLlm
+    from taxsetu_agents.privacy import OcrUnavailable, PrivacyError
+    sent = []
+    llm = use_llm(monkeypatch, ClaudeLlm(client=NS(messages=NS(create=lambda **kw: sent.append(kw))), model="m", provider="lyzr"))
+    photo = {"image_base64": base64.b64encode(b"\xff\xd8photo").decode(), "media_type": "image/jpeg"}
+    for error, says in ((OcrUnavailable("no engine"), "not set up here"), (PrivacyError("blurred"), "clearer")):
+        def read(_image, error=error):
+            raise error
+        llm.client.messages.read_photo = read
+        r = client.post("/api/v1/tally/invoice", headers=tok(str(uuid.uuid4())), json=photo)
+        assert r.status_code == 422 and says in r.json()["detail"]
+    assert sent == []                         # the photo never left the server
+
+
 def test_a_supplier_bill_becomes_a_checked_purchase_draft(client, monkeypatch):
     t = str(uuid.uuid4())
     assert client.post("/api/v1/tally/invoice", headers=tok(t), json={"text": "bill"}).status_code == 503            # no AI configured
@@ -348,6 +365,9 @@ def test_a_supplier_bill_becomes_a_checked_purchase_draft(client, monkeypatch):
     ({"total_amount": "12,500.00"}, "TOTAL_MISMATCH", True),               # the AI misread a digit: caught by recomputation
     ({"supplier_gstin": "29ABCDE1234F1Z0"}, "GSTIN_INVALID", False),       # checksum fails
     ({"supplier_gstin": ""}, "GSTIN_MISSING", False),
+    ({"supplier_name": "NEWINDIASALESCORPORATION"}, "SUPPLIER_NAME_UNCLEAR", True),     # a photo reader ran the heading together
+    ({"supplier_name": "NANDINITRADERS"}, "SUPPLIER_NAME_UNCLEAR", True),
+    ({"supplier_name": "NEWINDIA SALES CORPORATION"}, "SUPPLIER_NAME_UNCLEAR", True),        # heading copied in capitals, half run together
 ])
 def test_bill_checks_are_done_by_code_not_by_the_model(client, monkeypatch, change, expect_flag, expect_question):
     use_llm(monkeypatch, FakeLlm(bill={**BILL, **change}))

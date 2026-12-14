@@ -27,7 +27,7 @@ from types import SimpleNamespace
 HERE = Path(__file__).resolve().parent
 FIELDS = ("supplier_name", "supplier_gstin", "invoice_no", "invoice_date", "taxable", "rate", "total_amount")
 VOUCHER_FIELDS = FIELDS[:-1]       # the printed total is only checked, it never goes into the voucher
-REVIEW_FLAGS = {"TOTAL_MISMATCH", "TOTAL_UNREADABLE", "GSTIN_INVALID", "GSTIN_MISSING", "INVOICE_NO_MISSING", "INVALID_AMOUNT_OR_RATE"}
+REVIEW_FLAGS = {"TOTAL_MISMATCH", "TOTAL_UNREADABLE", "GSTIN_INVALID", "GSTIN_MISSING", "INVOICE_NO_MISSING", "INVALID_AMOUNT_OR_RATE", "SUPPLIER_NAME_UNCLEAR"}
 MEDIA = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
 KINDS = {"printed", "thermal", "handwritten", "hard"}
 DEFAULT_MODELS = {"groq": "qwen/qwen3.8-27b", "claude": "claude-haiku-5-5", "grok": "grok-4", "lyzr": "Lyzr Studio agent (Claude Sonnet 5.5)"}
@@ -262,7 +262,7 @@ def self_test(tmp: Path) -> None:
                 {**reading, "invoice_no": "ST-107"},                                           # wrong number, nothing can catch it
                 {**reading, "rate": "9"},                                                      # copied "CGST @ 9%": the total proves 18
                 RuntimeError("429 Too Many Requests")]                                         # says nothing about reading
-    llm = ClaudeLlm(client=SimpleNamespace(messages=_ReplayMessages(readings)), model="replay")
+    llm = ClaudeLlm(client=SimpleNamespace(messages=_ReplayMessages(readings)), model="replay", private=False)     # scoring only: the photos are fake bytes
     s = run(tmp, load_truth(tmp), llm, "replay", "self-test")["summary"]
     assert s["bills"] == 4 and s["request_errors"] == 1, s
     assert s["field_accuracy_pct"]["supplier_name"] == 100.0 and s["field_accuracy_pct"]["taxable"] == 100.0, s

@@ -7,6 +7,7 @@ import base64
 import binascii
 import hashlib
 import hmac
+import re
 import uuid
 from dataclasses import replace
 from datetime import date
@@ -140,9 +141,17 @@ def bill_to_draft(raw: dict, ctx) -> dict:
             flags.append("TOTAL_UNREADABLE")
     if not inv_no:
         flags.append("INVOICE_NO_MISSING")
+    # A photo reader can run a heading together (NANDINITRADERS, NEWINDIA SALES): never accept that silently. A long one-word
+    # name, or an all-capitals name with a long word (copied from the heading as read), costs a new supplier one extra look;
+    # suppliers already in the books pass.
+    unclear = (re.search(r"[^\W\d_]{16,}", supplier) or (" " not in supplier and len(supplier) >= 10)
+               or (supplier.isupper() and re.search(r"[^\W\d_]{8,}", supplier)))
+    if name not in ctx.known_ledgers and unclear:
+        flags.append("SUPPLIER_NAME_UNCLEAR")
+        questions.append(f"I read the supplier as '{supplier}'. Check the name on the bill before you approve.")
     if name == supplier and name not in ctx.known_ledgers:
         flags.append("NEW_LEDGER:" + supplier)
-    weak = "TOTAL_MISMATCH" in flags or "GSTIN_INVALID" in flags or "GSTIN_MISSING" in flags
+    weak = bool({"TOTAL_MISMATCH", "GSTIN_INVALID", "GSTIN_MISSING", "SUPPLIER_NAME_UNCLEAR"} & set(flags))
     draft = replace(draft, flags=tuple(flags), confidence=Decimal("0.5") if weak else Decimal("0.7"), source="invoice")
     return {"extracted": raw, "draft": draft_to_dict(draft), "flags": flags, "questions": questions, "plain": explain(draft),
             "xml_preview": tallybooks.voucher_xml(ctx.company or "Your Company", [draft])}
@@ -279,8 +288,13 @@ def read_bill(text: str, image: bytes | None, media_type: str, ctx: BookContext)
         raise HTTPException(422, "send a photo of the bill or paste its text")
     if image and len(image) > MAX_BILL_BYTES:
         raise HTTPException(413, "photo is larger than 5 MB")
+    from taxsetu_agents.privacy import OcrUnavailable, PrivacyError
     try:
         raw = llm.extract_bill(text, image, media_type)
+    except OcrUnavailable:            # photos are read only on this server; without its reader they are refused, never sent
+        raise HTTPException(422, "Bill photos are read privately on our server, and that reader is not set up here yet. Type the entry or paste the bill text instead.") from None
+    except PrivacyError:              # the photo could not be read on this server, so nothing was sent to the AI
+        raise HTTPException(422, "I could not read this photo here; try a clearer, well-lit photo or type the entry") from None
     except Exception:
         raise HTTPException(502, "the AI reader failed just now; try again or type the entry") from None
     if not raw:

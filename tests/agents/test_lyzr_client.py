@@ -24,7 +24,7 @@ def test_lyzr_adapter_uploads_bill_image_and_routes_to_invoice_agent(monkeypatch
 
     monkeypatch.setattr(lyzr_client.httpx, "post", lambda url, **kw: httpx.Client(transport=httpx.MockTransport(handler)).post(url, **kw))
     client = lyzr_client.lyzr_client(api_key="lyzr-secret", invoice_agent_id="inv-agent", explainer_agent_id="exp-agent")
-    llm = ClaudeLlm(client=client, model="lyzr", provider="lyzr")
+    llm = ClaudeLlm(client=client, model="lyzr", provider="lyzr", private=False)     # the adapter itself; masking is in test_privacy
 
     out = llm.extract_bill("Sri Rao Traders", image=b"\xff\xd8\xff", media_type="image/jpeg")
     assert out["supplier_name"] == "Rao Traders" and out["total_amount"] == "11800"

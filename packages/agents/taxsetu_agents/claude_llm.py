@@ -73,10 +73,15 @@ def llm_from_env():
 
 
 class ClaudeLlm:
-    def __init__(self, client=None, model: str = MODEL, provider: str = "claude"):
+    def __init__(self, client=None, model: str = MODEL, provider: str = "claude", private: bool | None = None):
+        """private (default on; TAXSETU_PRIVATE_AI=0 turns it off): identifiers are pseudonymised and photos are read on this server, so no
+        bill image or raw GSTIN/PAN/phone/account number reaches the provider. See privacy.py."""
         if client is None:
             import anthropic          # lazy: optional dependency (`pip install taxsetu-agents[claude]`)
             client = anthropic.Anthropic()
+        if private if private is not None else os.environ.get("TAXSETU_PRIVATE_AI", "1") != "0":
+            from .privacy import private as masked
+            client = masked(client)
         self.client, self.model, self.provider = client, model, provider
         self.response_provider = None
 

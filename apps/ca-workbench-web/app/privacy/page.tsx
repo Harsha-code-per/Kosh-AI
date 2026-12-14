@@ -37,9 +37,10 @@ const SECTIONS: readonly LegalSection[] = [
     id: "ai-processing",
     heading: "Use of AI (Ask Kosh and optional draft assist)",
     paragraphs: [
-      "When you use Ask Kosh, your question, selected language, and the sanitized figures and labels currently displayed on your screen may be sent to a hosted model provider to phrase a short explanation. In the hosted deployment, the provider is Groq.",
+      "When you use Ask Kosh, your question, selected language, and the sanitized figures and labels currently displayed on your screen may be sent to a hosted model provider to phrase a short explanation. In the hosted deployment, the provider is Lyzr Studio, with Groq as a fallback.",
       "Ask Kosh does not send personal names or account credentials to the model provider, and does not log questions or write them to the database or audit log. If the model is unavailable or introduces any figure not on screen, built-in rules answer locally.",
-      "On authenticated Tally routes where server-side AI assist is enabled, submitted transaction sentences, unclear bank-row narrations, or bill text/photos may be sent to the configured model provider strictly to propose draft fields, which deterministic code re-validates.",
+      "On authenticated Tally routes where server-side AI assist is enabled, submitted transaction sentences, unclear bank-row narrations, or bill text may be sent to the configured model provider strictly to propose draft fields, which deterministic code re-validates.",
+      "Before sending text, Kosh AI replaces GSTINs, PANs, Aadhaar numbers, phone numbers, e-mail addresses, UPI IDs, IFSC codes, bank account numbers and similar codes with placeholders such as GSTIN_1, and puts the real values back only on its own server. By default, Kosh AI reads bill photos on its own server and sends only masked text to the model provider. If the server cannot read a photo, nothing is sent. Business and person names, addresses and amounts are not replaced.",
     ],
   },
   {

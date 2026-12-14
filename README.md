@@ -357,6 +357,7 @@ erDiagram
 | Hallucinated figures in owner summaries | Every number in LLM prose must equal an engine output, else fixed template | `test_explainer_rejects_llm_prose…` |
 | Float drift in money | `Decimal` everywhere; API emits strings | e2e tests |
 | WhatsApp webhook forgery / replay | HMAC signature check; idempotent on `wamid` | e2e tests |
+| Client identifiers sent to a hosted model | GSTIN, PAN, Aadhaar, phone, e-mail, UPI, IFSC, account numbers and long codes become tokens such as `GSTIN_1`, restored only on our server. By default, a small built-in reader reads bill photos on our server and sends only masked text. Unreadable photos are refused. Operators can set `TAXSETU_PHOTOS=model` as a fallback to send photos to the provider. Names and addresses are not masked. `TAXSETU_PRIVATE_AI=0` turns masking off | `tests/agents/test_privacy.py`, `test_a_bill_photo_is_refused_not_sent_when_this_server_cannot_read_it` |
 
 ---
 

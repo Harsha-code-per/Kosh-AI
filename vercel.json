@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "index.py": {
+      "excludeFiles": "{apps/ca-workbench-web/**,apps/tally-bridge/**,ml/**,docs/**,tests/**,scripts/**,infra/**,tmp/**,bills/**,bills_synthetic/**,**/__pycache__/**}"
+    }
+  }
+}

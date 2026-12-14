@@ -40,6 +40,7 @@ def test_default_model_follows_the_endpoint(monkeypatch):
 
 
 def test_workbench_groq_routes_images_to_vision_and_keeps_text_model(monkeypatch):
+    monkeypatch.setenv("TAXSETU_PRIVATE_AI", "0")        # the adapter's own image routing; with masking on, no image reaches it
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.delenv("LYZR_API_KEY", raising=False)
     monkeypatch.setenv("XAI_API_KEY", "test")

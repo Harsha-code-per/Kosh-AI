@@ -18,6 +18,7 @@ Out of scope: the shared demo account (it is public by design and reaches only g
 
 * Tenant isolation with PostgreSQL `FORCE ROW LEVEL SECURITY` and a non-bypass application role.
 * No code path can file a return or post to Tally without a person's approval, bound to the SHA-256 of the exact draft and a single-use OTP.
+* Identifiers (GSTIN, PAN, Aadhaar, phone, e-mail, UPI, IFSC, account numbers) are replaced with tokens before hosted-model calls and restored only on the server. By default, a small built-in reader reads bill photos on our server and sends only masked text to the model provider. Operators can set `TAXSETU_PHOTOS=model` as a fallback to send photos to the provider.
 * Signed, idempotent WhatsApp webhooks; scrypt-hashed passwords; per-tenant hourly limits on paid AI calls; a hash-chained audit log.
 * Secrets come only from environment variables. Never commit `.env`; `.env.example` lists the names.
 
