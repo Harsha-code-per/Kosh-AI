@@ -66,17 +66,18 @@ The sidebar has **24 destinations in six groups**.
 6. [Data model and tenant isolation](#data-model-and-tenant-isolation)
 7. [What the deterministic engine covers](#what-the-deterministic-engine-covers)
 8. [Security model](#security-model)
-9. [Screenshots](#screenshots)
-10. [API reference](#api-reference)
-11. [Repository layout](#repository-layout)
-12. [Quickstart](#quickstart)
-13. [Testing](#testing)
-14. [Deployment](#deployment)
-15. [Tally Assistant](#tally-assistant)
-16. [Books from your notebook](#books-from-your-notebook)
-17. [Hackathon fit: Tech4Bharat problem 3.1](#hackathon-fit-tech4bharat-problem-31)
-18. [Status, limits and roadmap](#status-limits-and-roadmap)
-19. [Contributing and license](#contributing-and-license)
+9. [Privacy: what reaches the AI](#privacy-what-reaches-the-ai)
+10. [Screenshots](#screenshots)
+11. [API reference](#api-reference)
+12. [Repository layout](#repository-layout)
+13. [Quickstart](#quickstart)
+14. [Testing](#testing)
+15. [Deployment](#deployment)
+16. [Tally Assistant](#tally-assistant)
+17. [Books from your notebook](#books-from-your-notebook)
+18. [Hackathon fit: Tech4Bharat problem 3.1](#hackathon-fit-tech4bharat-problem-31)
+19. [Status, limits and roadmap](#status-limits-and-roadmap)
+20. [Contributing and license](#contributing-and-license)
 
 ---
 
@@ -213,8 +214,9 @@ Edit a draft after the OTP is issued and its hash changes, so the OTP no longer 
 
 ```mermaid
 flowchart TD
-  B["Bill photo on WhatsApp"] --> X["LLM extracts fields"]
-  X --> V{"GSTIN checksum,<br/>date, amounts valid?"}
+  B["Bill photo on WhatsApp"] --> O["Read on our server"]
+  O -->|"masked text"| X["LLM extracts fields"]
+  X --> V{"Restore values and check<br/>GSTIN, date and amounts"}
   V -- no --> R["NEEDS_REVIEW<br/>(no card sent)"]
   V -- yes --> D{"Seen before?"}
   D -- yes --> DUP["DUPLICATE"]
@@ -357,7 +359,37 @@ erDiagram
 | Hallucinated figures in owner summaries | Every number in LLM prose must equal an engine output, else fixed template | `test_explainer_rejects_llm_prose…` |
 | Float drift in money | `Decimal` everywhere; API emits strings | e2e tests |
 | WhatsApp webhook forgery / replay | HMAC signature check; idempotent on `wamid` | e2e tests |
-| Client identifiers sent to a hosted model | GSTIN, PAN, Aadhaar, phone, e-mail, UPI, IFSC, account numbers and long codes become tokens such as `GSTIN_1`, restored only on our server. By default, a small built-in reader reads bill photos on our server and sends only masked text. Unreadable photos are refused. Operators can set `TAXSETU_PHOTOS=model` as a fallback to send photos to the provider. Names and addresses are not masked. `TAXSETU_PRIVATE_AI=0` turns masking off | `tests/agents/test_privacy.py`, `test_a_bill_photo_is_refused_not_sent_when_this_server_cannot_read_it` |
+| Client identifiers sent to a hosted model | The server masks identifiers and reads bill photos before sending masked text. [Privacy: what reaches the AI](#privacy-what-reaches-the-ai) | `tests/agents/test_privacy.py`, `test_a_bill_photo_is_refused_not_sent_when_this_server_cannot_read_it` |
+
+---
+
+## Privacy: what reaches the AI
+
+Every hosted-model call goes through one masking layer in `packages/agents/taxsetu_agents/privacy.py`. This covers Lyzr Studio in production, Groq/xAI and Anthropic. GSTIN, PAN, Aadhaar, phone, e-mail, UPI, IFSC, bank account numbers and long codes made of letters and digits become placeholders such as `GSTIN_1`. The map stays in memory for that request only. Our server restores the real values after the reply, then runs the existing checks, including the GSTIN checksum and totals. Names, addresses and amounts are not masked.
+
+By default, our server reads bill photos uploaded in the workbench or sent through WhatsApp. Only masked text goes to the AI provider. The photo stays on our server. If the reader cannot read a photo, the server returns HTTP 422 with a plain message and sends nothing to the provider.
+
+The reader in `packages/agents/taxsetu_agents/ocr.py` runs PP-OCRv4 detection and recognition with onnxruntime, numpy and Pillow. The Apache-2.0 model files are in `taxsetu_agents/ocr_models/` and take about 15 MB. The reader uses no OpenCV, so the API fits in a Vercel function. Linux dependencies take 208 MB, compared with 410 MB with RapidOCR and OpenCV.
+
+If a new supplier name looks run together, the bill gets a `SUPPLIER_NAME_UNCLEAR` flag and a question for a person to check. The reader flags a single long word or an all-capitals name with a long word, such as `NEWINDIA SALES CORPORATION`.
+
+| API server switch | Default | Behaviour |
+|-------------------|---------|-----------|
+| `TAXSETU_PRIVATE_AI` | On | Set to `0` to turn masking off. |
+| `TAXSETU_PHOTOS` | `local` | Reads photos on our server. In an emergency, `model` sends photos to the provider with text masking still on. |
+| `TAXSETU_OCR_THREADS` | `2` | Sets the reader's thread count. Using all cores was 5x slower on a 12-core laptop. |
+
+[The accuracy script](scripts/bill_accuracy.py) ran on the same 40 synthetic bills (10 printed, 10 thermal, 10 handwritten and 10 hard). The photo-sent runs are from 10 December (Lyzr) and 2 December (Groq). The on-server runs are from 14 December.
+
+| | Lyzr (production): photo sent | Lyzr: read on our server | Groq `qwen3.8-27b`: photo sent | Groq: read on our server |
+|---|---|---|---|---|
+| Accepted and correct | 100% (40/40) | 75.0% | 62.5% | 45.0% |
+| Asks a person | 0% | 25.0% | 37.5% | 55.0% |
+| Silent errors | 0 | 0 | 0 | 0 |
+
+Privacy costs automation, not accuracy. Neither way accepted a wrong field without a question. The on-server reader loses some detail a vision model sees, so more bills ask the owner to check a field, mostly on thermal and hard bills.
+
+Reading took about 2.5–6 s per bill on a laptop. On production Vercel, three photos took 3.9–7.6 s end to end, including the AI call.
 
 ---
 
@@ -416,6 +448,10 @@ Kosh-AI/
 │   ├── deterministic-tax-engine/   Decimal-only statutory logic        (no LLM)
 │   ├── mcp-servers/                8 MCP servers + JSON-RPC core
 │   └── agents/                     5 agents, graph runner, LLM adapters (Anthropic, Lyzr, Groq) + rules fallback
+│       └── taxsetu_agents/
+│           ├── privacy.py          Masks identifiers for hosted-model calls
+│           ├── ocr.py              Reads bill photos on the server
+│           └── ocr_models/          PP-OCRv4 model files
 ├── apps/
 │   ├── api-gateway/                FastAPI edge, HITL gate, mock portal, audit, sandbox
 │   ├── ca-workbench-web/           Next.js workbench, compliance, cash, Books, Tally, Ask Kosh and Insights
@@ -479,10 +515,14 @@ For real customers, leave `TAXSETU_DEMO_LOGIN` unset and provision username-and-
 
 | Suite | What it proves |
 |-------|----------------|
-| Python · 1,116 tests | Statutory and accounting arithmetic, agents and MCP boundaries, simulated approval, API flows, Postgres isolation and audit integrity, and bridge validation |
+| Python · 1,097 passed locally on 14 December 2026 | Statutory and accounting arithmetic, agents and MCP boundaries, simulated approval, API flows, Postgres isolation and audit integrity, and bridge validation |
 | Workbench · 177 tests | UI logic across the workbench, including money formatting, XML escaping, compliance and cash calculations, owner mobile bill approval, and Ask Kosh |
 
 CI runs the database tests against a Postgres service container. The [production smoke script](scripts/demo_smoke.py) covers the hosted API and workbench. Mobile Lighthouse reports for `/welcome` and `/signin` run on workbench PRs. On 10 December `/welcome` and `/owner` scored 100 for accessibility, best practices and SEO, and a headless sweep of all 31 routes at desktop and phone widths found no layout or accessibility failures ([QA record](docs/LANDING_QA.md)).
+
+CI installs the `ocr` extra so the reader tests run on Linux. Masking is covered by [`tests/agents/test_privacy.py`](tests/agents/test_privacy.py). Run [`scripts/bill_accuracy.py`](scripts/bill_accuracy.py) with `--dir` pointing to a copy of the bills folder. The script writes `report.json` into that folder.
+
+After the merge on 14 December 2026, [`scripts/demo_smoke.py`](scripts/demo_smoke.py) passed 46/46 steps across all 30 workbench pages, and [`scripts/uptime_check.py`](scripts/uptime_check.py) passed 6/6 checks. A handwritten bill uploaded in the live workbench returned all 7 fields correctly. A page-by-page browser check found no console errors.
 
 ---
 
@@ -492,12 +532,16 @@ Two shapes, same code:
 
 | Target | Config | Behaviour |
 |--------|--------|-----------|
-| **Vercel** (serverless) + **Neon** Postgres | `index.py`, `requirements.txt` | Production runs the Next.js workbench and FastAPI on Vercel with Neon for durable accounts, approval records and audit. Schema from `infra/migrations/` is applied to Neon. The RLS-bound application role uses a password stored as a sensitive Vercel variable. |
+| **Vercel** (serverless) + **Neon** Postgres | `index.py`, `requirements.txt`, `vercel.json` | Production runs the Next.js workbench and FastAPI on Vercel with Neon for durable accounts, approval records and audit. Schema from `infra/migrations/` is applied to Neon. The RLS-bound application role uses a password stored as a sensitive Vercel variable. |
 | **Render / any Docker host** (long-running) | `Dockerfile`, `render.yaml` | One process keeps the in-memory gate between requests. `HITL_SIGNING_SECRET` is generated by the blueprint. |
 
 ```bash
 docker build -t taxsetu-api . && docker run -p 8000:8000 -e HITL_SIGNING_SECRET="$(openssl rand -base64 48)" taxsetu-api
 ```
+
+The root [`vercel.json`](vercel.json) keeps non-API folders such as `apps/ca-workbench-web/`, `ml/`, `docs/`, `tests/` and `scripts/` out of the API function bundle. [`requirements.txt`](requirements.txt) includes the OCR dependencies onnxruntime, numpy and Pillow. For local installs, use `pip install -e "packages/agents[ocr]"`.
+
+For a quick fallback to provider-side photo reading, set `TAXSETU_PHOTOS=model` on the Vercel API project and redeploy. Text masking stays on. [Privacy: what reaches the AI](#privacy-what-reaches-the-ai)
 
 The deployed build runs the **mock** portal only. Nothing in this repository can file a real return.
 
@@ -532,17 +576,13 @@ flowchart LR
 | Bridge | `apps/tally-bridge/` | Runs on the customer PC, dials out only, re-verifies SHA-256 and a per-bridge HMAC, accepts only `Create`/`Alter` imports of Vouchers or Masters for the paired company, journals each post before sending so a crash cannot double-post |
 | UI | `apps/ca-workbench-web/app/tally` | Demo workspace (one-click sign-in, ends in a downloadable Tally file) and connected mode (stage, approve, watch status, pair a bridge) with a glossary for novices |
 
-**AI assist (opt-in).** When the server owner sets `ANTHROPIC_API_KEY`, three things use Claude: reading a typed sentence the keyword rules cannot parse
-("paid sharma twenty five thousand for rent"), suggesting a ledger for the bank rows a person must still check, and reading a supplier bill photo into a purchase
-draft. The AI only **proposes**: every figure is re-validated by code (amounts, dates, GSTIN checksum, GST recomputed, printed total compared), a suggested ledger must
-come from the business's real ledgers and the row stays "needs your check", and nothing is approved without a person. It never runs on the public sandbox routes. The page
-says when AI is off. A hosted rehearsal on 6 December reported Groq for Ask Kosh and the bill reader. On 10 December the gateway's Lyzr adapter was run live against the team's Lyzr Studio agents (Claude Sonnet 5.5) from a local checkout: one grounded Hindi Ask Kosh answer and the 40-bill photo run below. On the hosted deployment the same day, a bill photo and Ask Kosh questions in English, Hindi and Kannada all reported `provider: lyzr`. The direct Anthropic API is not used. Ask Kosh falls back to rules if the model is unavailable or introduces a number absent from the screen. The [live-check harness](scripts/live_claude_check.py) passed 32 of 33 synthetic text cases with Groq’s `gpt-oss-120b`. [Run details](docs/LIVE_CLAUDE.md)
+**AI assist (opt-in).** When enabled, it helps parse typed entries that the keyword rules cannot read, suggests ledgers for bank rows and turns bill text into purchase drafts. Our server reads bill photos by default. Only masked text goes to the AI. [Privacy: what reaches the AI](#privacy-what-reaches-the-ai)
 
-**Bill photos on Lyzr.** On 10 December 2026 the Lyzr Studio invoice agent (Claude Sonnet 5.5) read the same 40 generated invoice images (seed 2026). It read supplier, GSTIN, invoice number, date, taxable value and printed total correctly on all 40; it left the rate empty on the 30 bills that print only CGST and SGST, and the app took that rate from the printed total, which must prove exactly one GST slab. Result: 40 of 40 accepted and correct, zero silent errors, zero request errors. These are synthetic images, not shop photos. [Run details](docs/LIVE_CLAUDE.md#bill-photos-on-lyzr-10-dec-2026-lyzr-studio-agent-claude-sonnet-55-synthetic-photos)
+The app checks amounts, dates, the GSTIN checksum and the printed total, and recomputes GST. It only suggests ledgers from the business's own books. The row stays marked "needs your check", and a person approves the result. AI assist is off on public sandbox routes. The page says when AI is off.
 
-**Public sample invoices on Lyzr.** Ten invoice images published as format samples by SleekBill, EZTax and IndiaFilings (A4, A5, A6, a 58 mm receipt; demo figures, not shop photos) gave zero silent errors. Eight mix several GST rates; on four of them the model read only the first line, and the printed-total check flagged all four before a draft could be staged. [Run details](docs/LIVE_CLAUDE.md#public-sample-invoices-on-lyzr-10-dec-2026-lyzr-studio-agent-claude-sonnet-55)
+Production uses Lyzr Studio. Ask Kosh falls back to rules if the model is unavailable or introduces a number absent from the screen. The [live-check harness](scripts/live_claude_check.py) passed 32 of 33 synthetic text cases with Groq's `gpt-oss-120b`. [Run details](docs/LIVE_CLAUDE.md)
 
-**Bill-photo baseline.** On 2 December 2026, Groq `qwen/qwen3.8-27b` read 40 generated invoice images. After re-scoring with the updated app checks, 25 drafts were accepted and correct, 15 needed review and zero had silent errors. The real shop bill benchmark is pending. [Bill-photo run details](docs/LIVE_CLAUDE.md#bill-photo-baseline-2-dec-2026-groq-qwenqwen38-27b-synthetic-photos)
+Earlier photo benchmarks used provider-side reading. See the [Lyzr synthetic bills](docs/LIVE_CLAUDE.md#bill-photos-on-lyzr-10-dec-2026-lyzr-studio-agent-claude-sonnet-55-synthetic-photos), [Lyzr public samples](docs/LIVE_CLAUDE.md#public-sample-invoices-on-lyzr-10-dec-2026-lyzr-studio-agent-claude-sonnet-55) and [Groq baseline](docs/LIVE_CLAUDE.md#bill-photo-baseline-2-dec-2026-groq-qwenqwen38-27b-synthetic-photos).
 
 **On-server model (no key needed, opt-in).** For the ledger-suggestion and typed-sentence parts only, a small fine-tuned classifier can run on the server's CPU instead (`TAXSETU_LOCAL_MODEL=ml/artifacts/narration_v1`; see [`ml/README.md`](ml/README.md)). It was trained on synthetic data and is right about **76% of the time on wording it never saw** (86% when it is at least 90% sure, 4% on personal spending), so it only pre-fills a ledger on rows that a person must still check. It cannot read bill photos.
 
@@ -653,7 +693,7 @@ The November 2026 research context includes deferred buyer deductions on late mi
 | 6a | API gateway, HITL gate, mock portal, audit chain | ✅ done |
 | 4 | Payments logic (split, trust score, ledgers, Tally XML) | ✅ core done · UI and UPI rails pending |
 | 2 | MCP mesh | ✅ done on mock backends · draft generators included |
-| 3 | Five agents | ✅ done · runs live on Lyzr Studio agents (Claude Sonnet 5.5) for Ask Kosh and bill reading; the direct Anthropic adapter is tested with a fake client · pgvector/BM25 RAG pending |
+| 3 | Five agents | ✅ done · runs live on Lyzr Studio agents (Claude Sonnet 5.5) for Ask Kosh and extraction from masked bill text by default; the direct Anthropic adapter is tested with a fake client · pgvector/BM25 RAG pending |
 | 0 | Postgres RLS, persistence, compose, CI | ✅ done and tested live (RLS, restart survival, per-tenant audit chain) |
 | 5 | Labour Form A/B · e-MOA / e-AOA · Form 16 | ✅ done on synthetic samples · parsing is for labelled text, not arbitrary PDF layouts; legal text needs CA/CS review |
 | 6b | Next.js CA workbench · mock portal UI | ✅ 24 destinations across six groups, including the generated Clients matrix, GSTR-2B import and matching, Compliance, Cash and funding, and audit verification · standalone mock portal UI pending |
@@ -668,6 +708,7 @@ The November 2026 research context includes deferred buyer deductions on late mi
 
 * Demo data is generated. The impact numbers are a model and still need a pilot. Discount rate defaults are illustrative.
 * AI runs through Lyzr Studio agents (Claude Sonnet 5.5); the direct Anthropic API is not used. Bill evaluations cover 40 generated bills and 10 public sample invoices. The real shop bill benchmark is pending. [Run details](docs/LIVE_CLAUDE.md)
+* Names and addresses are not masked. The bill reader has no upside-down (180-degree) classifier. Database field encryption and data retention are still pending. [Privacy: what reaches the AI](#privacy-what-reaches-the-ai)
 * Filing in the demo is simulated. GSP draft saving is simulator-tested, and the separate read-only GSTR-2B check has a provider-format fixture. [GSP verification status](docs/GSP.md)
 * WhatsApp photo intake ran live on a Meta test number (one verified phone, unverified business, no billed messages). Supplier template delivery is still pending. A Twilio sandbox path exists as a fallback. [WhatsApp setup](docs/WHATSAPP.md)
 * Statutory figures can differ between sources. Estimates carry “verify with your CA” guidance. Hindi and Kannada were corrected after an AI-assisted read (16 meaning fixes) and the owner screens were back-translated; a [native-speaker review](docs/I18N_REVIEW.md) is still pending. Free browser speech quality varies by device, and Kannada read-aloud needs a device with a Kannada voice (the app says so when there is none).
