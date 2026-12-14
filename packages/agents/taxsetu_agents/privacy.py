@@ -8,7 +8,9 @@
   * the reply: tokens are swapped back for the real values, which the deterministic checks then validate as before (GSTIN checksum, totals).
 Masking is lossless, so over-masking (an invoice number that looks like an account number) costs nothing: the token comes back as the same value.
 TAXSETU_PRIVATE_AI=0 bypasses this wrapper.
-ponytail: names and addresses are not masked (no NER model); a person's name typed into an entry still reaches the provider. Add a local NER pass if that matters.
+Digits in any script (Devanagari ९, Kannada ೯) are read as ASCII first, so a phone typed in Hindi is masked too.
+ponytail: a person's name is masked only after an honorific (Mr, Smt, Shri, Dr...); other names, business names and addresses still
+reach the provider (business names are fields the model must read). Add a local NER pass if that matters.
 """
 import base64
 import os
@@ -17,14 +19,16 @@ from types import SimpleNamespace
 
 # Most specific first: a GSTIN contains a PAN, an e-mail contains what looks like a UPI ID.
 PATTERNS = (
-    ("GSTIN", re.compile(r"\b\d{2}[A-Z]{5}\d{4}[A-Z][0-9A-Z]Z[0-9A-Z]\b", re.I)),
+    ("GSTIN", re.compile(r"\b\d{2}[ -]?[A-Z]{5}[ -]?\d{4}[ -]?[A-Z][ -]?[0-9A-Z][ -]?Z[ -]?[0-9A-Z]\b", re.I)),   # OCR often splits it: 29 ABCDE 1234 F1Z5
     ("EMAIL", re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b")),
     ("UPI", re.compile(r"\b[\w.-]{2,}@[a-z]{2,}\b", re.I)),
-    ("PAN", re.compile(r"\b[A-Z]{5}\d{4}[A-Z]\b", re.I)),
+    ("NAME", re.compile(r"\b(?:Mr|Mrs|Ms|Miss|Shri|Sri|Smt|Kumari|Dr)\.?[ \t]+(?P<v>[A-Z][a-z]+(?:[ \t]+[A-Z][a-z]*\.?){0,2})")),
+    ("PAN", re.compile(r"\b[A-Z]{5}[ -]?\d{4}[ -]?[A-Z]\b", re.I)),
     ("IFSC", re.compile(r"\b[A-Z]{4}0[A-Z0-9]{6}\b", re.I)),
     ("ACCOUNT", re.compile(r"(?i)\b(?:a/c|acct|account|ac)\b[\s.:#-]{0,4}(?:no|number)?[\s.:#-]{0,4}(?P<v>\d[\d -]{6,20}\d)\b")),
     ("AADHAAR", re.compile(r"\b[2-9]\d{3}[ -]?\d{4}[ -]?\d{4}\b")),
     ("PHONE", re.compile(r"(?<![\d.,])(?:\+?91[ -]?|0)?[6-9]\d{4}[ -]?\d{5}\b(?![.,]\d)")),
+    ("PHONE", re.compile(r"(?<![\d.,])(?:\+?91[ -]?|0)?[6-9]\d{2}[ -]\d{3}[ -]\d{4}\b(?![.,]\d)")),               # 987 654 3210
     ("PHONE", re.compile(r"(?<![\d.,-])0\d{2,4}[ -]\d{6,8}\b(?![.,]\d)")),                 # landline with its STD code: 080-2345678
     ("ACCOUNT", re.compile(r"(?<![\d.,])\d{11,18}\b(?![.,]\d)")),
     ("ID", re.compile(r"\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{10,}\b", re.I)),     # an ID the rules above missed, e.g. a GSTIN misread by OCR
@@ -55,7 +59,7 @@ class Vault:
         return bool(self.by_token)
 
     def _token(self, kind: str, value: str) -> str:
-        key = (kind, re.sub(r"[ -]", "", value).upper() if kind not in ("EMAIL", "UPI") else value)
+        key = (kind, re.sub(r"[ -]", "", value).upper() if kind not in ("EMAIL", "UPI", "NAME") else value)
         if key not in self.by_value:
             n = sum(1 for k in self.by_value if k[0] == kind) + 1
             self.by_value[key] = token = f"{kind}_{n}"
@@ -65,6 +69,8 @@ class Vault:
     def mask(self, text: str) -> str:
         if not isinstance(text, str):
             return text
+        if not text.isascii():
+            text = re.sub(r"\d", lambda m: str(int(m.group())), text)          # ९८७६... -> 9876...: the patterns below are ASCII
         def swap(m, kind):
             if "v" not in m.re.groupindex:
                 return self._token(kind, m.group(0))

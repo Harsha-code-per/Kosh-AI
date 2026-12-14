@@ -365,7 +365,7 @@ erDiagram
 
 ## Privacy: what reaches the AI
 
-Every hosted-model call goes through one masking layer in `packages/agents/taxsetu_agents/privacy.py`. This covers Lyzr Studio in production, Groq/xAI and Anthropic. GSTIN, PAN, Aadhaar, phone, e-mail, UPI, IFSC, bank account numbers and long codes made of letters and digits become placeholders such as `GSTIN_1`. The map stays in memory for that request only. Our server restores the real values after the reply, then runs the existing checks, including the GSTIN checksum and totals. Names, addresses and amounts are not masked.
+Every hosted-model call goes through one masking layer in `packages/agents/taxsetu_agents/privacy.py`. This covers Lyzr Studio in production, Groq/xAI and Anthropic. GSTIN, PAN, Aadhaar, phone, e-mail, UPI, IFSC, bank account numbers and long codes made of letters and digits become placeholders such as `GSTIN_1`. The map stays in memory for that request only. Our server restores the real values after the reply, then runs the existing checks, including the GSTIN checksum and totals. Identifiers split by spaces (`29 ABCDE 1234 F1Z5`, `987 654 3210`) and digits typed in Devanagari or Kannada are masked too, and so is a person's name after an honorific (Shri, Smt, Mr, Dr). Business names, other names, addresses and amounts are not masked: the model has to read the supplier name.
 
 By default, our server reads bill photos uploaded in the workbench or sent through WhatsApp. Only masked text goes to the AI provider. The photo stays on our server. If the reader cannot read a photo, the server returns HTTP 422 with a plain message and sends nothing to the provider.
 
@@ -708,7 +708,7 @@ The November 2026 research context includes deferred buyer deductions on late mi
 
 * Demo data is generated. The impact numbers are a model and still need a pilot. Discount rate defaults are illustrative.
 * AI runs through Lyzr Studio agents (Claude Sonnet 5.5); the direct Anthropic API is not used. Bill evaluations cover 40 generated bills and 10 public sample invoices. The real shop bill benchmark is pending. [Run details](docs/LIVE_CLAUDE.md)
-* Names and addresses are not masked. The bill reader has no upside-down (180-degree) classifier. Database field encryption and data retention are still pending. [Privacy: what reaches the AI](#privacy-what-reaches-the-ai)
+* Business names, addresses and names without an honorific are not masked. The bill reader has no upside-down (180-degree) classifier. Database field encryption and data retention are still pending. [Privacy: what reaches the AI](#privacy-what-reaches-the-ai)
 * Filing in the demo is simulated. GSP draft saving is simulator-tested, and the separate read-only GSTR-2B check has a provider-format fixture. [GSP verification status](docs/GSP.md)
 * WhatsApp photo intake ran live on a Meta test number (one verified phone, unverified business, no billed messages). Supplier template delivery is still pending. A Twilio sandbox path exists as a fallback. [WhatsApp setup](docs/WHATSAPP.md)
 * Statutory figures can differ between sources. Estimates carry “verify with your CA” guidance. Hindi and Kannada were corrected after an AI-assisted read (16 meaning fixes) and the owner screens were back-translated; a [native-speaker review](docs/I18N_REVIEW.md) is still pending. Free browser speech quality varies by device, and Kannada read-aloud needs a device with a Kannada voice (the app says so when there is none).

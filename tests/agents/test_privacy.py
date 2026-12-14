@@ -177,3 +177,17 @@ def test_failed_ocr_model_load_can_be_retried(monkeypatch):
         ocr._load()
     ocr._load()
     assert (ocr._det, ocr._rec, ocr._chars) == (detector, recognizer, ["blank", "a", " "])
+
+
+@pytest.mark.parametrize("value", ["29 ABCDE 1234 F1Z5", "ABCDE 1234 F", "987 654 3210", "+91 987-654-3210", "९८७६५४३२१०", "೯೮೭೬೫೪೩೨೧೦"])
+def test_split_and_non_ascii_identifiers_are_masked(value):
+    v = Vault()
+    masked = v.mask(f"Supplier ref {value} paid")
+    assert value not in masked and not any(ch.isdigit() for ch in masked.split("ref ")[1].split(" paid")[0].split("_")[0])
+
+
+def test_a_name_after_an_honorific_is_masked_and_comes_back_unchanged():
+    v = Vault()
+    masked = v.mask("Received from Smt. Lakshmi Devi for Lakshmi Textiles")
+    assert "Lakshmi Devi" not in masked and "Lakshmi Textiles" in masked
+    assert v.restore(masked) == "Received from Smt. Lakshmi Devi for Lakshmi Textiles"
