@@ -466,3 +466,14 @@ def test_rules_only_and_on_server_model_are_never_limited(client, monkeypatch):
     use_llm(monkeypatch, local)
     for _ in range(3):
         assert client.post("/api/v1/tally/bank-statement", headers=tok(t), json={"csv": CSV}).status_code == 200
+
+
+@pytest.mark.parametrize("read, expected", [
+    ("GSTIN32TXCLC9133U2ZS", "32TXCLC9133U2ZS"),          # the photo reader glued the printed label on
+    ("GSTIN: 29 ABCDE 1234 F1Z5", "29ABCDE1234F1Z5"),
+    ("29abcde1234f1z5", "29ABCDE1234F1Z5"),
+    ("unreadable", "UNREADABLE"),
+])
+def test_the_gstin_is_taken_from_inside_the_read_field(read, expected):
+    from taxsetu_api.tally_routes import gstin_in
+    assert gstin_in(read) == expected

@@ -87,6 +87,16 @@ def _suggest(llm, drafts: list, ctx) -> tuple:
     return out, n
 
 
+GSTIN_SHAPE = re.compile(r"\d{2}[A-Z]{5}\d{4}[A-Z][0-9A-Z]Z[0-9A-Z]")
+
+
+def gstin_in(value) -> str:
+    """The GSTIN inside a read field. The photo reader often glues the printed label on ("GSTIN32TXCLC9133U2ZS"); the checksum is checked later."""
+    text = re.sub(r"[\s:.-]", "", str(value or "")).upper()
+    found = GSTIN_SHAPE.search(text)
+    return found.group(0) if found else text[:15]
+
+
 def bill_to_draft(raw: dict, ctx) -> dict:
     """Printed bill fields (read by the AI) -> a purchase draft. The AI only READS; GST is recomputed here and the printed total is checked."""
     questions = []
@@ -128,7 +138,7 @@ def bill_to_draft(raw: dict, ctx) -> dict:
     if questions:
         return {"extracted": raw, "draft": None, "flags": [], "questions": questions}
     name = ctx.aliases.get(tally_classify.normalise_party(supplier), supplier)
-    draft = tallybooks.purchase_draft(ctx, date=day, supplier=name, supplier_gstin=clean(raw.get("supplier_gstin"), 15).upper(),
+    draft = tallybooks.purchase_draft(ctx, date=day, supplier=name, supplier_gstin=gstin_in(raw.get("supplier_gstin")),
                                       invoice_no=inv_no, taxable=str(taxable), rate_pct=str(rate))
     flags = list(draft.flags) + rate_flags
     expected = r2(taxable + taxable * rate / 100)
