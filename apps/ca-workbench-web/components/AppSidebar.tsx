@@ -27,7 +27,7 @@ const ICONS: Record<NavId, () => ReactNode> = {
   tallyEntry: TallyIcon, bankImport: BankIcon, approvals: StampIcon, tallySetup: SlidersIcon, connection: PlugIcon,
   owner: OwnerIcon, impact: ImpactIcon, auditTrail: HistoryIcon,
 };
-const PHONE = "(max-width: 900px)";
+const PHONE = "(max-width: 56.25em)";      // matches the 900px CSS breakpoint, scaled with the reader's text size
 
 /** App chrome: collapsible left sidebar on desktop, a top bar with a slide-in drawer on phones. */
 export function AppSidebar({ collapsed, onCollapsed }: { collapsed: boolean; onCollapsed: (value: boolean) => void }) {

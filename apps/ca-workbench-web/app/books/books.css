@@ -3,17 +3,17 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 16px;
-  padding: 8px 0;
-  margin-bottom: 16px;
+  gap: 0.5rem 1rem;
+  padding: 0.5rem 0;
+  margin-bottom: 1rem;
   border-bottom: 1px solid var(--border);
   color: var(--muted);
 }
 
 .books-list-skeleton {
   background: var(--tint);
-  border-radius: 6px;
-  height: 32px;
+  border-radius: 0.375rem;
+  height: 2rem;
   max-width: 32rem;
 }
 

@@ -1,5 +1,5 @@
 .print-only { display: none; }
-.export-heading-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.export-heading-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
 
 @media print {
   @page { margin: 14mm; }

@@ -78,7 +78,7 @@ export function Landing() {
   useEffect(() => {
     if (!menuOpen) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setMenuOpen(false); menuButton.current?.focus(); } };
-    const onWide = () => { if (window.innerWidth >= 960) setMenuOpen(false); };
+    const onWide = () => { if (window.matchMedia("(min-width: 60em)").matches) setMenuOpen(false); };
     window.addEventListener("keydown", onKey);
     window.addEventListener("resize", onWide);
     return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("resize", onWide); };

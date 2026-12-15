@@ -4,42 +4,42 @@
 .notices textarea {
   display: block;
   width: 100%;
-  min-height: 44px;
-  padding: 10px 12px;
+  min-height: 2.75rem;
+  padding: 0.625rem 0.75rem;
   border: 1px solid color-mix(in srgb, var(--muted) 70%, var(--surface));
-  border-radius: 6px;
+  border-radius: 0.375rem;
   background: var(--surface);
   color: var(--text);
   font: inherit;
   resize: vertical;
 }
 .notices textarea[readonly], .notice-deadline { background: var(--surface-alt); }
-.notice-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
-.notice-actions span { font-size: 14px; color: var(--muted); }
-.notices [role="status"] { margin: 0; font-size: 14px; }
-.notice-feedback:not(:empty) { color: var(--accent); padding-bottom: 8px; }
-.notices button { max-width: 100%; white-space: normal; font-size: 14px; }
+.notice-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+.notice-actions span { font-size: 0.875rem; color: var(--muted); }
+.notices [role="status"] { margin: 0; font-size: 0.875rem; }
+.notice-feedback:not(:empty) { color: var(--accent); padding-bottom: 0.5rem; }
+.notices button { max-width: 100%; white-space: normal; font-size: 0.875rem; }
 .notices button:active:not(:disabled) { transform: none; }
 .notice-deadline {
-  margin: 16px 0;
-  padding: 12px 16px;
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 0.5rem;
 }
-.notice-deadline-date { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.notice-deadline-date { display: flex; flex-wrap: wrap; gap: 0.5rem 0.875rem; align-items: center; }
 .notice-deadline-date time { font-size: 1.4rem; font-weight: 700; }
-.notice-caveat { padding: 8px 12px; border-inline-start: 3px solid var(--warning); background: var(--warning-bg); color: var(--warning); font-size: .875rem; }
-.notice-guidance fieldset { margin: 16px 0; padding: 0; border: 0; min-width: 0; }
+.notice-caveat { padding: 0.5rem 0.75rem; border-inline-start: 3px solid var(--warning); background: var(--warning-bg); color: var(--warning); font-size: .875rem; }
+.notice-guidance fieldset { margin: 1rem 0; padding: 0; border: 0; min-width: 0; }
 .notice-guidance legend { font-weight: 700; }
-.notices .check-field { font-size: 14px; font-weight: 400; color: var(--text); cursor: pointer; }
-.notices .check-field input { flex: none; min-height: 22px; height: 22px; }
+.notices .check-field { font-size: 0.875rem; font-weight: 400; color: var(--text); cursor: pointer; }
+.notices .check-field input { flex: none; min-height: 1.375rem; height: 1.375rem; }
 .notices .notice-table table { table-layout: fixed; min-width: 0; }
 .notices .notice-table th, .notices .notice-table td { min-width: 0; white-space: normal; vertical-align: top; }
 .notices .notice-table tbody th { width: 34%; }
-.notices .notice-table caption:not(.sr-only) { text-align: start; padding: 8px 0; font-size: 17px; font-weight: 700; }
-.notices .notice-table td > button { display: block; margin-top: 4px; }
-.notices .notice-table input { margin-top: 5px; }
+.notices .notice-table caption:not(.sr-only) { text-align: start; padding: 0.5rem 0; font-size: 1.0625rem; font-weight: 700; }
+.notices .notice-table td > button { display: block; margin-top: 0.25rem; }
+.notices .notice-table input { margin-top: 0.3125rem; }
 .notices .chip { white-space: normal; }
-@media (max-width: 560px) {
-  .notices .notice-table th, .notices .notice-table td { padding: 8px 4px; }
+@media (max-width: 35em) {
+  .notices .notice-table th, .notices .notice-table td { padding: 0.5rem 0.25rem; }
 }
