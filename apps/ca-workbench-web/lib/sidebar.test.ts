@@ -2,10 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { NAV_GROUPS, groupOf, initials, isNavActive, readClosedGroups, readCollapsed, writeClosedGroups, writeCollapsed } from "./sidebar.ts";
 
-test("clients stays active on a client record and nothing else claims the home route", () => {
-  assert.equal(isNavActive("/", "/"), true);
-  assert.equal(isNavActive("/clients/ca-001", "/"), true);
-  assert.equal(isNavActive("/books", "/"), false);
+test("clients stays active on a client record and nothing claims the landing page", () => {
+  assert.equal(isNavActive("/clients", "/clients"), true);
+  assert.equal(isNavActive("/clients/ca-001", "/clients"), true);
+  assert.equal(isNavActive("/books", "/clients"), false);
+  assert.equal(NAV_GROUPS.flatMap(group => group.items).some(item => isNavActive("/", item.href)), false);
   assert.equal(isNavActive("/owner", "/impact"), false);
 });
 

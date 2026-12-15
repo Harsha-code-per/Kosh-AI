@@ -39,3 +39,13 @@ test("Ask Kosh sets its 15 second timeout and distinguishes it from a network fa
   });
   assert.deepEqual(response, { error: "timeout" });
 });
+
+test("Ask Kosh works on pages without figures: it sends the page and accepts help sources", async () => {
+  const helped = { answer: "From the Kosh AI help:\nApprovals is where you review entries.", used: [], source: "rules", sources: [{ title: "Tally approvals", page: "/tally/approvals" }], grounded: true };
+  const result = await askKosh("What does this page do?", "en", null, "abc", async (_url, options) => {
+    assert.deepEqual(JSON.parse(String(options?.body)), { question: "What does this page do?", locale: "en", page: "/tally/approvals" });
+    return Response.json(helped);
+  }, undefined, "/tally/approvals");
+  assert.deepEqual(result, { result: helped });
+  assert.deepEqual(await askKosh("Q", "en", null, "abc", async () => Response.json({ ...helped, sources: "nope" })), { error: "unavailable" });
+});

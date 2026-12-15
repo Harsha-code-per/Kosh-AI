@@ -21,8 +21,8 @@ export function AuthPage({ lang, onLanguage, clips, signup = false, children }: 
     <AuthBackdrop clips={clips} />
     <a className="auth-skip" href="#auth-main">{t.skip}</a>
     <header className="auth-header">
-      <Link className="auth-brand" href="/welcome"><img src="/icon.svg" width="32" height="32" alt="" /><span>{t.brand}</span></Link>
-      <div className="auth-header-actions"><Link className="auth-home" href="/welcome">{t.home}</Link>
+      <Link className="auth-brand" href="/"><img src="/icon.svg" width="32" height="32" alt="" /><span>{t.brand}</span></Link>
+      <div className="auth-header-actions"><Link className="auth-home" href="/">{t.home}</Link>
         <div className="auth-language" role="group" aria-label={t.language}>{AUTH_LANGS.map(code => <button key={code} type="button" lang={code} aria-pressed={lang === code} onClick={() => onLanguage(code)}>{AUTH[code].languageName}</button>)}</div>
       </div>
     </header>

@@ -62,7 +62,9 @@ body:has(.ask-kosh-launch):not(:has(.app)) { padding-bottom: calc(76px + env(saf
 .ask-kosh-answer > p { margin: 0; }
 .ask-kosh-used { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 0 !important; white-space: normal; font-size: 12px; color: var(--muted); }
 .ask-kosh-used strong { margin-right: 2px; font-weight: 700; }
-.ask-kosh-used span { padding: 3px 9px; border-radius: 999px; background: var(--tint); color: var(--text); }
+.ask-kosh-used span, .ask-kosh-used a { padding: 3px 9px; border-radius: 999px; background: var(--tint); color: var(--text); }
+.ask-kosh-used a { text-decoration: underline; text-underline-offset: 2px; }
+.ask-kosh-used a:hover { background: color-mix(in srgb, var(--accent) 14%, var(--tint)); }
 .ask-kosh-listen { margin-top: 10px; min-height: 36px; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; }
 .ask-kosh-more { display: flex; flex-wrap: wrap; gap: 8px; }
 .ask-kosh-more button { min-height: 36px; padding: 6px 12px; border-radius: 999px; background: var(--tint); border-color: transparent; font-size: 13px; text-align: start; }

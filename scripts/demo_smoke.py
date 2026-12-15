@@ -8,7 +8,7 @@ import urllib.request
 
 API = (sys.argv[1] if len(sys.argv) > 1 else "https://taxsetu-ai.vercel.app").rstrip("/")
 WEB = (sys.argv[2] if len(sys.argv) > 2 else "https://taxsetu-workbench.vercel.app").rstrip("/")
-PAGES = ["/welcome", "/signin", "/signup", "/", "/owner", "/impact", "/clients/ca-001", "/books", "/books/summary", "/books/statements", "/books/ledgers", "/books/journal", "/books/checks", "/books/saved", "/tally", "/tally/bank", "/tally/approvals", "/tally/setup", "/tally/connection", "/compliance/calendar", "/compliance/notices", "/compliance/msme", "/cash/forecast", "/cash/discounting", "/vendors", "/audit", "/import", "/reconcile", "/privacy", "/terms"]
+PAGES = ["/", "/signin", "/signup", "/clients", "/owner", "/impact", "/clients/ca-001", "/books", "/books/summary", "/books/statements", "/books/ledgers", "/books/journal", "/books/checks", "/books/saved", "/tally", "/tally/bank", "/tally/approvals", "/tally/setup", "/tally/connection", "/compliance/calendar", "/compliance/notices", "/compliance/msme", "/cash/forecast", "/cash/discounting", "/vendors", "/audit", "/import", "/reconcile", "/privacy", "/terms"]
 
 
 def call(url, body=None, token=None):
@@ -89,9 +89,9 @@ for p in PAGES:
 
 try:
     with urllib.request.urlopen(urllib.request.Request(WEB + "/", headers={"user-agent": "demo-smoke"}), timeout=40) as r:
-        step("bare address shows the landing page to a visitor who is not signed in", r.geturl().rstrip("/").endswith("/welcome"), r.geturl())
+        step("bare address shows the landing page", "kw-main" in r.read().decode("utf-8", "replace"), r.geturl())
 except Exception as err:
-    step("bare address shows the landing page to a visitor who is not signed in", False, str(err))
+    step("bare address shows the landing page", False, str(err))
 
 print(f"\n{sum(results)}/{len(results)} steps passed")
 sys.exit(0 if all(results) else 1)

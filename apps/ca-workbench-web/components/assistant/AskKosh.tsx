@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { askKosh, type AskError, type AssistantAnswer } from "../../lib/assistantApi";
 import { usePublishedFacts, useWorkbenchLanguage } from "../../lib/assistantContext";
@@ -56,7 +57,7 @@ export function AskKosh() {
     <dialog className="ask-kosh" id={id} ref={dialog} lang={lang} aria-labelledby={`${id}-heading`} onClose={() => setOpen(false)} onKeyDown={trapFocus}>
       <header className="ask-kosh-heading">
         <span className="ask-kosh-badge"><AskKoshIcon size={24} /></span>
-        <div className="ask-kosh-titles"><h2 id={`${id}-heading`}>{t.title}</h2>{facts && <p className="ask-kosh-topic">{topicLine(facts, lang)}</p>}</div>
+        <div className="ask-kosh-titles"><h2 id={`${id}-heading`}>{t.title}</h2><p className="ask-kosh-topic">{facts ? topicLine(facts, lang) : t.topicHelp}</p></div>
         <button type="button" className="ask-kosh-close" aria-label={t.close} title={t.close} onClick={() => dialog.current?.close()}><CloseIcon /></button>
       </header>
       {open && <AskContent key={lang + JSON.stringify(facts)} {...{ facts, lang, autoRead, toggleAutoRead }} />}
@@ -68,7 +69,7 @@ export function AskKosh() {
 function AskContent({ facts, lang, autoRead, toggleAutoRead }: {
   facts: AssistantFacts | null; lang: Lang; autoRead: boolean; toggleAutoRead: (value: boolean) => void;
 }) {
-  const t = ASSISTANT[lang], id = useId();
+  const t = ASSISTANT[lang], id = useId(), page = usePathname();
   const input = useRef<HTMLInputElement>(null);
   const request = useRef<AbortController | null>(null);
   const recorder = useRef<ReturnType<typeof startRecognition>>(undefined);
@@ -136,7 +137,7 @@ function AskContent({ facts, lang, autoRead, toggleAutoRead }: {
   function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); void ask(question); }
   async function ask(raw: string) {
     const text = raw.trim();
-    if (!facts || !text || recording || request.current) return;
+    if (!text || recording || request.current) return;
     const token = currentSession()?.token;
     stopSpeaking();
     setAnswer(null);
@@ -146,7 +147,7 @@ function AskContent({ facts, lang, autoRead, toggleAutoRead }: {
     setAsking(true);
     const controller = new AbortController();
     request.current = controller;
-    const response = await askKosh(text, lang, facts, token, fetch, controller.signal);
+    const response = await askKosh(text, lang, facts, token, fetch, controller.signal, page);
     if (controller.signal.aborted) return;
     request.current = null;
     setAsking(false);
@@ -158,11 +159,12 @@ function AskContent({ facts, lang, autoRead, toggleAutoRead }: {
     }
   }
   if (error === "signIn") return <p className="ask-kosh-body" role="status">{t.signIn} <Link className="button-link" href="/signin">{t.signInLink}</Link></p>;
-  if (!facts) return <p className="ask-kosh-body" role="status">{t.noFacts}</p>;
 
   const label = (item: AssistantFact) => t.labels[item.key as keyof typeof t.labels] ?? item.label;
-  const used = facts.items.filter(item => answer?.used.includes(item.key)).map(label);
-  const starters = facts.items.slice(0, 3).map(item => t.starter.replace("{label}", label(item)));
+  const used = (facts?.items ?? []).filter(item => answer?.used.includes(item.key)).map(label);
+  const starters = facts
+    ? [...facts.items.slice(0, 2).map(item => t.starter.replace("{label}", label(item))), t.starterPage]
+    : [t.starterPage, t.starterAbout, t.starterPrivacy];
   const tap = (text: string) => { setQuestion(text); void ask(text); };   // one tap asks: no keyboard pops up over the answer on a phone
   return <>
     <div className="ask-kosh-body">
@@ -180,6 +182,9 @@ function AskContent({ facts, lang, autoRead, toggleAutoRead }: {
         {answer && <div className="ask-kosh-answer">
           <p>{answer.answer}</p>
           {!!used.length && <p className="ask-kosh-used"><strong>{t.used}</strong>{used.map(u => <span key={u}>{u}</span>)}</p>}
+          {!!answer.sources?.length && <p className="ask-kosh-used"><strong>{t.fromHelp}</strong>{answer.sources.map(source => source.page && source.page !== page
+            ? <Link key={source.title} href={source.page} onClick={() => document.querySelector<HTMLDialogElement>("dialog.ask-kosh")?.close()}>{source.title}</Link>
+            : <span key={source.title}>{source.title}</span>)}</p>}
           {canSpeak && <button type="button" className="ask-kosh-listen" onClick={() => { setError(null); if (speaking) stopSpeaking(); else speak(answer.answer); }}>{speaking ? t.stop : t.listen}</button>}
         </div>}
       </div>

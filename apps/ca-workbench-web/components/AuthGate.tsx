@@ -6,10 +6,10 @@ import { currentSession } from "../lib/session";
 /** The API enforces roles and tenants; this gate only decides what to show. */
 export function AuthGate({ children }: { children: React.ReactNode }) {
   const path = usePathname(), router = useRouter();
-  const publicPage = path === "/signin" || path === "/signup" || path === "/welcome" || path === "/privacy" || path === "/terms";
+  const publicPage = path === "/signin" || path === "/signup" || path === "/" || path === "/privacy" || path === "/terms";
   const [signedIn, setSignedIn] = useState(false);
   useEffect(() => {
-    const check = () => { const ok = !!currentSession(); setSignedIn(ok); if (!ok && !publicPage) router.replace(path === "/" ? "/welcome" : "/signin"); };
+    const check = () => { const ok = !!currentSession(); setSignedIn(ok); if (!ok && !publicPage) router.replace("/signin"); };
     check();
     window.addEventListener("focus", check);
     return () => window.removeEventListener("focus", check);

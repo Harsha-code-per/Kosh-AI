@@ -25,15 +25,15 @@ export function SignIn() {
       .then(info => { if (mounted.current) setDemo(info.enabled ? { kind: "on", info } : { kind: "off" }); })
       .catch(() => { if (mounted.current) setDemo({ kind: "unreachable" }); });
   }, []);
-  useEffect(() => { if (currentSession()) { router.replace("/"); return; } loadDemo(); }, [router, loadDemo]);
+  useEffect(() => { if (currentSession()) { router.replace("/clients"); return; } loadDemo(); }, [router, loadDemo]);
 
   async function signIn(name: string, secret: string) {
     setBusy(true); setError(""); setMessage("signingIn");
     try {
       const result = await authApi.login(name, secret);
       saveSession(result.token, result.user);
-      router.replace("/");
-      setTimeout(() => { if (mounted.current && location.pathname === "/signin") location.assign("/"); }, 2500);      // belt and braces: if the in-app navigation does not happen, go there the plain way
+      router.replace("/clients");
+      setTimeout(() => { if (mounted.current && location.pathname === "/signin") location.assign("/clients"); }, 2500);      // belt and braces: if the in-app navigation does not happen, go there the plain way
     } catch (e) {
       if (!mounted.current) return;
       setError(e instanceof Error ? e.message : t.signInFailed); setMessage(""); setBusy(false);

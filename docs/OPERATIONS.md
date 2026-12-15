@@ -139,7 +139,7 @@ Every route (`/:path*`) sets:
 `.github/workflows/uptime.yml` runs `python scripts/uptime_check.py` every hour (`cron: "0 * * * *"`) and via manual `workflow_dispatch`. It requires no secrets or sign-in and verifies:
 
 - `GET https://taxsetu-ai.vercel.app/health` returns `200` with `ok: true`, `store: "postgres"`, and `bypass_rls: false`.
-- Public workbench pages (`/welcome`, `/signin`, `/signup`, `/deck/slides.html`) return `200`.
+- Public workbench pages (`/`, `/signin`, `/signup`, `/deck/slides.html`) return `200`.
 - `GET https://taxsetu-ai.vercel.app/api/v1/books` without credentials refuses with `401` or `403`.
 
 Any failure exits `1` and fails the GitHub Actions run so GitHub notifies the repository owner.
@@ -165,7 +165,7 @@ Environment variables (also available as CLI flags `--base-url`, `--api-url`, `-
 
 ### What it covers
 
-1. Public routes (`/welcome`, `/signin`, `/privacy`, `/terms`) render visible `h1` headings with no disallowed console errors.
+1. Public routes (`/`, `/signin`, `/privacy`, `/terms`) render visible `h1` headings with no disallowed console errors.
 2. Demo admin sign-in reaches `/`, renders 24 `nav.side-nav a.side-link` entries in `#app-sidebar`, and displays `Demo Admin`.
 3. Clicking through all 24 sidebar destinations updates `main h1` and keeps `aria-current="page"` on the matching link while recording per-route navigation timings.
 4. `/import` loads the bundled sample files, runs reconciliation to `/reconcile`, verifies the sample counts (`33` exact, `1` near match, `2` differences, `4` missing in 2B, `3` only in GSTR-2B), and confirms `Download results CSV` is present.

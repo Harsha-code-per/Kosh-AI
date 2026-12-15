@@ -576,13 +576,13 @@ async function ensureSignedIn(ctx) {
 
   if (hasSession) {
     const pathname = await ctx.evalJs(() => location.pathname);
-    if (pathname !== "/") {
-      await ctx.navigate(`${ctx.baseUrl}/`);
+    if (pathname !== "/clients") {
+      await ctx.navigate(`${ctx.baseUrl}/clients`);
     }
     await ctx.waitFor(
-      () => document.querySelectorAll("#app-sidebar nav.side-nav a.side-link").length === 24,
+      () => document.querySelectorAll("#app-sidebar nav.side-nav a.side-link").length === 27,
       20_000,
-      "signed-in sidebar with 24 links",
+      "signed-in sidebar with 27 links",
     );
     return;
   }
@@ -590,7 +590,7 @@ async function ensureSignedIn(ctx) {
   await ctx.navigate(`${ctx.baseUrl}/signin`);
   const action = await ctx.waitFor(
     () => {
-      if (location.pathname === "/") return "redirected";
+      if (location.pathname === "/clients") return "redirected";
       const btn = [...document.querySelectorAll("button")].find(
         (b) => !b.disabled && (b.textContent || "").includes("Demo admin"),
       );
@@ -601,15 +601,15 @@ async function ensureSignedIn(ctx) {
       return false;
     },
     25_000,
-    "enabled Demo admin button or redirect to /",
+    "enabled Demo admin button or redirect to /clients",
   );
   if (action === "clicked") {
-    await ctx.waitFor(() => location.pathname === "/", 30_000, "location.pathname === '/' after sign-in");
+    await ctx.waitFor(() => location.pathname === "/clients", 30_000, "location.pathname === '/clients' after sign-in");
   }
   await ctx.waitFor(
     () =>
       Boolean(document.querySelector("#app-sidebar")) &&
-      document.querySelectorAll("#app-sidebar nav.side-nav a.side-link").length === 24 &&
+      document.querySelectorAll("#app-sidebar nav.side-nav a.side-link").length === 27 &&
       (document.querySelector("#app-sidebar .side-user")?.textContent || "").includes("Demo Admin"),
     20_000,
     "sidebar and Demo Admin user card",
@@ -639,7 +639,7 @@ function normalizePath(pathname) {
 
 async function scenarioPublicPages(ctx) {
   await ctx.setViewport("desktop");
-  const pages = ["/welcome", "/signin", "/privacy", "/terms"];
+  const pages = ["/", "/signin", "/privacy", "/terms"];
   for (const route of pages) {
     await ctx.navigate(`${ctx.baseUrl}${route}`);
     await ctx.waitFor(
@@ -675,7 +675,7 @@ async function scenarioDemoSignIn(ctx) {
   await ctx.navigate(`${ctx.baseUrl}/signin`);
 
   await ctx.clickButtonContaining("Demo admin", { timeoutMs: 25_000 });
-  await ctx.waitFor(() => location.pathname === "/", 30_000, "location.pathname === '/'");
+  await ctx.waitFor(() => location.pathname === "/clients", 30_000, "location.pathname === '/clients'");
 
   const info = await ctx.waitFor(
     () => {
@@ -683,11 +683,11 @@ async function scenarioDemoSignIn(ctx) {
       const links = document.querySelectorAll("#app-sidebar nav.side-nav a.side-link");
       const userCard = document.querySelector("#app-sidebar .side-user");
       const userText = (userCard?.textContent || "").replace(/\s+/g, " ").trim();
-      if (!sidebar || links.length !== 24 || !userText.includes("Demo Admin")) return false;
+      if (!sidebar || links.length !== 27 || !userText.includes("Demo Admin")) return false;
       return { count: links.length, userText };
     },
     20_000,
-    "sidebar with 24 nav.side-nav a.side-link entries and Demo Admin user card",
+    "sidebar with 27 nav.side-nav a.side-link entries and Demo Admin user card",
   );
   return `${info.count} sidebar links, user "${info.userText}"`;
 }
@@ -701,7 +701,7 @@ async function scenarioNavigation(ctx) {
       .map((a) => a.getAttribute("href"))
       .filter(Boolean),
   );
-  assert(hrefs.length === 24, `Expected 24 sidebar hrefs, got ${hrefs.length}`);
+  assert(hrefs.length === 27, `Expected 27 sidebar hrefs, got ${hrefs.length}`);
 
   const timings = [];
   for (const href of hrefs) {
@@ -733,7 +733,7 @@ async function scenarioNavigation(ctx) {
         const active = [...document.querySelectorAll('#app-sidebar nav.side-nav a.side-link[aria-current="page"]')];
         if (active.length !== 1) return false;
         const activeHref = active[0].getAttribute("href");
-        const expectedActive = currentPath.startsWith("/clients/") ? "/" : currentPath;
+        const expectedActive = currentPath.startsWith("/clients/") ? "/clients" : currentPath;
         if (activeHref !== expectedActive) return false;
         return heading;
       })()`,
@@ -745,7 +745,7 @@ async function scenarioNavigation(ctx) {
 
   const totalMs = timings.reduce((sum, item) => sum + item.ms, 0);
   const slowest = timings.reduce((best, item) => (item.ms > best.ms ? item : best), timings[0]);
-  return `${timings.length}/24 routes (avg ${Math.round(totalMs / timings.length)} ms, max ${slowest.ms} ms at ${slowest.href})`;
+  return `${timings.length}/27 routes (avg ${Math.round(totalMs / timings.length)} ms, max ${slowest.ms} ms at ${slowest.href})`;
 }
 
 async function scenarioImportAndReconcile(ctx) {
@@ -932,7 +932,7 @@ async function scenarioMobileOverflowAndDrawer(ctx) {
   await ctx.setViewport("mobile");
   try {
     await ensureSignedIn(ctx);
-    await ctx.navigate(`${ctx.baseUrl}/`);
+    await ctx.navigate(`${ctx.baseUrl}/clients`);
     await waitForMainHeading(ctx);
 
     await ctx.waitFor(
@@ -975,7 +975,7 @@ async function scenarioMobileOverflowAndDrawer(ctx) {
         .map((a) => a.getAttribute("href"))
         .filter(Boolean),
     );
-    assert(hrefs.length === 24, `Expected 24 routes on mobile, got ${hrefs.length}`);
+    assert(hrefs.length === 27, `Expected 27 routes on mobile, got ${hrefs.length}`);
 
     const overflows = [];
     for (const href of hrefs) {
@@ -991,7 +991,7 @@ async function scenarioMobileOverflowAndDrawer(ctx) {
     }
     assert(overflows.length === 0, `Horizontal overflow on mobile routes: ${overflows.join(", ")}`);
 
-    return `${hrefs.length}/24 routes within 411px width; mobile drawer opened and closed via Escape`;
+    return `${hrefs.length}/27 routes within 411px width; mobile drawer opened and closed via Escape`;
   } finally {
     await ctx.setViewport("desktop", { ignoreSignal: true });
   }

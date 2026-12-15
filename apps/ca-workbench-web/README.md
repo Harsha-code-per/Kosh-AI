@@ -26,7 +26,7 @@ Browser requests go to same-origin `/api/...`. Next.js rewrites them to the gate
 
 ## Routes
 
-`/welcome` is the public landing page and `/signin` the entry to the workbench. After sign-in, the sidebar groups 24 destinations: clients and GSTR-2B matching, compliance (calendar, notices, MSME 45-day payments), cash (forecast, invoice discounting), Books from a notebook, the Tally Assistant, and insights (owner view, impact model, audit trail). `/owner/approve` is the owner's phone screen for approving one bill.
+`/` is the public landing page and `/signin` the entry to the workbench. After sign-in you land on `/clients`, and the sidebar groups 27 destinations: clients and GSTR-2B matching, compliance (calendar, notices, MSME 45-day payments), cash (forecast, invoice discounting), Books from a notebook, the Tally Assistant, and insights (owner view, impact model, audit trail). `/owner/approve` is the owner's phone screen for approving one bill.
 
 ## Rules this code keeps
 

@@ -29,7 +29,7 @@ export function LegalDocument({
     <article className={styles.doc}>
       <nav className={styles.crumbs} aria-label="Legal navigation">
         <Link href="/signin">← Back to sign in</Link>
-        <Link href="/welcome">Welcome</Link>
+        <Link href="/">Welcome</Link>
         <Link href={siblingHref}>{siblingLabel}</Link>
       </nav>
 

@@ -268,6 +268,9 @@ On 10 December 2026 an AI-assisted read of every row corrected these meaning err
 | notices | GST notices | GST नोटिस | GST ನೋಟಿಸ್ | | |
 | cashForecast | Cash forecast | नकदी पूर्वानुमान | ನಗದು ಮುನ್ನೋಟ | | |
 | discounting | Invoice discounting | बिल डिस्काउंटिंग | ಇನ್ವಾಯ್ಸ್ ಡಿಸ್ಕೌಂಟಿಂಗ್ | | |
+| loanReadiness | Loan readiness | ऋण तैयारी | ಸಾಲ ಸಿದ್ಧತೆ | | |
+| schemes | Government schemes | सरकारी योजनाएँ | ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು | | |
+| filingGuide | Filing guide | रिटर्न भरने की गाइड | ರಿಟರ್ನ್ ಸಲ್ಲಿಕೆ ಮಾರ್ಗದರ್ಶಿ | | |
 | deadlines | Deadlines | अंतिम तिथियाँ | ಕೊನೆಯ ದಿನಾಂಕಗಳು | | |
 | msmePayments | MSME payments | MSME भुगतान | MSME ಪಾವತಿಗಳು | | |
 | vendorRisk | Vendor risk | आपूर्तिकर्ता जोखिम | ಪೂರೈಕೆದಾರ ಅಪಾಯ | | |
@@ -301,9 +304,6 @@ On 10 December 2026 an AI-assisted read of every row corrected these meaning err
 | noCommands | No matching pages | कोई पन्ना नहीं मिला | ಹೊಂದುವ ಪುಟಗಳಿಲ್ಲ | | |
 | changeSearch | Clear search | खोज हटाएँ | ಹುಡುಕಾಟ ಅಳಿಸಿ | | |
 | results | Matching pages | मिलते पन्ने | ಹೊಂದುವ ಪುಟಗಳು | | |
-| darkTheme | Dark theme | गहरा रंग | ಗಾಢ ಬಣ್ಣ | | |
-| lightTheme | Light theme | हल्का रंग | ತಿಳಿ ಬಣ್ಣ | | |
-| theme | Colour theme | रंग थीम | ಬಣ್ಣದ ಥೀಮ್ | | |
 | dataTable | View data table | आँकड़ों की तालिका देखें | ದತ್ತಾಂಶ ಕೋಷ್ಟಕ ನೋಡಿ | | |
 | item | Item | मद | ವಿಷಯ | | |
 | value | Value | मान | ಮೌಲ್ಯ | | |
@@ -347,7 +347,11 @@ On 10 December 2026 an AI-assisted read of every row corrected these meaning err
 | title | Ask Kosh | Kosh से पूछें | Kosh ಅನ್ನು ಕೇಳಿ | | |
 | close | Close | बंद करें | ಮುಚ್ಚಿ | | |
 | topic | Answering from: {topic} | जवाब का आधार: {topic} | ಉತ್ತರದ ಆಧಾರ: {topic} | | |
-| noFacts | There are no figures to explain here yet. Open a client or load your books to ask about those figures. | यहाँ अभी समझाने के लिए कोई आँकड़े नहीं हैं। सवाल पूछने के लिए किसी ग्राहक का रिकॉर्ड या अपनी बही खोलें। | ವಿವರಿಸಲು ಇಲ್ಲಿ ಇನ್ನೂ ಅಂಕಿಅಂಶಗಳಿಲ್ಲ. ಪ್ರಶ್ನೆ ಕೇಳಲು ಗ್ರಾಹಕರ ದಾಖಲೆ ಅಥವಾ ನಿಮ್ಮ ಲೆಕ್ಕಪುಸ್ತಕವನ್ನು ತೆರೆಯಿರಿ. | | |
+| topicHelp | Answering from: Kosh AI help and this screen | जवाब का आधार: Kosh AI सहायता और यह स्क्रीन | ಉತ್ತರದ ಆಧಾರ: Kosh AI ಸಹಾಯ ಮತ್ತು ಈ ಪರದೆ | | |
+| fromHelp | From Kosh AI help | Kosh AI सहायता से | Kosh AI ಸಹಾಯದಿಂದ | | |
+| starterPage | What can I do on this page? | इस पेज पर मैं क्या कर सकता हूँ? | ಈ ಪುಟದಲ್ಲಿ ನಾನು ಏನು ಮಾಡಬಹುದು? | | |
+| starterAbout | What does Kosh AI do? | Kosh AI क्या करता है? | Kosh AI ಏನು ಮಾಡುತ್ತದೆ? | | |
+| starterPrivacy | Is my data safe? | क्या मेरा डेटा सुरक्षित है? | ನನ್ನ ಡೇಟಾ ಸುರಕ್ಷಿತವೇ? | | |
 | question | Your question | आपका सवाल | ನಿಮ್ಮ ಪ್ರಶ್ನೆ | | |
 | starters | Suggested questions | सुझाए गए सवाल | ಸೂಚಿಸಿದ ಪ್ರಶ್ನೆಗಳು | | |
 | starter | {label}? | {label} क्या है? | {label} ಏನು? | | |
@@ -375,7 +379,7 @@ On 10 December 2026 an AI-assisted read of every row corrected these meaning err
 | timeout | The answer took too long. Try again. | जवाब आने में बहुत देर लगी। फिर कोशिश करें। | ಉತ್ತರಕ್ಕೆ ಹೆಚ್ಚು ಸಮಯ ಹಿಡಿಯಿತು. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. | | |
 | unavailable | An answer is unavailable right now. Try again. | अभी जवाब उपलब्ध नहीं है। फिर कोशिश करें। | ಸದ್ಯಕ್ಕೆ ಉತ್ತರ ಲಭ್ಯವಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. | | |
 | used | Figures used | इस्तेमाल किए गए आँकड़े | ಬಳಸಿದ ಅಂಕಿಅಂಶಗಳು | | |
-| footer | Answers come only from the figures on this screen. Not tax advice. Kosh AI never files. | जवाब सिर्फ़ इस स्क्रीन के आँकड़ों पर आधारित हैं। ये टैक्स की सलाह नहीं हैं। Kosh AI कभी रिटर्न नहीं भरता। | ಉತ್ತರಗಳು ಈ ಪರದೆಯ ಅಂಕಿಅಂಶಗಳನ್ನು ಮಾತ್ರ ಆಧರಿಸಿವೆ. ಇದು ತೆರಿಗೆ ಸಲಹೆಯಲ್ಲ. Kosh AI ಎಂದಿಗೂ ರಿಟರ್ನ್ ಸಲ್ಲಿಸುವುದಿಲ್ಲ. | | |
+| footer | Answers come only from this screen and the Kosh AI help. Not tax advice. Kosh AI never files. | जवाब सिर्फ़ इस स्क्रीन और Kosh AI सहायता पर आधारित हैं। ये टैक्स की सलाह नहीं हैं। Kosh AI कभी रिटर्न नहीं भरता। | ಉತ್ತರಗಳು ಈ ಪರದೆ ಮತ್ತು Kosh AI ಸಹಾಯವನ್ನು ಮಾತ್ರ ಆಧರಿಸಿವೆ. ಇದು ತೆರಿಗೆ ಸಲಹೆಯಲ್ಲ. Kosh AI ಎಂದಿಗೂ ರಿಟರ್ನ್ ಸಲ್ಲಿಸುವುದಿಲ್ಲ. | | |
 | topics.owner | GST status · generated demo data | GST की स्थिति · बनाया गया डेमो डेटा | GST ಸ್ಥಿತಿ · ಸೃಷ್ಟಿಸಿದ ಡೆಮೊ ದತ್ತಾಂಶ | | |
 | topics.books | Books results | बही के नतीजे | ಲೆಕ್ಕಪುಸ್ತಕದ ಫಲಿತಾಂಶ | | |
 | topics.client | Client record · generated demo data | ग्राहक का रिकॉर्ड · बनाया गया डेमो डेटा | ಗ್ರಾಹಕರ ದಾಖಲೆ · ಸೃಷ್ಟಿಸಿದ ಡೆಮೊ ದತ್ತಾಂಶ | | |

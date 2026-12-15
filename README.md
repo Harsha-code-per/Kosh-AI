@@ -12,7 +12,7 @@ Multi-client workbench for the CA · trilingual explanations for the owner · hu
 ![money](https://img.shields.io/badge/money-Decimal%20only-0b6b57)
 ![filing](https://img.shields.io/badge/filing-simulated-b60205)
 
-<p align="center"><a href="https://kosh-ai-app.vercel.app/welcome"><b>Open the live app: https://kosh-ai-app.vercel.app/welcome</b></a><br>Public, no Vercel account needed. On the sign-in page, click <b>Demo admin: sign in with one click</b>.</p>
+<p align="center"><a href="https://kosh-ai-app.vercel.app"><b>Open the live app: https://kosh-ai-app.vercel.app</b></a><br>Public, no Vercel account needed. On the sign-in page, click <b>Demo admin: sign in with one click</b>.</p>
 
 </div>
 
@@ -520,7 +520,7 @@ For real customers, leave `TAXSETU_DEMO_LOGIN` unset and provision username-and-
 | Python · 1,097 passed locally on 14 December 2026 | Statutory and accounting arithmetic, agents and MCP boundaries, simulated approval, API flows, Postgres isolation and audit integrity, and bridge validation |
 | Workbench · 177 tests | UI logic across the workbench, including money formatting, XML escaping, compliance and cash calculations, owner mobile bill approval, and Ask Kosh |
 
-CI runs the database tests against a Postgres service container. The [production smoke script](scripts/demo_smoke.py) covers the hosted API and workbench. Mobile Lighthouse reports for `/welcome` and `/signin` run on workbench PRs. On 10 December `/welcome` and `/owner` scored 100 for accessibility, best practices and SEO, and a headless sweep of all 31 routes at desktop and phone widths found no layout or accessibility failures ([QA record](docs/LANDING_QA.md)).
+CI runs the database tests against a Postgres service container. The [production smoke script](scripts/demo_smoke.py) covers the hosted API and workbench. Mobile Lighthouse reports for `/` and `/signin` run on workbench PRs. On 10 December the landing page and `/owner` scored 100 for accessibility, best practices and SEO, and a headless sweep of all 31 routes at desktop and phone widths found no layout or accessibility failures ([QA record](docs/LANDING_QA.md)).
 
 CI installs the `ocr` extra so the reader tests run on Linux. Masking is covered by [`tests/agents/test_privacy.py`](tests/agents/test_privacy.py). Run [`scripts/bill_accuracy.py`](scripts/bill_accuracy.py) with `--dir` pointing to a copy of the bills folder. The script writes `report.json` into that folder.
 
@@ -681,7 +681,7 @@ Entry for GAVS Tech4Bharat, theme MSME Finance and Compliance, problem 3.1 (*Mic
 | Can the owner understand the figures and draft | Plain-language cards, the explainer agent and grounded Ask Kosh |
 | What is it worth | `/impact`: a model built only from the brief's figures (15 to 20 hours a month, 1,500 to 3,000 rupees per filing); **a model, not a measured result** |
 
-A public landing page lives at `/welcome` (a short ledger film, English/Hindi/Kannada, light theme; see the [design direction](docs/DESIGN.md) and [`docs/LANDING_QA.md`](docs/LANDING_QA.md)). The [presentation deck](apps/ca-workbench-web/public/deck/slides.html) has its screenshots and diagrams alongside it.
+The public landing page lives at `/` (a short ledger film, English/Hindi/Kannada, light theme; see the [design direction](docs/DESIGN.md) and [`docs/LANDING_QA.md`](docs/LANDING_QA.md)). The [presentation deck](apps/ca-workbench-web/public/deck/slides.html) has its screenshots and diagrams alongside it.
 
 The November 2026 research context includes deferred buyer deductions on late micro and small supplier payments (Income-tax Act s.43B(h), MSMED Act s.15), missing input tax credit and short notice reply windows (GST DRC-01C), and overdue receivables. The Union Budget 2026–27 TReDS mandate for CPSE buyers is market context. See the [compliance rules and boundaries](docs/COMPLIANCE.md), [notice reply routes](docs/NOTICES.md) and [cash assumptions](docs/CASH.md).
 

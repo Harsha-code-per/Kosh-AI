@@ -35,7 +35,7 @@ function OwnerContent({ lang, setLang }: { lang: Lang; setLang: (lang: Lang) => 
       setSpeaking(id); window.speechSynthesis.speak(u);
     } catch { setSpeaking(""); setFailed({ id, text }); }
   }
-  if (!c) return <section className="owner panel empty" lang={lang}><h1>{ownerTitle(lang)}</h1><p>{t.emptyOwner}</p><Link className="button-link primary" href="/">{t.clients}</Link></section>;
+  if (!c) return <section className="owner panel empty" lang={lang}><h1>{ownerTitle(lang)}</h1><p>{t.emptyOwner}</p><Link className="button-link primary" href="/clients">{t.clients}</Link></section>;
   const cards = ownerCards(c, lang, today);
   const approveText = OWNER_APPROVAL[lang];
   return <section className="owner" lang={lang}>

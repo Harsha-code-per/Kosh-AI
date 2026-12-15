@@ -20,7 +20,7 @@ function SandboxNotice({ path }: { path: string }) {
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const [collapsed, setCollapsed] = useState(false);
-  if (path === "/welcome" || path === "/signin" || path === "/signup") return <>{children}</>;
+  if (path === "/" || path === "/signin" || path === "/signup") return <>{children}</>;
   return <AssistantProvider>
     <a className="skip-link" href="#main">Skip to content</a>
     <div className="app" data-collapsed={collapsed}>

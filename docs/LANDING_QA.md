@@ -1,6 +1,6 @@
 # Landing page quality record
 
-The public landing page is `/welcome` (`apps/ca-workbench-web/components/landing`). Design rules: [DESIGN.md](DESIGN.md).
+The public landing page is `/` (`apps/ca-workbench-web/components/landing`). Design rules: [DESIGN.md](DESIGN.md).
 
 ## Current build (10 Dec 2026)
 
@@ -8,7 +8,7 @@ The public landing page is `/welcome` (`apps/ca-workbench-web/components/landing
 
 **Film.** One H.264 file, 1.7 MB, `preload="auto"`, muted and inline, with a Pause/Play button. The three story captions under it follow the film. It is replaced by its last frame under `prefers-reduced-motion`, Data Saver or a 2G/3G connection. The earlier build drew 220 WebP frames (8.9 MB, 220 requests) onto a canvas from scroll position with GSAP and Lenis; both libraries are removed.
 
-**Size.** `next build`: `/welcome` 9.15 kB page JavaScript, 116 kB first load.
+**Size.** `next build`: `/` 9.15 kB page JavaScript, 116 kB first load.
 
 **Lighthouse (v13, mobile, local dev server):** accessibility 100, best practices 100, SEO 100, 0 failed audits. Same result on `/owner`. Performance needs a production build on a fixed runner; the PR workflow (`.github/workflows/lighthouse.yml`) reports it.
 

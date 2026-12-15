@@ -1,4 +1,4 @@
-"""Read-only explanations of the facts supplied by the current screen."""
+"""Read-only answers from the figures on the current screen and from the Kosh AI help (help.md)."""
 import re
 import unicodedata
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP, localcontext
@@ -8,6 +8,8 @@ from fastapi import Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator
 
 from taxsetu_agents import claude_llm
+
+from . import help_kb
 
 ASK_PATH = "/api/v1/assistant/ask"
 MODEL_CALLS_PER_HOUR = 30
@@ -58,6 +60,16 @@ COPY = {
            "ಈ ಪರದೆಯಲ್ಲಿರುವ ಮಾಹಿತಿಯಿಂದ ಮಾತ್ರ ನಾನು ಉತ್ತರಿಸಬಲ್ಲೆ. ನೀವು ಇವುಗಳ ಬಗ್ಗೆ ಕೇಳಬಹುದು − {labels}.",
            "ಈ ಕೆಲಸವನ್ನು ಒಬ್ಬ ವ್ಯಕ್ತಿ ಮಾಡಬೇಕು. Kosh AI ಎಂದಿಗೂ ರಿಟರ್ನ್ ಸಲ್ಲಿಸುವುದಿಲ್ಲ ಮತ್ತು ಈ ಪರದೆಯ ಅಂಕಿಅಂಶಗಳನ್ನು ವಿವರಿಸಬಹುದು.",
            "ಈ ಅಂಕಿಅಂಶಗಳು ನೀವು ನೋಡುತ್ತಿರುವ ಪರದೆಯಿಂದ ಬಂದಿವೆ ಮತ್ತು ಇವು ತೆರಿಗೆ ಸಲಹೆಯಲ್ಲ."),
+}
+
+# Help answers: the lead for an answer quoted from the help without a model, and the reply when neither the screen nor the help covers a question.
+HELP_COPY = {
+    "en": ("From the Kosh AI help:",
+           "That isn’t covered by the Kosh AI help or the figures on this screen, so I won’t guess. Ask what this page does, or about GST, books, Tally or cash in Kosh AI."),
+    "hi": ("Kosh AI सहायता से (अंग्रेज़ी में):",
+           "यह Kosh AI सहायता या इस स्क्रीन के आंकड़ों में नहीं है, इसलिए मैं अनुमान नहीं लगाऊँगा। पूछें कि यह पेज क्या करता है, या Kosh AI में GST, बही, Tally या नकदी के बारे में।"),
+    "kn": ("Kosh AI ಸಹಾಯದಿಂದ (ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ):",
+           "ಇದು Kosh AI ಸಹಾಯದಲ್ಲಿ ಅಥವಾ ಈ ಪರದೆಯ ಅಂಕಿಅಂಶಗಳಲ್ಲಿ ಇಲ್ಲ, ಆದ್ದರಿಂದ ನಾನು ಊಹಿಸುವುದಿಲ್ಲ. ಈ ಪುಟ ಏನು ಮಾಡುತ್ತದೆ ಎಂದು ಕೇಳಿ, ಅಥವಾ Kosh AI ನಲ್ಲಿ GST, ಲೆಕ್ಕ, Tally ಅಥವಾ ನಗದು ಬಗ್ಗೆ ಕೇಳಿ."),
 }
 
 ACTION = re.compile(r"\b(?:file|pay|submit|change|delete)\b")
@@ -118,7 +130,8 @@ class ScreenFacts(BaseModel):
 class AskIn(BaseModel):
     question: str = Field(min_length=1, max_length=500)
     locale: Locale
-    facts: ScreenFacts
+    facts: ScreenFacts | None = None      # pages without figures still get answers from the help
+    page: str | None = Field(default=None, max_length=80, pattern=r"^/[a-z0-9/-]*$")
 
     @field_validator("question")
     @classmethod
@@ -126,11 +139,17 @@ class AskIn(BaseModel):
         return clean(value, 500)
 
 
+class HelpSource(BaseModel):
+    title: str
+    page: str | None = None
+
+
 class AskOut(BaseModel):
     answer: str
     used: list[str]
     source: Literal["rules", "model"]
     provider: str | None = None
+    sources: list[HelpSource] | None = None
     grounded: Literal[True] = True
 
 
@@ -239,11 +258,67 @@ def validate_answer(answer: str, facts: list[Fact]) -> list[str] | None:
     ))
 
 
+def validate_help(answer: str, sections: list, facts: list[Fact]) -> list[str] | None:
+    """Every number in a help answer must be in the retrieved help or a screen figure; returns the screen figures cited."""
+    if not isinstance(answer, str) or not answer.strip() or len(answer) > 700:
+        return None
+    allowed = {abs(decimal_token(match)) for section in sections for match in numbers(f"{section.title} {section.body}")}
+    fact_numbers = [{abs(decimal_token(match)) for match in numbers(str(fact.value))} for fact in facts]
+    cited = []
+    for match in numbers(answer):
+        amount = abs(decimal_token(match))
+        hits = [fact.key for fact, values in zip(facts, fact_numbers) if amount in values]
+        if not hits and amount not in allowed:
+            return None
+        cited += hits
+    return list(dict.fromkeys(cited))
+
+
+def help_sources(sections: list) -> list[HelpSource]:
+    return [HelpSource(title=s.title, page=None if s.page == "*" or s.page.endswith("/") else s.page) for s in sections]
+
+
+def help_reply(body: AskIn, sections: list, claims: dict, llm_getter, budget) -> AskOut:
+    lead = HELP_COPY[body.locale][0]
+    fallback = AskOut(answer=f"{lead}\n{help_kb.excerpt(sections[0])}", used=[], source="rules", sources=help_sources(sections[:1]))
+    facts = body.facts.items if body.facts else []
+    try:
+        llm = (llm_getter or claude_llm.llm_from_env)()
+        if llm is None or not hasattr(llm, "help_answer"):
+            return fallback
+        budget.charge(claims["tenant_id"], "assistant", MODEL_CALLS_PER_HOUR)
+        screen = {"topic": body.facts.topic, "items": model_facts(facts)} if body.facts else None
+        raw = llm.help_answer(body.question, [{"title": s.title, "text": s.body} for s in sections], screen, body.locale)
+        answer = clean(raw, 700).strip() if isinstance(raw, str) and len(raw) <= 700 else ""
+        used = validate_help(answer, sections, facts)
+        if used is not None:
+            return AskOut(answer=answer, used=used, source="model", provider=getattr(llm, "response_provider", None),
+                          sources=help_sources(sections))
+    except HTTPException:
+        raise
+    except Exception:
+        pass
+    return fallback
+
+
 def mount(app, need, llm_getter=None, *, budget):
     @app.post(ASK_PATH, response_model=AskOut, response_model_exclude_none=True, tags=["assistant"])
     def ask(body: AskIn, claims: dict = Depends(need("OWNER", "CA", "CLERK"))):
-        fallback = rules_answer(body)
-        if fallback.answer == COPY[body.locale][2]:
+        if body.facts is None:
+            question = normalize(body.question)
+            if ACTION.match(ACTION_PREFIX.sub("", question, count=1)) or ACTION_PHRASE.search(question):
+                return AskOut(answer=COPY[body.locale][2], used=[], source="rules")
+            fallback = None
+        else:
+            fallback = rules_answer(body)
+            if fallback.answer == COPY[body.locale][2]:
+                return fallback
+        if fallback is None or not fallback.used:
+            sections = help_kb.index().search(body.question, body.page)
+            if sections:
+                return help_reply(body, sections, claims, llm_getter, budget)
+            if fallback is None:
+                return AskOut(answer=HELP_COPY[body.locale][1], used=[], source="rules")
             return fallback
         try:
             llm = (llm_getter or claude_llm.llm_from_env)()

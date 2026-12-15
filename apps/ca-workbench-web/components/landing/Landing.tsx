@@ -107,7 +107,7 @@ export function Landing() {
 
       <header className={scrolled ? "kw-nav kw-nav-scrolled" : "kw-nav"}>
         <div className="kw-nav-in">
-          <Link className="kw-brand" href="/welcome" aria-label={t.homeLabel}><KMark /><span>Kosh AI</span></Link>
+          <Link className="kw-brand" href="/" aria-label={t.homeLabel}><KMark /><span>Kosh AI</span></Link>
           <nav className="kw-links" aria-label={t.navLabel}>
             {links.map(l => <a key={l.href} href={l.href}>{l.label}</a>)}
             <a href={REPO} rel="noopener noreferrer">{t.code}</a>

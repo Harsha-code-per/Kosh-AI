@@ -2,7 +2,7 @@ import type { Lang } from "./ownerText.ts";
 
 // Hindi and Kannada drafts are included in the native-speaker review export.
 const en = {
-  title: "Ask Kosh", close: "Close", topic: "Answering from: {topic}", noFacts: "There are no figures to explain here yet. Open a client or load your books to ask about those figures.",
+  title: "Ask Kosh", close: "Close", topic: "Answering from: {topic}", topicHelp: "Answering from: Kosh AI help and this screen", fromHelp: "From Kosh AI help", starterPage: "What can I do on this page?", starterAbout: "What does Kosh AI do?", starterPrivacy: "Is my data safe?",
   question: "Your question", starters: "Suggested questions", starter: "{label}?", send: "Send", asking: "Reading the figures…",
   mic: "Speak", micStop: "Stop recording", listening: "Listening…", micUnsupported: "Voice input is unavailable in this browser or language.",
   micPermission: "Allow microphone access in your browser to speak your question.", noSpeech: "No speech heard. Try speaking again or type your question.",
@@ -13,7 +13,7 @@ const en = {
   invalid: "Ask a question of up to 500 characters about the figures shown.", rateLimited: "Too many questions. Wait a moment and try again.",
   network: "Couldn’t reach Kosh AI. Check your connection and try again.", timeout: "The answer took too long. Try again.",
   unavailable: "An answer is unavailable right now. Try again.", used: "Figures used",
-  footer: "Answers come only from the figures on this screen. Not tax advice. Kosh AI never files.",
+  footer: "Answers come only from this screen and the Kosh AI help. Not tax advice. Kosh AI never files.",
   topics: { owner: "GST status · generated demo data", books: "Books results", client: "Client record · generated demo data", matrix: "Visible Matrix clients · generated demo data" },
   labels: {
     tax_payable: "Tax payable", due_date: "GST due date", days_left: "Days left to file", days_overdue: "Days since the GST due date", missing_bills: "Missing supplier bills", mismatched_bills: "Mismatched bills",
@@ -30,7 +30,7 @@ type Copy = typeof en;
 export const ASSISTANT: Record<Lang, Copy> = {
   en,
   hi: {
-    title: "Kosh से पूछें", close: "बंद करें", topic: "जवाब का आधार: {topic}", noFacts: "यहाँ अभी समझाने के लिए कोई आँकड़े नहीं हैं। सवाल पूछने के लिए किसी ग्राहक का रिकॉर्ड या अपनी बही खोलें।",
+    title: "Kosh से पूछें", close: "बंद करें", topic: "जवाब का आधार: {topic}", topicHelp: "जवाब का आधार: Kosh AI सहायता और यह स्क्रीन", fromHelp: "Kosh AI सहायता से", starterPage: "इस पेज पर मैं क्या कर सकता हूँ?", starterAbout: "Kosh AI क्या करता है?", starterPrivacy: "क्या मेरा डेटा सुरक्षित है?",
     question: "आपका सवाल", starters: "सुझाए गए सवाल", starter: "{label} क्या है?", send: "भेजें", asking: "आँकड़े देख रहे हैं…",
     mic: "बोलें", micStop: "रिकॉर्डिंग रोकें", listening: "सुन रहे हैं…", micUnsupported: "इस ब्राउज़र या भाषा में बोलकर सवाल पूछने की सुविधा उपलब्ध नहीं है।",
     micPermission: "बोलकर सवाल पूछने के लिए ब्राउज़र में माइक्रोफ़ोन की अनुमति दें।", noSpeech: "कोई आवाज़ सुनाई नहीं दी। फिर बोलें या सवाल टाइप करें।",
@@ -41,7 +41,7 @@ export const ASSISTANT: Record<Lang, Copy> = {
     invalid: "दिखाए गए आँकड़ों पर अधिकतम 500 अक्षरों का सवाल पूछें।", rateLimited: "बहुत सारे सवाल भेजे गए हैं। थोड़ी देर बाद फिर कोशिश करें।",
     network: "Kosh AI से संपर्क नहीं हो सका। इंटरनेट जाँचें और फिर कोशिश करें।", timeout: "जवाब आने में बहुत देर लगी। फिर कोशिश करें।",
     unavailable: "अभी जवाब उपलब्ध नहीं है। फिर कोशिश करें।", used: "इस्तेमाल किए गए आँकड़े",
-    footer: "जवाब सिर्फ़ इस स्क्रीन के आँकड़ों पर आधारित हैं। ये टैक्स की सलाह नहीं हैं। Kosh AI कभी रिटर्न नहीं भरता।",
+    footer: "जवाब सिर्फ़ इस स्क्रीन और Kosh AI सहायता पर आधारित हैं। ये टैक्स की सलाह नहीं हैं। Kosh AI कभी रिटर्न नहीं भरता।",
     topics: { owner: "GST की स्थिति · बनाया गया डेमो डेटा", books: "बही के नतीजे", client: "ग्राहक का रिकॉर्ड · बनाया गया डेमो डेटा", matrix: "दिख रहे ग्राहक · बनाया गया डेमो डेटा" },
     labels: {
       tax_payable: "देय टैक्स", due_date: "GST की आख़िरी तारीख़", days_left: "रिटर्न भरने के लिए बचे दिन", days_overdue: "GST की आख़िरी तारीख़ से बीते दिन", missing_bills: "गायब सप्लायर बिल", mismatched_bills: "मेल न खाने वाले बिल",
@@ -54,7 +54,7 @@ export const ASSISTANT: Record<Lang, Copy> = {
     },
   },
   kn: {
-    title: "Kosh ಅನ್ನು ಕೇಳಿ", close: "ಮುಚ್ಚಿ", topic: "ಉತ್ತರದ ಆಧಾರ: {topic}", noFacts: "ವಿವರಿಸಲು ಇಲ್ಲಿ ಇನ್ನೂ ಅಂಕಿಅಂಶಗಳಿಲ್ಲ. ಪ್ರಶ್ನೆ ಕೇಳಲು ಗ್ರಾಹಕರ ದಾಖಲೆ ಅಥವಾ ನಿಮ್ಮ ಲೆಕ್ಕಪುಸ್ತಕವನ್ನು ತೆರೆಯಿರಿ.",
+    title: "Kosh ಅನ್ನು ಕೇಳಿ", close: "ಮುಚ್ಚಿ", topic: "ಉತ್ತರದ ಆಧಾರ: {topic}", topicHelp: "ಉತ್ತರದ ಆಧಾರ: Kosh AI ಸಹಾಯ ಮತ್ತು ಈ ಪರದೆ", fromHelp: "Kosh AI ಸಹಾಯದಿಂದ", starterPage: "ಈ ಪುಟದಲ್ಲಿ ನಾನು ಏನು ಮಾಡಬಹುದು?", starterAbout: "Kosh AI ಏನು ಮಾಡುತ್ತದೆ?", starterPrivacy: "ನನ್ನ ಡೇಟಾ ಸುರಕ್ಷಿತವೇ?",
     question: "ನಿಮ್ಮ ಪ್ರಶ್ನೆ", starters: "ಸೂಚಿಸಿದ ಪ್ರಶ್ನೆಗಳು", starter: "{label} ಏನು?", send: "ಕಳುಹಿಸಿ", asking: "ಅಂಕಿಅಂಶಗಳನ್ನು ನೋಡುತ್ತಿದ್ದೇವೆ…",
     mic: "ಮಾತನಾಡಿ", micStop: "ರೆಕಾರ್ಡಿಂಗ್ ನಿಲ್ಲಿಸಿ", listening: "ಆಲಿಸುತ್ತಿದ್ದೇವೆ…", micUnsupported: "ಈ ಬ್ರೌಸರ್ ಅಥವಾ ಭಾಷೆಯಲ್ಲಿ ಧ್ವನಿ ಮೂಲಕ ಪ್ರಶ್ನೆ ಕೇಳಲು ಸಾಧ್ಯವಿಲ್ಲ.",
     micPermission: "ಮಾತನಾಡಲು ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಮೈಕ್ರೊಫೋನ್‌ಗೆ ಅನುಮತಿ ನೀಡಿ.", noSpeech: "ಮಾತು ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೆ ಮಾತನಾಡಿ ಅಥವಾ ಪ್ರಶ್ನೆಯನ್ನು ಟೈಪ್ ಮಾಡಿ.",
@@ -65,7 +65,7 @@ export const ASSISTANT: Record<Lang, Copy> = {
     invalid: "ತೋರಿಸಿರುವ ಅಂಕಿಅಂಶಗಳ ಕುರಿತು 500 ಅಕ್ಷರಗಳ ಒಳಗೆ ಪ್ರಶ್ನೆ ಕೇಳಿ.", rateLimited: "ಹಲವು ಪ್ರಶ್ನೆಗಳನ್ನು ಕಳುಹಿಸಲಾಗಿದೆ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
     network: "Kosh AI ಸಂಪರ್ಕಿಸಲು ಆಗಲಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.", timeout: "ಉತ್ತರಕ್ಕೆ ಹೆಚ್ಚು ಸಮಯ ಹಿಡಿಯಿತು. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
     unavailable: "ಸದ್ಯಕ್ಕೆ ಉತ್ತರ ಲಭ್ಯವಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.", used: "ಬಳಸಿದ ಅಂಕಿಅಂಶಗಳು",
-    footer: "ಉತ್ತರಗಳು ಈ ಪರದೆಯ ಅಂಕಿಅಂಶಗಳನ್ನು ಮಾತ್ರ ಆಧರಿಸಿವೆ. ಇದು ತೆರಿಗೆ ಸಲಹೆಯಲ್ಲ. Kosh AI ಎಂದಿಗೂ ರಿಟರ್ನ್ ಸಲ್ಲಿಸುವುದಿಲ್ಲ.",
+    footer: "ಉತ್ತರಗಳು ಈ ಪರದೆ ಮತ್ತು Kosh AI ಸಹಾಯವನ್ನು ಮಾತ್ರ ಆಧರಿಸಿವೆ. ಇದು ತೆರಿಗೆ ಸಲಹೆಯಲ್ಲ. Kosh AI ಎಂದಿಗೂ ರಿಟರ್ನ್ ಸಲ್ಲಿಸುವುದಿಲ್ಲ.",
     topics: { owner: "GST ಸ್ಥಿತಿ · ಸೃಷ್ಟಿಸಿದ ಡೆಮೊ ದತ್ತಾಂಶ", books: "ಲೆಕ್ಕಪುಸ್ತಕದ ಫಲಿತಾಂಶ", client: "ಗ್ರಾಹಕರ ದಾಖಲೆ · ಸೃಷ್ಟಿಸಿದ ಡೆಮೊ ದತ್ತಾಂಶ", matrix: "ಕಾಣಿಸುವ ಗ್ರಾಹಕರು · ಸೃಷ್ಟಿಸಿದ ಡೆಮೊ ದತ್ತಾಂಶ" },
     labels: {
       tax_payable: "ಪಾವತಿಸಬೇಕಾದ ತೆರಿಗೆ", due_date: "GST ಕೊನೆಯ ದಿನಾಂಕ", days_left: "ರಿಟರ್ನ್ ಸಲ್ಲಿಸಲು ಉಳಿದ ದಿನಗಳು", days_overdue: "GST ಕೊನೆಯ ದಿನಾಂಕದಿಂದ ಕಳೆದ ದಿನಗಳು", missing_bills: "ಕಾಣದ ಪೂರೈಕೆದಾರರ ಬಿಲ್‌ಗಳು", mismatched_bills: "ಹೊಂದಿಕೆಯಾಗದ ಬಿಲ್‌ಗಳು",

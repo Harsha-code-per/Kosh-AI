@@ -120,7 +120,7 @@ export function AppSidebar({ collapsed, onCollapsed }: { collapsed: boolean; onC
     <style>{`:root{--f-display:${display.style.fontFamily};--f-text:${text.style.fontFamily};--f-hi:${hi.style.fontFamily};--f-kn:${kn.style.fontFamily}}`}</style>
     <div className="mobilebar">
       <button ref={menuButton} type="button" className="mobilebar-menu" aria-label={t.menuOpen} aria-expanded={open} aria-controls="app-sidebar" onClick={() => setOpen(true)}><MenuIcon /></button>
-      <Link className="brand" href="/"><BrandMark /><span className="brand-name">Kosh AI</span></Link>
+      <Link className="brand" href="/clients"><BrandMark /><span className="brand-name">Kosh AI</span></Link>
     </div>
     {open && <button type="button" className="side-scrim" aria-label={t.menuClose} tabIndex={-1} onClick={() => setOpen(false)} />}
     <aside id="app-sidebar" ref={panel} className="sidebar" data-open={open} data-slim={slim} inert={hidden} aria-label={`Kosh AI · ${t.brandNote}`}
@@ -133,7 +133,7 @@ export function AppSidebar({ collapsed, onCollapsed }: { collapsed: boolean; onC
           </button>
         ) : (
           <>
-            <Link className="brand" href="/" aria-label="Kosh AI">
+            <Link className="brand" href="/clients" aria-label="Kosh AI">
               <BrandMark />
               <span className="side-label brand-stack"><span className="brand-name">Kosh AI</span><span className="brand-note">{t.brandNote}</span></span>
             </Link>

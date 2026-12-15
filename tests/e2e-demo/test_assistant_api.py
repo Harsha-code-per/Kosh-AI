@@ -251,3 +251,66 @@ def test_hindi_file_it_request_is_refused():
 
     out = assistant.rules_answer(assistant.AskIn(question="मेरी रिटर्न फाइल कर दो", locale="hi", facts=_facts()))
     assert out.used == [] and out.answer == assistant.COPY["hi"][2]
+
+
+# The Kosh AI help (help.md): answers on pages without figures, and refusals outside it.
+def help_body(question, page=None, locale="en"):
+    return {"question": question, "locale": locale, **({"page": page} if page else {})}
+
+
+@pytest.mark.parametrize("question, page, title", [
+    ("What does this page do?", "/tally/approvals", "Tally approvals"),
+    ("How do I import GSTR-2B?", "/clients", "Importing your data"),
+    ("What is ITC?", None, "Input tax credit (ITC)"),
+    ("टैली में एंट्री कैसे करें?", None, "Tally Assistant: entries in plain words"),
+    ("ಜಿಎಸ್ಟಿ ಎಂದರೇನು", None, "What GST is"),
+    ("loan kaise milega", None, "Loan readiness"),
+])
+def test_help_is_found_in_every_language(question, page, title):
+    assert title in [s.title for s in assistant.help_kb.index().search(question, page)]
+
+
+@pytest.mark.parametrize("question", ["Who won the cricket match?", "What is the capital of France?", "write me a poem", "how much is bitcoin"])
+def test_questions_outside_kosh_get_no_help(client, question):
+    out = client.post(PATH, headers=token(), json=help_body(question)).json()
+    assert out == {"answer": assistant.HELP_COPY["en"][1], "used": [], "source": "rules", "grounded": True}
+
+
+def test_help_without_a_model_quotes_the_help(client):
+    out = client.post(PATH, headers=token(), json=help_body("What does this page do?", "/tally/approvals")).json()
+    assert out["source"] == "rules" and out["answer"].startswith("From the Kosh AI help:")
+    assert "Approvals is where you review entries" in out["answer"]
+    assert out["sources"] == [{"title": "Tally approvals", "page": "/tally/approvals"}]
+
+
+def test_help_model_answer_is_kept_only_when_its_numbers_are_in_the_help(client, monkeypatch):
+    replies = iter(["Pay an MSME supplier within 45 days, or 15 days without a written agreement.",
+                    "Pay an MSME supplier within 30 days."])
+    monkeypatch.setattr(claude_llm, "llm_from_env",
+                        lambda: SimpleNamespace(response_provider="lyzr", help_answer=lambda *args: next(replies)))
+    body = help_body("What is the 45 day rule for MSME?")
+    out = client.post(PATH, headers=token(), json=body).json()
+    assert out["source"] == "model" and "45 days" in out["answer"] and out["sources"][0]["title"].startswith("MSME 45-day")
+    invented = client.post(PATH, headers=token(), json=body).json()
+    assert invented["source"] == "rules" and "30 days" not in invented["answer"]
+
+
+def test_help_question_on_a_page_with_figures_still_uses_the_help(client, body):
+    out = client.post(PATH, headers=token(), json=dict(body, question="How do I connect Tally?")).json()
+    assert out["sources"][0]["title"] == "Connecting Tally (the bridge)"
+
+
+def test_action_requests_without_figures_are_refused(client, monkeypatch):
+    monkeypatch.setattr(claude_llm, "llm_from_env", lambda: pytest.fail("no model for actions"))
+    out = client.post(PATH, headers=token(), json=help_body("Please file my return")).json()
+    assert out["answer"] == assistant.COPY["en"][2]
+
+
+def test_page_must_be_a_plain_path(client):
+    assert client.post(PATH, headers=token(), json=help_body("help", "https://evil.example")).status_code == 422
+
+
+def test_every_help_section_has_a_body_and_valid_page():
+    sections = assistant.help_kb.index().sections
+    assert len(sections) >= 30 and len({s.title for s in sections}) == len(sections)
+    assert all(s.body and (s.page == "*" or s.page.startswith("/")) for s in sections)

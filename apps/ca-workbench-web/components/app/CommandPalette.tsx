@@ -15,7 +15,7 @@ export function CommandPalette({ lang = "en", variant = "bar", slim = false }: {
   const [query, setQuery] = useState(""), [active, setActive] = useState(0);
   const commands: Command[] = [
     ...NAV_GROUPS.flatMap(group => group.items.map(item => ({ href: item.href, label: t[item.id], keywords: t[group.id] }))),
-    ...clients.slice(0, 5).map(c => ({ href: `/clients/${c.id}`, label: c.businessName, keywords: `${c.id} ${c.gstin} ${t.client}` })), { href: "/welcome", label: t.welcome },
+    ...clients.slice(0, 5).map(c => ({ href: `/clients/${c.id}`, label: c.businessName, keywords: `${c.id} ${c.gstin} ${t.client}` })), { href: "/", label: t.welcome },
   ];
   const matches = fuzzyFilter(commands, query);
   function open() {

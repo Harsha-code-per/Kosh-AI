@@ -2,12 +2,21 @@
 
 `POST /api/v1/assistant/ask` explains facts supplied by the screen the user is viewing. Send `Authorization: Bearer <token>` with an OWNER, CA, or CLERK token.
 
+It works on every workbench page. It answers in this order:
+
+1. **Screen figures:** when the page sends `facts` and the question names one of them, the answer comes from those figures, as described below.
+2. **Kosh AI help:** otherwise it searches [`help.md`](../apps/api-gateway/taxsetu_api/help.md), the knowledge base, with plain-Python BM25 keyword search in [`help_kb.py`](../apps/api-gateway/taxsetu_api/help_kb.py). There is no embedding service or extra cost. The optional `page` field (for example `"/tally/approvals"`) ranks that page's section first, and "What can I do on this page?" returns it directly. The model gets the top three sections plus any screen figures. Its answer is kept only if every number in it appears in those sections or figures; otherwise, or with no model, the reply quotes the top section. Each answer lists its `sources` (section title and page).
+3. **Outside Kosh AI:** if most of the question's words never appear in the help, the reply says it isn't covered and does not guess.
+
+To teach Ask Kosh something, add or edit a `## ` section in `help.md`. Each section has a `page:` line and a `keys:` line; put Hindi, Kannada and Hinglish search words in `keys:`. Write only what the app does or shows, in plain words, with no API paths or settings. `tests/e2e-demo/test_assistant_api.py` checks that sample questions in all three languages find the right section.
+
 ## Contract
 
 ```json
 {
   "question": "How much GST is due?",
   "locale": "en",
+  "page": "/compliance/calendar",
   "facts": {
     "topic": "GST reconciliation",
     "items": [
@@ -21,6 +30,8 @@
 | --- | --- |
 | `question` | String, 1–500 characters |
 | `locale` | `en`, `hi`, or `kn` |
+| `page` | Optional. The workbench path, up to 80 characters of `a-z`, `0-9`, `/` and `-` |
+| `facts` | Optional. Leave it out on pages with no figures |
 | `facts.topic` | String, up to 60 characters |
 | `facts.items` | 1–60 items |
 | `item.key` | String, up to 40 characters |

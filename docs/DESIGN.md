@@ -123,7 +123,7 @@ New dependencies only: `gsap`, `lenis`, one chart library. Commit after each pha
 
 ## Questions for you (`ASK`)
 
-1. **Route:** today `/` is the signed-in CA workbench behind the sign-in gate. Should the public landing take `/` and the workbench move to `/clients`, or should the landing live at `/welcome` and leave `/` alone?
+1. **Route (decided 15 December 2026):** the public landing page is `/` and the client workbench is `/clients`.
 2. **Media:** A, B or C above (I recommend C)?
 3. **Accent:** vermilion `#BC3A22` as the single accent, or do you want to keep the current green?
 4. **Other previous looks to avoid**, and the **demo length** / deadline.

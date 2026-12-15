@@ -46,9 +46,9 @@ def test_evaluate_health_passes_only_for_postgres_non_bypass_and_ok_true():
 
 
 def test_evaluate_page_and_auth_refusal():
-    assert uptime_check.evaluate_page(Probe("page", "https://web/welcome", 200)).passed is True
-    assert uptime_check.evaluate_page(Probe("page", "https://web/welcome", 404)).passed is False
-    assert uptime_check.evaluate_page(Probe("page", "https://web/welcome", None, error="dns failed")).passed is False
+    assert uptime_check.evaluate_page(Probe("page", "https://web/", 200)).passed is True
+    assert uptime_check.evaluate_page(Probe("page", "https://web/", 404)).passed is False
+    assert uptime_check.evaluate_page(Probe("page", "https://web/", None, error="dns failed")).passed is False
 
     assert uptime_check.evaluate_auth_refusal(Probe("books", "https://api/api/v1/books", 401)).passed is True
     assert uptime_check.evaluate_auth_refusal(Probe("books", "https://api/api/v1/books", 403)).passed is True
@@ -59,7 +59,7 @@ def test_evaluate_page_and_auth_refusal():
 
 def test_evaluate_results_and_cli_collect_all_failures(capsys):
     pages = [
-        Probe("Workbench /welcome", "https://web/welcome", 200),
+        Probe("Workbench /", "https://web/", 200),
         Probe("Workbench /signin", "https://web/signin", 500),
     ]
     summary = uptime_check.evaluate_results(
@@ -77,7 +77,7 @@ def test_evaluate_results_and_cli_collect_all_failures(capsys):
 
     responses = {
         "https://api.example/health": _health(200, {"ok": True, "store": "postgres", "bypass_rls": False}),
-        "https://web.example/welcome": Probe("w", "https://web.example/welcome", 200),
+        "https://web.example/": Probe("w", "https://web.example/", 200),
         "https://web.example/signin": Probe("s", "https://web.example/signin", 200),
         "https://web.example/signup": Probe("u", "https://web.example/signup", 200),
         "https://web.example/deck/slides.html": Probe("d", "https://web.example/deck/slides.html", 200),
