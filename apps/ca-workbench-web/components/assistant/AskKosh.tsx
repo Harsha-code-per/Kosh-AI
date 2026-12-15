@@ -12,6 +12,25 @@ import "./assistant.css";
 
 const preference = "kosh-assistant-read-aloud";
 
+/** Speech bubble holding two ledger lines, with the Kosh mark's red dot: "ask about these figures". */
+export function AskKoshIcon({ size = 22 }: { size?: number }) {
+  return <svg className="ask-kosh-icon" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d="M5 4.5h11.5A3.5 3.5 0 0 1 20 8v6a3.5 3.5 0 0 1-3.5 3.5H10l-4.2 3.2c-.5.4-1.3 0-1.3-.6v-2.7A3.5 3.5 0 0 1 1.5 14V8A3.5 3.5 0 0 1 5 4.5Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+    <path d="M6 9.5h7M6 13h4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    <circle cx="19.5" cy="4.5" r="3.2" fill="#BC3A22" stroke="var(--ask-dot-ring, #F4EEE1)" strokeWidth="1.4" />
+  </svg>;
+}
+const SendIcon = () => <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+const MicIcon = () => <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>;
+const StopIcon = () => <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" /></svg>;
+const CloseIcon = () => <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>;
+
+function topicLine(facts: AssistantFacts, lang: Lang) {
+  const t = ASSISTANT[lang];
+  const key = (Object.keys(ASSISTANT.en.topics) as (keyof typeof t.topics)[]).find(k => ASSISTANT.en.topics[k] === facts.topic);
+  return t.topic.replace("{topic}", key ? t.topics[key] : facts.topic);
+}
+
 export function AskKosh() {
   const facts = usePublishedFacts(), { lang } = useWorkbenchLanguage(), t = ASSISTANT[lang];
   const dialog = useRef<HTMLDialogElement>(null);
@@ -30,15 +49,16 @@ export function AskKosh() {
     if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
   }
   return <>
-    <div className="ask-kosh-launch" lang={lang}><button className="primary" type="button" aria-haspopup="dialog" aria-controls={id} onClick={() => {
+    <div className="ask-kosh-launch" lang={lang}><button type="button" aria-haspopup="dialog" aria-controls={id} onClick={() => {
       dialog.current?.showModal();
       setOpen(true);
-    }}>{t.title}</button></div>
+    }}><AskKoshIcon /><span>{t.title}</span></button></div>
     <dialog className="ask-kosh" id={id} ref={dialog} lang={lang} aria-labelledby={`${id}-heading`} onClose={() => setOpen(false)} onKeyDown={trapFocus}>
-      <div className="ask-kosh-heading">
-        <h2 id={`${id}-heading`}>{t.title}</h2>
-        <button type="button" onClick={() => dialog.current?.close()}>{t.close}</button>
-      </div>
+      <header className="ask-kosh-heading">
+        <span className="ask-kosh-badge"><AskKoshIcon size={24} /></span>
+        <div className="ask-kosh-titles"><h2 id={`${id}-heading`}>{t.title}</h2>{facts && <p className="ask-kosh-topic">{topicLine(facts, lang)}</p>}</div>
+        <button type="button" className="ask-kosh-close" aria-label={t.close} title={t.close} onClick={() => dialog.current?.close()}><CloseIcon /></button>
+      </header>
       {open && <AskContent key={lang + JSON.stringify(facts)} {...{ facts, lang, autoRead, toggleAutoRead }} />}
       <p className="ask-kosh-note">{t.footer}</p>
     </dialog>
@@ -55,6 +75,7 @@ function AskContent({ facts, lang, autoRead, toggleAutoRead }: {
   const utterance = useRef<SpeechSynthesisUtterance | null>(null);
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState<AssistantAnswer | null>(null);
+  const [asked, setAsked] = useState("");
   const [error, setError] = useState<AskError | ReturnType<typeof recognitionError> | "speechFailed" | null>(() => currentSession() ? null : "signIn");
   const [speaking, setSpeaking] = useState(false), [recording, setRecording] = useState(false), [asking, setAsking] = useState(false);
   const [voice, setVoice] = useState<SpeechSynthesisVoice>();
@@ -119,6 +140,7 @@ function AskContent({ facts, lang, autoRead, toggleAutoRead }: {
     const token = currentSession()?.token;
     stopSpeaking();
     setAnswer(null);
+    setAsked(text);
     if (!token) { setError("signIn"); return; }
     setError(null);
     setAsking(true);
@@ -131,55 +153,59 @@ function AskContent({ facts, lang, autoRead, toggleAutoRead }: {
     if ("error" in response) setError(response.error);
     else {
       setAnswer(response.result);
+      setQuestion("");
       readOnArrival.current?.(response.result.answer);
     }
   }
-  if (error === "signIn") return <p role="status">{t.signIn} <Link className="button-link" href="/signin">{t.signInLink}</Link></p>;
-  if (!facts) return <p role="status">{t.noFacts}</p>;
+  if (error === "signIn") return <p className="ask-kosh-body" role="status">{t.signIn} <Link className="button-link" href="/signin">{t.signInLink}</Link></p>;
+  if (!facts) return <p className="ask-kosh-body" role="status">{t.noFacts}</p>;
 
-  const topic = (Object.keys(ASSISTANT.en.topics) as (keyof typeof t.topics)[]).find(key => ASSISTANT.en.topics[key] === facts.topic);
   const label = (item: AssistantFact) => t.labels[item.key as keyof typeof t.labels] ?? item.label;
   const used = facts.items.filter(item => answer?.used.includes(item.key)).map(label);
+  const starters = facts.items.slice(0, 3).map(item => t.starter.replace("{label}", label(item)));
+  const tap = (text: string) => { setQuestion(text); void ask(text); };   // one tap asks: no keyboard pops up over the answer on a phone
   return <>
-    <p className="ask-kosh-topic">{t.topic.replace("{topic}", topic ? t.topics[topic] : facts.topic)}</p>
-    <div className="ask-kosh-actions ask-kosh-starters" role="group" aria-label={t.starters}>
-      {facts.items.slice(0, 3).map(item => <button key={item.key} type="button" disabled={asking || recording} onClick={() => {
-        const text = t.starter.replace("{label}", label(item));
-        setQuestion(text);
-        void ask(text);        // one tap asks: no keyboard pops up over the answer on a phone
-      }}>{t.starter.replace("{label}", label(item))}</button>)}
+    <div className="ask-kosh-body">
+      {!asked && <div className="ask-kosh-starters" role="group" aria-label={t.starters}>
+        <p className="ask-kosh-starters-title" aria-hidden="true">{t.starters}</p>
+        {starters.map(text => <button key={text} type="button" disabled={asking || recording} onClick={() => tap(text)}><span>{text}</span><SendIcon /></button>)}
+      </div>}
+      {asked && <p className="ask-kosh-mine">{asked}</p>}
+      <div role="status" aria-live="polite">
+        {asking && <p className="ask-kosh-thinking"><span className="ask-kosh-dots" aria-hidden="true"><i /><i /><i /></span>{t.asking}</p>}
+        {recording && <p className="ask-kosh-thinking">{t.listening}</p>}
+        {error && <p className="ask-kosh-error">{t[error]}</p>}
+      </div>
+      <div aria-live="polite">
+        {answer && <div className="ask-kosh-answer">
+          <p>{answer.answer}</p>
+          {!!used.length && <p className="ask-kosh-used"><strong>{t.used}</strong>{used.map(u => <span key={u}>{u}</span>)}</p>}
+          {canSpeak && <button type="button" className="ask-kosh-listen" onClick={() => { setError(null); if (speaking) stopSpeaking(); else speak(answer.answer); }}>{speaking ? t.stop : t.listen}</button>}
+        </div>}
+      </div>
+      {asked && !asking && <div className="ask-kosh-more" role="group" aria-label={t.starters}>
+        {starters.filter(text => text !== asked).map(text => <button key={text} type="button" disabled={recording} onClick={() => tap(text)}>{text}</button>)}
+      </div>}
     </div>
-    <form onSubmit={submit}>
-      <label htmlFor={id}>{t.question}</label>
-      <input type="text" ref={input} id={id} value={question} maxLength={500} readOnly={recording || asking} onChange={event => {
+    <form className="ask-kosh-composer" onSubmit={submit}>
+      <label htmlFor={id} className="sr-only">{t.question}</label>
+      <input type="text" ref={input} id={id} value={question} maxLength={500} placeholder={t.question} autoComplete="off" readOnly={recording || asking} onChange={event => {
         stopSpeaking();
         setQuestion(event.target.value);
       }} />
-      <div className="ask-kosh-actions">
-        {micAvailable && <button type="button" onClick={record} disabled={asking}>{recording ? t.micStop : t.mic}</button>}
-        <button className="primary" type="submit" disabled={!question.trim() || asking || recording}>{t.send}</button>
-      </div>
+      {micAvailable && <button type="button" className="ask-kosh-mic" data-recording={recording} aria-label={recording ? t.micStop : t.mic} title={recording ? t.micStop : t.mic} onClick={record} disabled={asking}>{recording ? <StopIcon /> : <MicIcon />}</button>}
+      <button className="ask-kosh-send" type="submit" aria-label={t.send} title={t.send} disabled={!question.trim() || asking || recording}><SendIcon /></button>
     </form>
-    {!micAvailable && <p className="ask-kosh-help">{t.micUnsupported}</p>}
-    <div role="status" aria-live="polite">
-      {recording && <p>{t.listening}</p>}
-      {asking && <p>{t.asking}</p>}
-      {error && <p className="ask-kosh-error">{t[error]}</p>}
+    <div className="ask-kosh-foot">
+      <label className="ask-kosh-read">
+        <input type="checkbox" role="switch" checked={autoRead} disabled={!canSpeak} onChange={event => {
+          toggleAutoRead(event.target.checked);
+          if (!event.target.checked) stopSpeaking();
+        }} />
+        {t.autoRead}
+      </label>
+      {!micAvailable && <p className="ask-kosh-help">{t.micUnsupported}</p>}
+      {!canSpeak && <p className="ask-kosh-help">{speechAvailable ? t.noVoice : t.speechUnavailable}</p>}
     </div>
-    <div aria-live="polite">
-      {answer && <div className="ask-kosh-answer">
-        <p>{answer.answer}</p>
-        {!!used.length && <p className="ask-kosh-help"><strong>{t.used}</strong> · {used.join(", ")}</p>}
-      </div>}
-    </div>
-    {answer && canSpeak && <button type="button" onClick={() => { setError(null); if (speaking) stopSpeaking(); else speak(answer.answer); }}>{speaking ? t.stop : t.listen}</button>}
-    <label className="ask-kosh-read">
-      <input type="checkbox" checked={autoRead} disabled={!canSpeak} onChange={event => {
-        toggleAutoRead(event.target.checked);
-        if (!event.target.checked) stopSpeaking();
-      }} />
-      {t.autoRead}
-    </label>
-    {!canSpeak && <p className="ask-kosh-help">{speechAvailable ? t.noVoice : t.speechUnavailable}</p>}
   </>;
 }

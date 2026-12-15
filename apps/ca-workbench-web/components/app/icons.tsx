@@ -11,8 +11,6 @@ export const TallyIcon = () => <Icon><path d="M5 2.75h10v14.5l-2.5-1.5-2.5 1.5-2
 export const OwnerIcon = () => <Icon><path d="M3 8.25 4.4 3.75h11.2L17 8.25" /><path d="M3 8.25a2.33 2.33 0 0 0 4.67 0 2.33 2.33 0 0 0 4.66 0 2.33 2.33 0 0 0 4.67 0" /><path d="M4.25 10.5v6.75h11.5V10.5M8.25 17.25v-3.5h3.5v3.5" /></Icon>;
 export const ImpactIcon = () => <Icon><path d="M3 16.5h14" /><path d="M5.25 16.5V10.5M10 16.5V4.5M14.75 16.5V8" /></Icon>;
 export const SearchIcon = () => <Icon><circle cx="9" cy="9" r="5.25" /><path d="m13 13 3.75 3.75" /></Icon>;
-export const SunIcon = () => <Icon><circle cx="10" cy="10" r="3.25" /><path d="M10 2.5v1.75M10 15.75v1.75M2.5 10h1.75M15.75 10h1.75M4.7 4.7l1.25 1.25M14.05 14.05l1.25 1.25M4.7 15.3l1.25-1.25M14.05 5.95l1.25-1.25" /></Icon>;
-export const MoonIcon = () => <Icon><path d="M16.25 11.6A6.5 6.5 0 0 1 8.4 3.75a6.5 6.5 0 1 0 7.85 7.85Z" /></Icon>;
 export const SignOutIcon = () => <Icon><path d="M8 3.5H5.25A1.75 1.75 0 0 0 3.5 5.25v9.5c0 .97.78 1.75 1.75 1.75H8" /><path d="M12.5 6.5 16 10l-3.5 3.5M16 10H8" /></Icon>;
 export const BrandMark = () => (
   <svg className="brand-svg" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false">

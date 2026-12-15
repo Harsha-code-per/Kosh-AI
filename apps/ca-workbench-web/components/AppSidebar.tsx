@@ -9,8 +9,8 @@ import { useWorkbenchLanguage } from "../lib/assistantContext";
 import { WORKBENCH } from "../lib/workbenchText";
 import { CommandPalette } from "./app/CommandPalette";
 import {
-  ArchiveIcon, BankIcon, BellIcon, BooksIcon, BrandMark, CalendarIcon, CheckIcon, ChevronIcon, ClockIcon, CloseIcon, DashboardIcon, FileIcon, HistoryIcon, ImpactIcon, ListIcon, MatchIcon, MenuIcon, MoonIcon,
-  OwnerIcon, PercentIcon, PieIcon, PlugIcon, ScaleIcon, ShieldIcon, SidebarIcon, SignOutIcon, SlidersIcon, StampIcon, SunIcon, TallyIcon, TrendIcon, UploadIcon, VendorIcon,
+  ArchiveIcon, BankIcon, BellIcon, BooksIcon, BrandMark, CalendarIcon, CheckIcon, ChevronIcon, ClockIcon, CloseIcon, DashboardIcon, FileIcon, HistoryIcon, ImpactIcon, ListIcon, MatchIcon, MenuIcon,
+  OwnerIcon, PercentIcon, PieIcon, PlugIcon, ScaleIcon, ShieldIcon, SidebarIcon, SignOutIcon, SlidersIcon, StampIcon, TallyIcon, TrendIcon, UploadIcon, VendorIcon,
 } from "./app/icons";
 
 const display = Fraunces({ subsets: ["latin"], variable: "--f-display", axes: ["opsz", "SOFT"], display: "swap" });
@@ -33,7 +33,6 @@ const PHONE = "(max-width: 900px)";
 export function AppSidebar({ collapsed, onCollapsed }: { collapsed: boolean; onCollapsed: (value: boolean) => void }) {
   const path = usePathname(), router = useRouter(), { lang } = useWorkbenchLanguage(), t = WORKBENCH[lang];
   const [user, setUser] = useState<SessionUser | null>(null);
-  const [dark, setDark] = useState(false);
   const [phone, setPhone] = useState(false), [open, setOpen] = useState(false);
   const [closed, setClosed] = useState<GroupId[]>([]);
   const [tip, setTip] = useState<{ label: string; top: number } | null>(null);
@@ -55,9 +54,6 @@ export function AppSidebar({ collapsed, onCollapsed }: { collapsed: boolean; onC
   }
 
   useEffect(() => {
-    let saved = false;
-    try { saved = localStorage.getItem("kosh-theme") === "dark"; } catch {}
-    setDark(saved); document.documentElement.dataset.theme = saved ? "dark" : "light";
     const local = typeof localStorage === "undefined" ? undefined : localStorage;
     onCollapsed(readCollapsed(local)); setClosed(readClosedGroups(local));
     const query = window.matchMedia(PHONE), sync = () => setPhone(query.matches);
@@ -98,10 +94,6 @@ export function AppSidebar({ collapsed, onCollapsed }: { collapsed: boolean; onC
     panel.current?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ block: "nearest" });
   }, [path, closed, collapsed]);
 
-  function toggleTheme() {
-    const next = !dark; setDark(next); document.documentElement.dataset.theme = next ? "dark" : "light";
-    try { localStorage.setItem("kosh-theme", next ? "dark" : "light"); } catch {}
-  }
   function toggleCollapsed() { cancelFlyoutClose(); setFlyout(null); onCollapsed(!collapsed); writeCollapsed(typeof localStorage === "undefined" ? undefined : localStorage, !collapsed); setTip(null); }
   function toggleGroup(id: GroupId) {
     setClosed(prev => {
@@ -114,7 +106,6 @@ export function AppSidebar({ collapsed, onCollapsed }: { collapsed: boolean; onC
 
   const slim = collapsed && !phone;          // the drawer on a phone always shows labels
   const hidden = phone && !open;             // an off-screen drawer must not be reachable by keyboard or screen reader
-  const themeLabel = dark ? t.lightTheme : t.darkTheme;
   const tipFor = (label: string) => (slim ? label : undefined);
   // One floating label for the rail, positioned from the hovered or focused control, so a scrolling list can never clip it.
   function showTip(target: EventTarget | null) {
@@ -181,7 +172,6 @@ export function AppSidebar({ collapsed, onCollapsed }: { collapsed: boolean; onC
       })}</nav>}
       <div className="side-foot">
         <CommandPalette lang={lang} variant="side" slim={slim} />
-        <button type="button" className="side-link side-action" aria-label={`${t.theme}: ${themeLabel}`} aria-pressed={dark} data-tip={tipFor(themeLabel)} onClick={toggleTheme}>{dark ? <SunIcon /> : <MoonIcon />}<span className="side-label">{themeLabel}</span></button>
         {user && <div className="side-user">
           <span className="side-avatar" aria-hidden="true">{initials(user.name)}</span>
           <span className="side-label side-who"><strong>{user.name}</strong><small>{[user.role, user.demo ? t.demoTag : ""].filter(Boolean).join(" · ")}</small></span>

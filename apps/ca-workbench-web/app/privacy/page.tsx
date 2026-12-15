@@ -17,7 +17,7 @@ const SECTIONS: readonly LegalSection[] = [
     bullets: [
       "Demo data: generated sample clients, bills, and workspace figures used in the evaluation and sandbox views.",
       "Files read in the browser: CSV bank statements, notebook files, and bill text or images you open are read in your browser tab and sent to the API only when you submit them for parsing, conversion, extraction, or saving.",
-      "Session data in the browser tab: when you sign in, your session token and user profile are kept in browser tab storage (sessionStorage), alongside UI preferences such as language, theme, and sidebar state in localStorage.",
+      "Session data in the browser tab: when you sign in, your session token and user profile are kept in browser tab storage (sessionStorage), alongside UI preferences such as language and sidebar state in localStorage.",
       "Postgres tenant data for signed-in users: account credentials (username, display name, role, and salted scrypt password hash), saved books and entries, staged Tally batches, learned payee aliases, Tally bridge records, and sealed GST portal session state when configured, isolated per tenant with PostgreSQL row-level security.",
       "Audit log: an append-only, hash-chained log of significant tenant events (such as account creation, reconciliation runs, books updates, Tally approvals, and simulated filing approvals).",
     ],

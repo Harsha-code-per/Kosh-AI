@@ -4,7 +4,7 @@
 @media print {
   @page { margin: 14mm; }
 
-  :root, :root[data-theme="dark"] {
+  :root {
     color-scheme: light;
     --ground: #fff;
     --surface: #fff;
