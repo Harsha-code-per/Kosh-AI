@@ -11,6 +11,8 @@ import { COMPLIANCE, fillCompliance } from "../../../lib/complianceText";
 import { downloadIcs } from "../../../lib/export/downloadIcs";
 import { displayDate, StatusChip } from "../presentation";
 import { LateFeeCalculator } from "./LateFeeCalculator";
+import { BarChart } from "../../../components/app/charts";
+import { WORKBENCH } from "../../../lib/workbenchText";
 
 /** Today's date in India (YYYY-MM-DD). Statutory due dates are rule-based, so the calendar runs on the real clock. */
 const indiaToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -24,7 +26,7 @@ function windowFor(asOf: string) {
 type Batch = "all" | "Monthly" | "QRMP";
 
 export default function CalendarPage() {
-  const { lang } = useWorkbenchLanguage(), t = COMPLIANCE[lang];
+  const { lang } = useWorkbenchLanguage(), t = COMPLIANCE[lang], w = WORKBENCH[lang];
   // Prerendered with the demo date, then moved to today's date on the reader's device.
   const [asOf, setAsOf] = useState(DEMO_AS_OF);
   const [month, setMonth] = useState(DEMO_AS_OF.slice(0, 7));
@@ -95,6 +97,13 @@ export default function CalendarPage() {
       {([[t.week, week, t.weeklyWindow], [t.overdue, overdue, t.monthOverdue], [t.next30, next30, t.rollingWindow]] as const)
         .map(([label, count, note], i) => <div className={`tile tile-${i}`} key={label}><span>{label}</span><strong>{count}</strong><small>{note}</small></div>)}
     </section>
+    <div className="charts-grid charts-single">
+      <BarChart lang={lang} title={w.chartDeadlines} unit={w.unitFilings} data={Array.from({ length: 6 }, (_, offset) => {
+        const key = addMonths(asOf, offset).slice(0, 7);
+        return { label: new Date(`${key}-01T00:00:00Z`).toLocaleDateString(lang === "en" ? "en-IN" : `${lang}-IN`, { month: "short", year: "2-digit", timeZone: "UTC" }),
+          value: upcomingDeadlines.filter(entry => entry.date.startsWith(key)).reduce((sum, entry) => sum + entry.clients.length, 0), highlight: key === month };
+      })} />
+    </div>
     <a className="button-link compliance-calculator-link" href="#late-fee-heading">{t.calculator}</a>
     <div className="compliance-calendar-grid">
     <section className="panel" aria-labelledby="agenda-heading">

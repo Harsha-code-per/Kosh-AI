@@ -1,4 +1,6 @@
 "use client";
+import { HorizontalBarChart } from "../../components/app/charts";
+import { WORKBENCH } from "../../lib/workbenchText";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useWorkbenchLanguage } from "../../lib/assistantContext";
@@ -147,6 +149,10 @@ export function AuditTrail() {
           </span></strong></div>
         <div className="tile tile-2"><span>{t.last}</span><strong className="amount">{last ? date.format(last) : "—"}</strong></div>
       </section>
+      {audit.events.length > 0 && <div className="charts-grid charts-single">
+        <HorizontalBarChart lang={lang} title={WORKBENCH[lang].chartAudit} unit={WORKBENCH[lang].unitEvents} data={[...Map.groupBy(audit.events, event => event.action)]
+          .map(([action, items]) => ({ label: action.charAt(0) + action.slice(1).toLowerCase().replaceAll("_", " "), value: items.length })).sort((a, b) => b.value - a.value).slice(0, 8)} />
+      </div>}
       <section className="panel" aria-labelledby="audit-timeline">
         <div className="panel-heading"><h2 id="audit-timeline">{t.timeline}</h2></div>
         <div className="toolbar">

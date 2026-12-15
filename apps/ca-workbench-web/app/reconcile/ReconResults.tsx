@@ -16,18 +16,23 @@ import { VENDOR_TEXT } from "../../lib/vendorText";
 import { InvoiceTable } from "../import/InvoiceTable";
 import styles from "../import/import.module.css";
 import { SupplierReminder } from "./SupplierReminder";
+import { HorizontalBarChart, StackedBarChart, type Tone } from "../../components/app/charts";
+import { WORKBENCH } from "../../lib/workbenchText";
 
 const pageSize = 25;
 const chips = {
   EXACT: ["success", "✓"], FUZZY: ["neutral", "≈"], MISMATCH: ["warning", "!"], MISSING_2B: ["warning", "×"],
 };
 const statuses = Object.keys(chips) as InvoiceStatus[];
+const statusTone: Record<InvoiceStatus, Tone> = { EXACT: "good", FUZZY: "good", MISMATCH: "watch", MISSING_2B: "risk" };
+const topAtRisk = (items: { name: string; atRiskPaise: number }[]) => items.filter(item => item.atRiskPaise > 0)
+  .sort((a, b) => b.atRiskPaise - a.atRiskPaise).slice(0, 6).map((item, i) => ({ label: item.name, value: Math.round(item.atRiskPaise / 100), highlight: i === 0 }));
 const decimal = (paise?: number) => paise === undefined ? undefined : decimalPaise(paise);
 
 export function ReconResults() {
   const { result, ready, memoryOnly, plan, workspace } = useImportRun();
   const { lang } = useWorkbenchLanguage();
-  const t = IMPORT_TEXT[lang], v = VENDOR_TEXT[lang];
+  const t = IMPORT_TEXT[lang], v = VENDOR_TEXT[lang], w = WORKBENCH[lang];
   const heading = useRef<HTMLHeadingElement>(null);
   const draftField = useRef<HTMLTextAreaElement>(null);
   const [search, setSearch] = useState("");
@@ -84,6 +89,10 @@ export function ReconResults() {
           <div className={`tile tile-${index}`} key={label}><span>{label}</span><strong className={index >= 4 ? "amount" : undefined}>{value}</strong>
             {index === 0 && <small>{v.EXACT} {counts.EXACT} · {v.FUZZY} {counts.FUZZY}</small>}</div>)}
       </section>
+      <div className="charts-grid">
+        <StackedBarChart lang={lang} title={w.chartReconStatus} unit={w.invoiceCount} data={statuses.map(value => ({ label: v[value], value: counts[value], tone: statusTone[value] }))} />
+        {result.suppliers.some(supplier => supplier.atRiskPaise > 0) && <HorizontalBarChart lang={lang} title={w.chartTopRisk} unit={w.unitRupees} data={topAtRisk(result.suppliers)} />}
+      </div>
       {!!plan?.quality.warnings.itcUnavailable && <p className={styles.notice}>{t.unavailableItc} <strong>{plan.quality.warnings.itcUnavailable}</strong> · {t.itcNote}</p>}
       <section className="panel" aria-labelledby="recon-invoices">
         <div className="panel-heading"><h2 id="recon-invoices">{t.results}</h2>

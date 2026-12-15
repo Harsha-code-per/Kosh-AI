@@ -7,7 +7,9 @@ import { useAssistantFacts, useWorkbenchLanguage } from "../../../lib/assistantC
 import type { AssistantFacts } from "../../../lib/assistantFacts";
 import { addMonths, financialYearEnd } from "../../../lib/compliance/dates";
 import { DEMO_AS_OF, demoInvoices, type SupplierInvoice } from "../../../lib/compliance/demoData";
-import { msme43bh } from "../../../lib/compliance/msme43bh";
+import { msme43bh, type MsmeStatus } from "../../../lib/compliance/msme43bh";
+import { HorizontalBarChart, StackedBarChart, type Tone } from "../../../components/app/charts";
+import { WORKBENCH } from "../../../lib/workbenchText";
 import { COMPLIANCE_RULES } from "../../../lib/compliance/rules";
 import { COMPLIANCE, fillCompliance } from "../../../lib/complianceText";
 import { decimalPaise, formatMoney } from "../../../lib/money";
@@ -25,8 +27,11 @@ function validRate(rate: string) {
   try { return paise(rate) <= 10_000n; } catch { return false; }
 }
 
+const statusTone: Partial<Record<MsmeStatus, Tone>> = { paidOnTime: "good", upcoming: "good", dueSoon: "watch", paidLate: "risk", overdue: "risk" };
+const statusOrder: MsmeStatus[] = ["paidOnTime", "upcoming", "dueSoon", "overdue", "paidLate", "notApplicable"];
+
 export default function MsmePage() {
-  const { lang } = useWorkbenchLanguage(), t = COMPLIANCE[lang];
+  const { lang } = useWorkbenchLanguage(), t = COMPLIANCE[lang], w = WORKBENCH[lang];
   const [session, setSession] = useState<{ asOf: string; invoices: SupplierInvoice[] } | null>(null);
   const [filter, setFilter] = useState<typeof filters[number]>("all");
   const [year, setYear] = useState<"current" | "previous">("current");
@@ -121,6 +126,13 @@ export default function MsmePage() {
         </div>
       </div>
     </section>
+
+    <div className="charts-grid">
+      <StackedBarChart lang={lang} title={w.chartMsmeStatus} unit={w.invoiceCount} data={statusOrder.map(status => ({ label: t[status], value: rows.filter(row => row.status === status).length, tone: statusTone[status] })).filter(d => d.value > 0)} />
+      {amounts.risk > 0n && <HorizontalBarChart lang={lang} title={w.chartMsmeRisk} unit={w.unitRupees} data={[...Map.groupBy(rows.filter(row => BigInt(row.amountAtRiskPaise) > 0n), row => row.invoice.supplier)]
+        .map(([label, items]) => ({ label, value: Number(items.reduce((sum, row) => sum + BigInt(row.amountAtRiskPaise), 0n)) / 100 })).map(d => ({ ...d, value: Math.round(d.value) }))
+        .sort((a, b) => b.value - a.value).slice(0, 6).map((d, i) => ({ ...d, highlight: i === 0 }))} />}
+    </div>
 
     <section className="panel" aria-labelledby="invoice-heading">
       <div className="panel-heading"><h2 id="invoice-heading">{t.supplierInvoices}</h2></div>

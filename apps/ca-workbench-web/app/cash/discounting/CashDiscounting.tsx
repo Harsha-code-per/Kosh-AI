@@ -11,6 +11,8 @@ import { addDays, dateMs, dayDifference } from "../../../lib/compliance/dates";
 import { decimalPaise } from "../../../lib/money";
 import { paise, rupees } from "../../../lib/tallyFlow";
 import { displayDate } from "../../compliance/presentation";
+import { StackedBarChart } from "../../../components/app/charts";
+import { WORKBENCH } from "../../../lib/workbenchText";
 import { AmountField, BidFields, CashTable, PaymentRisks } from "../presentation";
 
 const baseline = forecast(demoForecast);
@@ -22,7 +24,7 @@ function invoiceFields(row: Receivable) {
 }
 
 export function CashDiscounting() {
-  const { lang } = useWorkbenchLanguage(), t = CASH[lang];
+  const { lang } = useWorkbenchLanguage(), t = CASH[lang], w = WORKBENCH[lang];
   const [invoice, setInvoice] = useState(() => invoiceFields(receivables[3]));
   const [bid, setBid] = useState(defaultBid);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -119,6 +121,9 @@ export function CashDiscounting() {
             <div><dt>{t.cost}</dt><dd>{rupees(estimate.costPaise)}</dd></div>
           </dl></div>
         </div>
+        {estimate.netPaise > 0n && <StackedBarChart lang={lang} title={w.chartDiscount} unit={w.unitRupees} data={([
+          [t.net, estimate.netPaise, "good"], [t.discount, estimate.discountPaise, "risk"], [t.fees, estimate.feesPaise, "watch"], [t.tax, estimate.taxPaise, undefined],
+        ] as const).map(([label, value, tone]) => ({ label, value: Math.round(Number(value) / 100), tone }))} />}
         {!result.bringsCashForward && <p className="cash-gap">{t.noAdvance}</p>}
         {result.modeled && result.scenario ? <>
           <p className="footnote">{t.demoRisk}</p>

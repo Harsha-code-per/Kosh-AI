@@ -7,6 +7,8 @@ import { CASH } from "../../../lib/cashText";
 import { demoReadiness } from "../../../lib/loan/demoData";
 import { normalise, readiness, readinessLimits, type ReadinessInput } from "../../../lib/loan/readiness";
 import { LOAN } from "../../../lib/loanText";
+import { Gauge } from "../../../components/app/charts";
+import { WORKBENCH } from "../../../lib/workbenchText";
 import { decimalPaise } from "../../../lib/money";
 import { paise } from "../../../lib/tallyFlow";
 
@@ -73,7 +75,8 @@ export function LoanReadiness() {
       <section className="panel" aria-labelledby="loan-score">
         <div className="panel-heading"><h2 id="loan-score">{t.score}</h2></div>
         <div className="panel-body">
-          <div className="tile" role="status"><strong>{score}/100</strong><span>{t[band]}</span></div>
+          <div role="status"><Gauge lang={lang} title={WORKBENCH[lang].chartLoan} unit={WORKBENCH[lang].unitPoints} max={100} caption={t[band]}
+            data={[{ label: t.score, value: score, tone: band === "ready" ? "good" : band === "almost" ? "watch" : "risk" }]} /></div>
           <ul className="loan-factors">{factors.map(({ id, points, max }) => <li key={id}>
             <label htmlFor={`loan-factor-${id}`}><span>{t[id]}</span><span aria-hidden="true">{points}/{max}</span></label>
             <meter id={`loan-factor-${id}`} min={0} max={max} value={points} low={max / 2} high={max * 3 / 4} optimum={max} />

@@ -12,13 +12,16 @@ import { decimalPaise, formatMoney } from "../../lib/money";
 import { VENDOR_TEXT } from "../../lib/vendorText";
 import { aggregateVendors, vendorReminder, vendorTiers, type Vendor } from "../../lib/vendors";
 import styles from "./vendors.module.css";
+import { HorizontalBarChart, StackedBarChart, type Tone } from "../../components/app/charts";
+import { WORKBENCH } from "../../lib/workbenchText";
 
 const demoVendors = aggregateVendors(clients);
+const tierTone: Record<Vendor["tier"], Tone> = { Reliable: "good", Watch: "watch", "High risk": "risk" };
 const tierChips = { Reliable: ["success", "✓"], Watch: ["neutral", "◉"], "High risk": ["warning", "!"] };
 
 export function VendorScorecard() {
   const { lang } = useWorkbenchLanguage();
-  const t = VENDOR_TEXT[lang];
+  const t = VENDOR_TEXT[lang], w = WORKBENCH[lang];
   const source = IMPORT_TEXT[lang];
   const { result, workspace } = useImportRun();
   const [mine, setMine] = useState(false);
@@ -83,6 +86,11 @@ export function VendorScorecard() {
       {[[t.tracked, vendors.length], [t.atRisk, formatMoney(itcAtRisk)], [t.highRisk, highRisk], [t.clients, clientsAffected]].map(([label, value], i) =>
         <div className={`tile tile-${i}`} key={label}><span>{label}</span><strong className={i === 1 ? "amount" : undefined}>{value}</strong></div>)}
     </section>
+    <div className="charts-grid">
+      {itcAtRisk > 0 && <HorizontalBarChart lang={lang} title={w.chartTopRisk} unit={w.unitRupees} data={[...vendors].filter(vendor => vendor.atRiskPaise > 0)
+        .sort((a, b) => b.atRiskPaise - a.atRiskPaise).slice(0, 6).map((vendor, i) => ({ label: vendor.name, value: Math.round(vendor.atRiskPaise / 100), highlight: i === 0 }))} />}
+      <StackedBarChart lang={lang} title={w.chartTiers} unit={w.unitSuppliers} data={vendorTiers.map(value => ({ label: t[value], value: vendors.filter(vendor => vendor.tier === value).length, tone: tierTone[value] }))} />
+    </div>
     {draft && <section className={`panel exceptions no-print ${styles.draft}`} aria-labelledby="vendor-draft">
       <h2 id="vendor-draft">{t.draft} · {draft.name}</h2><p>{t.draftOnly}</p>
       <textarea ref={draftText} aria-labelledby="vendor-draft" readOnly rows={6} value={reminder} />

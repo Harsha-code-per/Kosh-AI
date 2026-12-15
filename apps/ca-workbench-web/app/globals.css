@@ -33,3 +33,6 @@ th,td{padding:0.8125rem 1rem}
 .heading-import{margin-top:0;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:600}.heading-import:hover{border-color:var(--accent);color:var(--accent)}
 @media(pointer:fine){tbody th .client-link{min-height:1.75rem}tbody th small{margin-top:0.125rem}}
 label :is(input,select,textarea){font-size:0.9375rem;font-weight:500;color:var(--text)}
+.chart-card svg.chart-gauge{min-width:0;max-width:22rem;margin:0 auto}.chart-card svg.chart-gauge .chart-gauge-value{font:600 2.75rem var(--f-display,"Fraunces"),Georgia,serif}.chart-card svg.chart-gauge .chart-gauge-value tspan{font:0.875rem var(--f-text,"Instrument Sans"),sans-serif;fill:var(--muted)}
+.charts-single{grid-template-columns:minmax(0,1fr)}
+.chart-card svg{max-width:44rem}
