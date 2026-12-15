@@ -20,3 +20,11 @@
 .cash .cash-choices dl { margin: 8px 0; }
 .cash .chart-table table { min-width: 580px; }
 .cash .chart-table tbody th { min-width: 0; }
+
+/* loan readiness */
+.cash .loan-readiness { align-items: start; }
+.cash .loan-factors { list-style: none; padding: 0; }
+.cash .loan-factors li + li { margin-top: 8px; }
+.cash .loan-factors label { display: flex; justify-content: space-between; gap: 12px; }
+.cash .loan-factors meter { display: block; width: 100%; }
+@media print { .cash .loan-readiness { display: block; } }

@@ -2,7 +2,7 @@ export const SIDEBAR_KEY = "kosh-sidebar";
 export const GROUPS_KEY = "kosh-nav-groups";
 
 export type NavId =
-  | "clients" | "importData" | "gstr2bMatch" | "deadlines" | "notices" | "msmePayments" | "vendorRisk" | "cashForecast" | "discounting"
+  | "clients" | "importData" | "gstr2bMatch" | "deadlines" | "notices" | "msmePayments" | "vendorRisk" | "cashForecast" | "discounting" | "loanReadiness" | "schemes" | "filingGuide"
   | "notebook" | "summary" | "statements" | "ledgers" | "journal" | "checks" | "myBooks"
   | "tallyEntry" | "bankImport" | "approvals" | "tallySetup" | "connection"
   | "owner" | "impact" | "auditTrail";
@@ -10,8 +10,8 @@ export type GroupId = "groupOverview" | "groupCompliance" | "groupCash" | "group
 export type NavItem = { href: string; id: NavId };
 export const NAV_GROUPS: { id: GroupId; items: NavItem[] }[] = [
   { id: "groupOverview", items: [{ href: "/", id: "clients" }, { href: "/import", id: "importData" }, { href: "/reconcile", id: "gstr2bMatch" }] },
-  { id: "groupCompliance", items: [{ href: "/compliance/calendar", id: "deadlines" }, { href: "/compliance/notices", id: "notices" }, { href: "/compliance/msme", id: "msmePayments" }, { href: "/vendors", id: "vendorRisk" }] },
-  { id: "groupCash", items: [{ href: "/cash/forecast", id: "cashForecast" }, { href: "/cash/discounting", id: "discounting" }] },
+  { id: "groupCompliance", items: [{ href: "/compliance/calendar", id: "deadlines" }, { href: "/compliance/notices", id: "notices" }, { href: "/compliance/msme", id: "msmePayments" }, { href: "/vendors", id: "vendorRisk" }, { href: "/schemes", id: "schemes" }, { href: "/filing", id: "filingGuide" }] },
+  { id: "groupCash", items: [{ href: "/cash/forecast", id: "cashForecast" }, { href: "/cash/discounting", id: "discounting" }, { href: "/cash/loan-readiness", id: "loanReadiness" }] },
   { id: "groupAccounting", items: [{ href: "/books", id: "notebook" }, { href: "/books/summary", id: "summary" }, { href: "/books/statements", id: "statements" }, { href: "/books/ledgers", id: "ledgers" }, { href: "/books/journal", id: "journal" }, { href: "/books/checks", id: "checks" }, { href: "/books/saved", id: "myBooks" }] },
   { id: "groupTally", items: [{ href: "/tally", id: "tallyEntry" }, { href: "/tally/bank", id: "bankImport" }, { href: "/tally/approvals", id: "approvals" }, { href: "/tally/setup", id: "tallySetup" }, { href: "/tally/connection", id: "connection" }] },
   { id: "groupInsights", items: [{ href: "/owner", id: "owner" }, { href: "/impact", id: "impact" }, { href: "/audit", id: "auditTrail" }] },
