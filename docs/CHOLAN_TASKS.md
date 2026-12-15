@@ -47,3 +47,13 @@ Write 5 made-up client profiles that look like real customers: a kirana shop, a 
 ## Done means
 - Every row in `schemes.csv` has an official URL and a checked date, or says `UNSURE` with a reason.
 - You have told Lohith which Task 1 or Task 2 items changed our rules, so the code can be fixed before merge.
+
+## Update 15 Dec: what was already pre-checked
+An AI pass has already read the official pages for all 12 schemes and fixed what it found (the PMEGP link, the 44AD/44ADA/composition limits, the TReDS link). Open `apps/ca-workbench-web/lib/schemes/catalog.ts` and read each scheme's `sourceNote`. It says what was checked, what could not be opened, and what is still uncertain.
+
+So your Task 1 is now **confirm or correct**, not start from scratch:
+- Open each official page yourself and confirm the facts in `sourceNote`. Anything marked "snippet only", "could not be opened" or "unconfirmed" needs your eye first (Mudra, Stand-Up India continuation, PM Vishwakarma still open, ZED after March 2026, PMEGP after FY 2025-26).
+- The 44AD and 44ADA entries need a CA's judgement: the Income-tax Act 2025 applies from 1 Apr 2026 and the section 58 text could not be read officially.
+- Video links added so far are official channels only (SIDBI, KHADI INDIA, PIB, CBIC, RXIL, M1xchange). Upload dates are unknown. Please check each one is still correct and recent.
+- We still need Kannada videos for every scheme, and Hindi for most. Anything you find on an official channel is welcome.
+- The Scheme Finder can now prefill state, business type and GST type from a client record. Turnover, sector and owner details are still typed by hand.

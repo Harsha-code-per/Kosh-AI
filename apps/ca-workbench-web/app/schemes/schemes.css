@@ -10,6 +10,8 @@
 .scheme-disclaimer { border-inline-start-color: var(--warning); }
 .scheme-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.125rem; align-items: start; }
 .scheme-finder .compliance-fields { grid-template-columns: minmax(0, 1fr); }
+.scheme-client-select { width: 100%; min-width: 0; }
+.scheme-client-tag { margin-inline-start: 0.375rem; padding: 0 0.375rem; }
 .scheme-number { display: flex; gap: 0.5rem; margin-top: 0.25rem; }
 .scheme-number input { flex: 1; min-width: 0; }
 .scheme-number button { flex: 0 0 auto; max-width: 50%; font-size: .8rem; }

@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { useWorkbenchLanguage } from "../../lib/assistantContext";
 import { fillCompliance } from "../../lib/complianceText";
+import { clients } from "../../lib/mock";
+import { clientToForm } from "../../lib/schemeClient";
 import { profileOptions, readSaved, toProfile, writeSaved, type SchemeForm } from "../../lib/schemeProfile";
 import { matchSchemes, missingFields } from "../../lib/schemes/match";
 import type { Rule, SchemeMatch, Tri } from "../../lib/schemes/types";
@@ -32,10 +34,29 @@ export function SchemeFinder() {
   const t = SCHEMES[lang];
   const translate = (text: Tri) => text[languageIndex[lang]];
   const [form, setForm] = useState<SchemeForm>({});
+  const [clientId, setClientId] = useState("");
+  const [filled, setFilled] = useState<(keyof SchemeForm)[]>([]);
   useEffect(() => { setForm(readSaved()); }, []);
 
   function update(field: keyof SchemeForm, value: string) {
     const next = { ...form, [field]: value };
+    setFilled(fields => fields.filter(key => key !== field));
+    setForm(next);
+    writeSaved(next);
+  }
+
+  function pickClient(id: string) {
+    const client = clients.find(record => record.id === id);
+    setClientId(id);
+    if (!client) {
+      setFilled([]);
+      return;
+    }
+    const prefill = clientToForm(client);
+    const next = { ...form };
+    for (const field of filled) delete next[field];
+    Object.assign(next, prefill.form);
+    setFilled(prefill.filled);
     setForm(next);
     writeSaved(next);
   }
@@ -91,6 +112,15 @@ export function SchemeFinder() {
       <form className="panel" aria-labelledby="scheme-profile-heading" onSubmit={event => event.preventDefault()}>
         <div className="panel-heading"><h2 id="scheme-profile-heading">{t.profile}</h2></div>
         <div className="panel-body compliance-fields">
+          <div>
+            <label htmlFor="scheme-client">{t.pickClient}</label>
+            <select className="scheme-client-select" id="scheme-client" value={clientId}
+              aria-describedby="scheme-client-hint" onChange={event => pickClient(event.target.value)}>
+              <option value="">{t.enterManually}</option>
+              {clients.map(client => <option key={client.id} value={client.id}>{client.businessName}</option>)}
+            </select>
+            <p className="footnote" id="scheme-client-hint">{t.clientHint}</p>
+          </div>
           {fieldOrder.map(field => {
             const value = form[field] ?? "";
             if (field === "state" || field in selects) {
@@ -98,6 +128,7 @@ export function SchemeFinder() {
                 ? SCHEME_STATES.map(([, names]) => ({ value: names[0], label: translate(names) }))
                 : selects[field as keyof typeof selects].map(option => ({ value: option, label: t[option] }));
               return <label key={field}>{t[field]}
+                {filled.includes(field) && <span className="chip neutral scheme-client-tag">{t.fromClientRecord}</span>}
                 <select value={value} onChange={event => update(field, event.target.value)}>
                   <option value="">{t.notSure}</option>
                   {options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
