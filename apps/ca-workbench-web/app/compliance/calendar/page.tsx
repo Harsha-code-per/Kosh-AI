@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { PrintButton, PrintFooter, PrintMetadata } from "../../../components/app/PrintButton";
 import { useAssistantFacts, useWorkbenchLanguage } from "../../../lib/assistantContext";
 import type { AssistantFacts } from "../../../lib/assistantFacts";
@@ -12,15 +12,24 @@ import { downloadIcs } from "../../../lib/export/downloadIcs";
 import { displayDate, StatusChip } from "../presentation";
 import { LateFeeCalculator } from "./LateFeeCalculator";
 
-const weekEnd = addDays(DEMO_AS_OF, (7 - new Date(dateMs(DEMO_AS_OF)).getUTCDay()) % 7);
-const next30Days = demoCalendarWindow(DEMO_AS_OF);
-const upcomingDeadlines = Array.from({ length: 13 }, (_, offset) => demoDeadlines(addMonths(DEMO_AS_OF, offset).slice(0, 7)))
-  .flat().filter(entry => entry.date >= DEMO_AS_OF);
+/** Today's date in India (YYYY-MM-DD). Statutory due dates are rule-based, so the calendar runs on the real clock. */
+const indiaToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+function windowFor(asOf: string) {
+  return {
+    weekEnd: addDays(asOf, (7 - new Date(dateMs(asOf)).getUTCDay()) % 7),
+    next30Days: demoCalendarWindow(asOf),
+    upcomingDeadlines: Array.from({ length: 13 }, (_, offset) => demoDeadlines(addMonths(asOf, offset).slice(0, 7))).flat().filter(entry => entry.date >= asOf),
+  };
+}
 type Batch = "all" | "Monthly" | "QRMP";
 
 export default function CalendarPage() {
   const { lang } = useWorkbenchLanguage(), t = COMPLIANCE[lang];
+  // Prerendered with the demo date, then moved to today's date on the reader's device.
+  const [asOf, setAsOf] = useState(DEMO_AS_OF);
   const [month, setMonth] = useState(DEMO_AS_OF.slice(0, 7));
+  useEffect(() => { const today = indiaToday(); setAsOf(today); setMonth(today.slice(0, 7)); }, []);
+  const { weekEnd, next30Days, upcomingDeadlines } = useMemo(() => windowFor(asOf), [asOf]);
   const [batch, setBatch] = useState<Batch>("all");
   const [form, setForm] = useState<ComplianceForm | "all">("all");
 
@@ -40,8 +49,8 @@ export default function CalendarPage() {
     const upcoming = select(next30Days);
     const count = (entries: AgendaEntry[]) => entries.reduce((sum, entry) => sum + entry.clients.length, 0);
     return { agenda, next: select(upcomingDeadlines)[0], week: count(upcoming.filter(entry => entry.date <= weekEnd)),
-      overdue: count(monthRows.filter(entry => entry.date < DEMO_AS_OF)), next30: count(upcoming) };
-  }, [month, batch, form]);
+      overdue: count(monthRows.filter(entry => entry.date < asOf)), next30: count(upcoming) };
+  }, [month, batch, form, asOf, weekEnd, next30Days, upcomingDeadlines]);
 
   useAssistantFacts(useMemo<AssistantFacts>(() => ({ topic: t.calendarTitle, items: [
     { key: "next_due_date", label: t.nextDue, value: next
@@ -75,7 +84,7 @@ export default function CalendarPage() {
         <PrintMetadata source={t.demo} />
         {month && <p className="print-only"><time dateTime={month}>{month}</time> · {batch === "all" ? t.allClients : batch === "Monthly" ? t.monthly : batch}
           {" · "}{form === "all" ? t.allForms : form === "Advance tax" ? t.advanceTax : form}</p>}
-        <p className="muted">{fillCompliance(t.asOf, { date: displayDate(DEMO_AS_OF, lang) })}</p>
+        <p className="muted">{fillCompliance(t.asOf, { date: displayDate(asOf, lang) })}</p>
         <p className="footnote">{t.caveat}</p></div>
       <div className="export-heading-actions no-print"><label>{t.month}<input type="month" value={month} min="1901-01" max="9998-12" onChange={event => {
         const value = event.target.value;
@@ -113,7 +122,7 @@ export default function CalendarPage() {
       {agenda.size === 0 ? <p className="empty" role="status">{t.noDeadlines}</p> :
         <ol className="compliance-agenda">
           {[...agenda].map(([date, rows]) => {
-            const days = dayDifference(date, DEMO_AS_OF);
+            const days = dayDifference(date, asOf);
             const status = days < 0 ? "overdue" : days === 0 ? "dueToday" : date <= weekEnd ? "dueSoon" : "upcoming";
             return <li className="compliance-day" key={date}>
               <h3><time dateTime={date}>{displayDate(date, lang, true)}</time><br /><StatusChip {...{ lang, status }} /></h3>

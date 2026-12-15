@@ -33,7 +33,7 @@ body:has(.kw){background:#F4EEE1;color:#1D2421}
 .kw-links a:hover{color:var(--ink);background:var(--tint)}
 .kw-nav-r{display:flex;align-items:center;gap:0.75rem;justify-self:end}
 .kw-lang{display:flex;background:var(--tint);border-radius:62.4375rem;padding:0.1875rem}
-.kw-lang button{border:0;background:transparent;font:inherit;font-size:0.875rem;font-weight:600;padding:0 0.75rem;min-height:2.375rem;min-width:2.75rem;border-radius:62.4375rem;cursor:pointer;color:var(--muted)}
+.kw-lang button{border:0;background:transparent;font:inherit;font-size:0.875rem;font-weight:600;padding:0 0.75rem;min-height:2.75rem;min-width:2.75rem;border-radius:62.4375rem;cursor:pointer;color:var(--muted)}
 .kw-lang button[aria-pressed=true]{background:var(--ink);color:var(--ground)}
 .kw-menu-btn{display:none;justify-self:end;align-items:center;gap:0.625rem;min-height:2.75rem;padding:0 0.875rem;border:1.5px solid var(--ink);border-radius:62.4375rem;background:transparent;font:inherit;font-weight:600;font-size:0.9375rem;color:var(--ink);cursor:pointer}
 .kw-burger{position:relative;width:1rem;height:0.625rem}.kw-burger i{position:absolute;left:0;right:0;height:2px;background:currentColor;border-radius:2px;transition:transform .25s var(--ease),top .25s var(--ease)}
