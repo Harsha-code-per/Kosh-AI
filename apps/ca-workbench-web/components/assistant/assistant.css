@@ -1,5 +1,6 @@
 /* Keep the last line of every page clear of the floating launcher. */
-body:has(.ask-kosh-launch) { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+/* Pages with the sidebar shell clear it in their footer instead: padding on body would sit outside .app and unstick the sidebar at the page end. */
+body:has(.ask-kosh-launch):not(:has(.app)) { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 .ask-kosh-launch {
   position: fixed;
   right: max(16px, env(safe-area-inset-right));
