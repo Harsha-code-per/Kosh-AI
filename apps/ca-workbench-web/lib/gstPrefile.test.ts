@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { clients } from "../mock.ts";
-import { creditAtRisk } from "../month.ts";
-import { beforeYouFile, clientFigures, heldBack, type FilingFigures } from "./prefile.ts";
+import { clients } from "./mock.ts";
+import { creditAtRisk } from "./month.ts";
+import { beforeYouFile, clientFigures, heldBack, type FilingFigures } from "./gst/prefile.ts";
 
 const L = 1_00_000 * 100;      // ₹1 lakh in paise
 const base = { gstr1TaxPaise: 100 * L, gstr3bTaxPaise: 100 * L, credit3bPaise: 50 * L, credit2bPaise: 50 * L, daysLate: 0, cashTaxPaise: 50 * L };

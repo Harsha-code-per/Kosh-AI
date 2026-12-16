@@ -78,6 +78,7 @@ test("console error allow-list filters harmless noise and preserves real errors"
     "ResizeObserver loop limit exceeded",
     { source: "console.error", message: "ResizeObserver loop completed with undelivered notifications." },
     { source: "Log.entryAdded(network)", message: "Failed to load resource: net::ERR_ABORTED", url: "https://example/hero.webp" },
+    { source: "Log.entryAdded(network)", message: "Failed to load resource: the server responded with a status of 404 (Not Found)", url: "http://localhost:3765/api/v1/supplier-replies/not-a-real-link" },
   ];
 
   for (const entry of benign) {
@@ -102,6 +103,7 @@ test("console error allow-list filters harmless noise and preserves real errors"
       url: "https://taxsetu-workbench.vercel.app/favicon.ico",
     },
     "Hydration failed because the server rendered HTML didn't match the client",
+    { source: "Log.entryAdded(network)", message: "Failed to load resource: the server responded with a status of 404 ()", url: "https://example/api/v1/supplier-replies/eyJhIjoxfQ.sig" },
   ];
 
   for (const entry of actionable) {

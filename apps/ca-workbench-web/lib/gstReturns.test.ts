@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { clients } from "../mock.ts";
-import { totalTax } from "./ledger.ts";
-import { clientRegisters, prepareGstr1, prepareGstr3b, prepareReturns, WORKED_EXAMPLE, type Purchase, type Sale } from "./returns.ts";
+import { clients } from "./mock.ts";
+import { totalTax } from "./gst/ledger.ts";
+import { clientRegisters, prepareGstr1, prepareGstr3b, prepareReturns, WORKED_EXAMPLE, type Purchase, type Sale } from "./gst/returns.ts";
 
 const base = { kind: "sale" as const, date: "2026-10-10", party: "P", description: "d", rate: "18", supplierState: "29", placeOfSupply: "29", hsn: "3923" };
 const sale = (id: string, taxable: number, extra: Partial<Sale> = {}) => ({ ...base, id, taxablePaise: BigInt(taxable * 100), ...extra }) as Sale;

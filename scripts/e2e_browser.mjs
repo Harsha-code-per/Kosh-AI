@@ -564,55 +564,45 @@ function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 
-async function ensureSignedIn(ctx) {
-  let hasSession = false;
+// Each demo role, its home, and how many sidebar links it should see (lib/access.ts decides; change both together).
+const ROLES = {
+  CA: { button: "Continue as CA", home: "/clients", links: 24, user: "Demo CA" },
+  OWNER: { button: "Continue as business owner", home: "/owner", links: 12, user: "Demo business owner" },
+};
+// Pages only the other role may open; visiting one must send you to your own home.
+const ONLY = { CA: ["/clients", "/import", "/reconcile", "/books", "/filing", "/vendors", "/impact", "/tally/setup"], OWNER: ["/owner", "/compliance/msme", "/cash/forecast", "/cash/loan-readiness"] };
+const PUBLIC_PAGES = ["/", "/signin", "/signup", "/privacy", "/terms", "/reply/not-a-real-link"];
+
+async function signedInRole(ctx) {
   try {
-    hasSession = await ctx.evalJs(() =>
-      location.origin === new URL(location.href).origin && Boolean(sessionStorage.getItem("taxsetu-tally-token")),
-    );
+    return await ctx.evalJs(() => {
+      if (!sessionStorage.getItem("taxsetu-tally-token")) return null;
+      try { return JSON.parse(sessionStorage.getItem("taxsetu-session-user") || "null")?.role ?? null; } catch { return null; }
+    });
   } catch {
-    hasSession = false;
+    return null;
   }
+}
 
-  if (hasSession) {
-    const pathname = await ctx.evalJs(() => location.pathname);
-    if (pathname !== "/clients") {
-      await ctx.navigate(`${ctx.baseUrl}/clients`);
-    }
-    await ctx.waitFor(
-      () => document.querySelectorAll("#app-sidebar nav.side-nav a.side-link").length === 27,
-      20_000,
-      "signed-in sidebar with 27 links",
-    );
-    return;
+async function ensureSignedIn(ctx, role = "CA") {
+  const want = ROLES[role];
+  if ((await signedInRole(ctx)) !== role) {
+    await ctx.navigate(`${ctx.baseUrl}/signin`);
+    await ctx.evalJs(() => { try { sessionStorage.clear(); } catch { /* storage blocked */ } });
+    await ctx.navigate(`${ctx.baseUrl}/signin`);
+    await ctx.clickButtonContaining(want.button, { timeoutMs: 25_000 });
+    await ctx.waitFor(`location.pathname === ${JSON.stringify(want.home)}`, 30_000, `location.pathname === '${want.home}' after sign-in`);
+  } else {
+    await ctx.navigate(`${ctx.baseUrl}${want.home}`);
   }
-
-  await ctx.navigate(`${ctx.baseUrl}/signin`);
-  const action = await ctx.waitFor(
-    () => {
-      if (location.pathname === "/clients") return "redirected";
-      const btn = [...document.querySelectorAll("button")].find(
-        (b) => !b.disabled && (b.textContent || "").includes("Demo admin"),
-      );
-      if (btn) {
-        btn.click();
-        return "clicked";
-      }
-      return false;
-    },
-    25_000,
-    "enabled Demo admin button or redirect to /clients",
-  );
-  if (action === "clicked") {
-    await ctx.waitFor(() => location.pathname === "/clients", 30_000, "location.pathname === '/clients' after sign-in");
-  }
-  await ctx.waitFor(
-    () =>
-      Boolean(document.querySelector("#app-sidebar")) &&
-      document.querySelectorAll("#app-sidebar nav.side-nav a.side-link").length === 27 &&
-      (document.querySelector("#app-sidebar .side-user")?.textContent || "").includes("Demo Admin"),
+  return ctx.waitFor(
+    `(() => {
+      const links = document.querySelectorAll("#app-sidebar nav.side-nav a.side-link");
+      const user = (document.querySelector("#app-sidebar .side-user")?.textContent || "").replace(/\\s+/g, " ").trim();
+      return links.length === ${want.links} && user.includes(${JSON.stringify(want.user)}) ? { count: links.length, user } : false;
+    })()`,
     20_000,
-    "sidebar and Demo Admin user card",
+    `${want.links} sidebar links and the ${want.user} user card`,
   );
 }
 
@@ -664,32 +654,40 @@ async function scenarioPublicPages(ctx) {
 
 async function scenarioDemoSignIn(ctx) {
   await ctx.setViewport("desktop");
+  const seen = [];
+  for (const role of ["OWNER", "CA"]) {
+    await ctx.navigate(`${ctx.baseUrl}/signin`);
+    await ctx.evalJs(() => { try { sessionStorage.clear(); } catch { /* storage blocked */ } });
+    const info = await ensureSignedIn(ctx, role);
+    seen.push(`${role}: ${info.count} sidebar links, "${info.user}"`);
+  }
+  return seen.join("; ");
+}
+
+/** Signed out, as CA and as owner: each reaches only its own pages, and public pages have no sidebar. */
+async function scenarioRoleGuards(ctx) {
+  await ctx.setViewport("desktop");
   await ctx.navigate(`${ctx.baseUrl}/signin`);
-  await ctx.evalJs(() => {
-    try {
-      sessionStorage.clear();
-    } catch {
-      // Ignore storage failures.
+  await ctx.evalJs(() => { try { sessionStorage.clear(); } catch { /* storage blocked */ } });
+  for (const route of PUBLIC_PAGES) {
+    await ctx.navigate(`${ctx.baseUrl}${route}`, { settleMs: 400 });
+    await ctx.waitFor(`(() => location.pathname === ${JSON.stringify(route)} && !!document.querySelector("h1, main p") && !document.querySelector("#app-sidebar"))()`,
+      20_000, `${route} open signed out, with no sidebar`);
+  }
+  for (const route of [...ONLY.CA.slice(0, 2), ...ONLY.OWNER.slice(0, 2)]) {
+    await ctx.navigate(`${ctx.baseUrl}${route}`);
+    await ctx.waitFor(`location.pathname === "/signin"`, 20_000, `${route} signed out redirects to /signin`);
+  }
+  let checked = 0;
+  for (const [role, other] of [["CA", "OWNER"], ["OWNER", "CA"]]) {
+    await ensureSignedIn(ctx, role);
+    for (const route of ONLY[other]) {
+      await ctx.navigate(`${ctx.baseUrl}${route}`);
+      await ctx.waitFor(`location.pathname === ${JSON.stringify(ROLES[role].home)}`, 20_000, `${role} opening ${route} is sent to ${ROLES[role].home}`);
+      checked += 1;
     }
-  });
-  await ctx.navigate(`${ctx.baseUrl}/signin`);
-
-  await ctx.clickButtonContaining("Demo admin", { timeoutMs: 25_000 });
-  await ctx.waitFor(() => location.pathname === "/clients", 30_000, "location.pathname === '/clients'");
-
-  const info = await ctx.waitFor(
-    () => {
-      const sidebar = document.querySelector("#app-sidebar");
-      const links = document.querySelectorAll("#app-sidebar nav.side-nav a.side-link");
-      const userCard = document.querySelector("#app-sidebar .side-user");
-      const userText = (userCard?.textContent || "").replace(/\s+/g, " ").trim();
-      if (!sidebar || links.length !== 27 || !userText.includes("Demo Admin")) return false;
-      return { count: links.length, userText };
-    },
-    20_000,
-    "sidebar with 27 nav.side-nav a.side-link entries and Demo Admin user card",
-  );
-  return `${info.count} sidebar links, user "${info.userText}"`;
+  }
+  return `${PUBLIC_PAGES.length} public pages without sidebar; signed-out redirects; ${checked} wrong-role pages sent home`;
 }
 
 async function scenarioNavigation(ctx) {
@@ -701,7 +699,7 @@ async function scenarioNavigation(ctx) {
       .map((a) => a.getAttribute("href"))
       .filter(Boolean),
   );
-  assert(hrefs.length === 27, `Expected 27 sidebar hrefs, got ${hrefs.length}`);
+  assert(hrefs.length === ROLES.CA.links, `Expected ${ROLES.CA.links} sidebar hrefs, got ${hrefs.length}`);
 
   const timings = [];
   for (const href of hrefs) {
@@ -745,7 +743,7 @@ async function scenarioNavigation(ctx) {
 
   const totalMs = timings.reduce((sum, item) => sum + item.ms, 0);
   const slowest = timings.reduce((best, item) => (item.ms > best.ms ? item : best), timings[0]);
-  return `${timings.length}/27 routes (avg ${Math.round(totalMs / timings.length)} ms, max ${slowest.ms} ms at ${slowest.href})`;
+  return `${timings.length}/${ROLES.CA.links} routes (avg ${Math.round(totalMs / timings.length)} ms, max ${slowest.ms} ms at ${slowest.href})`;
 }
 
 async function scenarioImportAndReconcile(ctx) {
@@ -885,7 +883,7 @@ async function scenarioAskKosh(ctx) {
 
 async function scenarioLanguages(ctx) {
   await ctx.setViewport("desktop");
-  await ensureSignedIn(ctx);
+  await ensureSignedIn(ctx, "OWNER");
   await ctx.navigate(`${ctx.baseUrl}/owner`);
   await waitForMainHeading(ctx);
 
@@ -975,7 +973,7 @@ async function scenarioMobileOverflowAndDrawer(ctx) {
         .map((a) => a.getAttribute("href"))
         .filter(Boolean),
     );
-    assert(hrefs.length === 27, `Expected 27 routes on mobile, got ${hrefs.length}`);
+    assert(hrefs.length === ROLES.CA.links, `Expected ${ROLES.CA.links} routes on mobile, got ${hrefs.length}`);
 
     const overflows = [];
     for (const href of hrefs) {
@@ -991,7 +989,7 @@ async function scenarioMobileOverflowAndDrawer(ctx) {
     }
     assert(overflows.length === 0, `Horizontal overflow on mobile routes: ${overflows.join(", ")}`);
 
-    return `${hrefs.length}/27 routes within 411px width; mobile drawer opened and closed via Escape`;
+    return `${hrefs.length}/${ROLES.CA.links} routes within 411px width; mobile drawer opened and closed via Escape`;
   } finally {
     await ctx.setViewport("desktop", { ignoreSignal: true });
   }
@@ -1044,10 +1042,12 @@ async function scenarioApiChecks({ baseUrl, apiUrl, signal }) {
   const health = await fetchJsonWithTimeout(`${apiUrl}/health`, { signal });
   assert(health.response.status === 200, `GET /health expected 200, got ${health.response.status}`);
   assert(
-    health.json && health.json.ok === true && health.json.store === "postgres" && health.json.bypass_rls === false,
+    // production must run on Postgres with row-level security; an API on localhost may use the in-memory store
+    health.json && health.json.ok === true &&
+      ((health.json.store === "postgres" && health.json.bypass_rls === false) || (health.json.store === "memory" && /^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(apiUrl))),
     `Unexpected /health payload: ${health.text.slice(0, 200)}`,
   );
-  details.push("health ok/postgres");
+  details.push(`health ok/${health.json.store}`);
 
   // 2. Demo info + login
   const demoInfo = await fetchJsonWithTimeout(`${apiUrl}/api/v1/auth/demo-info`, { signal });
@@ -1193,6 +1193,7 @@ async function main() {
       { name: "1. [desktop] Public pages load", requiresDemo: false, useBrowser: true, fn: scenarioPublicPages },
       { name: "2. [desktop] Demo sign-in", requiresDemo: true, useBrowser: true, fn: scenarioDemoSignIn },
       { name: "3. [desktop] Navigation", requiresDemo: true, useBrowser: true, fn: scenarioNavigation },
+      { name: "3b. [desktop] Role guards", requiresDemo: true, useBrowser: true, fn: scenarioRoleGuards },
       { name: "4. [desktop] Import and reconcile", requiresDemo: true, useBrowser: true, fn: scenarioImportAndReconcile },
       { name: "5. [desktop] Ask Kosh", requiresDemo: true, useBrowser: true, fn: scenarioAskKosh },
       { name: "6. [desktop] Languages", requiresDemo: true, useBrowser: true, fn: scenarioLanguages },

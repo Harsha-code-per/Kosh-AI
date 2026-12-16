@@ -116,6 +116,11 @@ export const CONSOLE_ERROR_ALLOWLIST = Object.freeze([
     match: ({ combined }) => /ResizeObserver loop/i.test(combined),
   },
   {
+    // the role-guard scenario opens a made-up reply link on purpose; the API must refuse it with 404
+    name: "expected-404-fake-reply-link",
+    match: ({ url, combined }) => /\/api\/v1\/supplier-replies\/not-a-real-link$/.test(url || combined.split(" ").pop()) && /\b404\b/.test(combined),
+  },
+  {
     name: "net-err-aborted",
     match: ({ combined }) => /\bnet::ERR_ABORTED\b/i.test(combined),
   },
