@@ -674,6 +674,8 @@ async function scenarioRoleGuards(ctx) {
     await ctx.waitFor(`(() => location.pathname === ${JSON.stringify(route)} && !!document.querySelector("h1, main p") && !document.querySelector("#app-sidebar"))()`,
       20_000, `${route} open signed out, with no sidebar`);
   }
+  await ctx.navigate(`${ctx.baseUrl}/pricing`, { settleMs: 400 });
+  await ctx.waitFor(`location.pathname === "/" && location.hash === "#pricing" && !document.querySelector("#app-sidebar")`, 20_000, "/pricing opens the pricing section of the landing page");
   for (const route of [...ONLY.CA.slice(0, 2), ...ONLY.OWNER.slice(0, 2)]) {
     await ctx.navigate(`${ctx.baseUrl}${route}`);
     await ctx.waitFor(`location.pathname === "/signin"`, 20_000, `${route} signed out redirects to /signin`);
@@ -687,7 +689,7 @@ async function scenarioRoleGuards(ctx) {
       checked += 1;
     }
   }
-  return `${PUBLIC_PAGES.length} public pages without sidebar; signed-out redirects; ${checked} wrong-role pages sent home`;
+  return `${PUBLIC_PAGES.length} public pages and /pricing without sidebar; signed-out redirects; ${checked} wrong-role pages sent home`;
 }
 
 async function scenarioNavigation(ctx) {
@@ -995,6 +997,40 @@ async function scenarioMobileOverflowAndDrawer(ctx) {
   }
 }
 
+/** The owner on a phone: every sidebar page is visible in the drawer (a fold saved by a CA must not hide one) and fits the screen. */
+async function scenarioOwnerPhone(ctx) {
+  await ctx.setViewport("mobile");
+  try {
+    await ctx.navigate(`${ctx.baseUrl}/signin`);
+    await ctx.evalJs(() => { try { localStorage.setItem("kosh-nav-groups", JSON.stringify(["groupTally", "groupInsights"])); } catch { /* storage blocked */ } });
+    await ensureSignedIn(ctx, "OWNER");
+    await waitForMainHeading(ctx);
+    await ctx.evalJs(() => document.querySelector(".mobilebar-menu")?.click());
+    const shown = await ctx.waitFor(
+      `(() => {
+        const links = [...document.querySelectorAll('#app-sidebar[data-open="true"] nav.side-nav a.side-link')];
+        const visible = links.filter((a) => a.getClientRects().length > 0);
+        return links.length === ${ROLES.OWNER.links} && visible.length === links.length ? visible.map((a) => a.getAttribute("href")) : false;
+      })()`,
+      15_000,
+      `all ${ROLES.OWNER.links} owner links visible in the phone drawer`,
+    );
+    await ctx.pressEscape();
+    const overflows = [];
+    for (const href of shown) {
+      await ctx.navigate(`${ctx.baseUrl}${href}`, { settleMs: 150 });
+      await waitForMainHeading(ctx);
+      const dims = await ctx.evalJs(() => ({ scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth }));
+      if (dims.scrollWidth > dims.innerWidth + 1) overflows.push(`${href} (${dims.scrollWidth}px)`);
+    }
+    assert(overflows.length === 0, `Horizontal overflow on owner phone routes: ${overflows.join(", ")}`);
+    return `${shown.length}/${ROLES.OWNER.links} owner pages visible in the drawer and within 411px`;
+  } finally {
+    await ctx.evalJs(() => { try { localStorage.removeItem("kosh-nav-groups"); } catch { /* storage blocked */ } }).catch(() => {});
+    await ctx.setViewport("desktop", { ignoreSignal: true });
+  }
+}
+
 async function scenarioAudit(ctx) {
   await ctx.setViewport("desktop");
   await ensureSignedIn(ctx);
@@ -1198,6 +1234,7 @@ async function main() {
       { name: "5. [desktop] Ask Kosh", requiresDemo: true, useBrowser: true, fn: scenarioAskKosh },
       { name: "6. [desktop] Languages", requiresDemo: true, useBrowser: true, fn: scenarioLanguages },
       { name: "7. [mobile] Overflow and drawer", requiresDemo: true, useBrowser: true, fn: scenarioMobileOverflowAndDrawer },
+      { name: "7b. [mobile] Owner on a phone", requiresDemo: true, useBrowser: true, fn: scenarioOwnerPhone },
       { name: "8. [desktop] Audit", requiresDemo: true, useBrowser: true, fn: scenarioAudit },
       { name: "9. API checks", requiresDemo: false, useBrowser: false, fn: scenarioApiChecks },
     ];
