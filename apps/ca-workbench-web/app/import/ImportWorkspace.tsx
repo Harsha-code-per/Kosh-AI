@@ -15,6 +15,7 @@ import { saveRun, useImportRun } from "../../lib/importer/sessionRun";
 import { gstinOf, MAX_FILE_BYTES, validPeriod, type Issue, type Parsed } from "../../lib/importer/shared";
 import { formatMoney } from "../../lib/money";
 import { validGstin } from "../../lib/notices/extract";
+import { clientScope, type ClientScope } from "../../lib/clientScope";
 import { currentSession } from "../../lib/session";
 import { ApiError, call } from "../../lib/tallyApi";
 import { InvoiceTable } from "./InvoiceTable";
@@ -98,6 +99,8 @@ export function ImportWorkspace() {
   const [busy, setBusy] = useState<"reading" | "running">();
   const [error, setError] = useState<keyof ImportText>();
   const [signedIn, setSignedIn] = useState(false);
+  const [scope, setScope] = useState<ClientScope | null>(null);
+  useEffect(() => setScope(clientScope()), []);
   const lock = useRef(false);
   const sampleRequested = useRef(false);
 
@@ -126,6 +129,16 @@ export function ImportWorkspace() {
   function updatePurchase(text: string, name: string) {
     const parsed = parsePurchaseCsv(text);
     setPurchase({ name, parsed }); setMapped(undefined); setMapping(parsed.needsMapping?.suggested ?? {});
+  }
+  async function useReceived() {
+    const token = currentSession()?.token;
+    if (lock.current || !token) return;
+    lock.current = true; setBusy("reading"); setError(undefined);
+    try {
+      const register = await call<{ csv: string; count: number }>("bills/received/purchase-register.csv", { token });
+      updatePurchase(register.csv, `${register.count} bills received${scope ? ` from ${scope.name}` : ""}`);
+    } catch { setError("sampleError"); }
+    finally { lock.current = false; setBusy(undefined); }
   }
   async function useSamples() {
     if (lock.current) return;
@@ -210,6 +223,8 @@ export function ImportWorkspace() {
       </section>
       <section className={`panel ${styles.body}`}>
         <Upload kind="purchases" t={t} name={purchase?.name} busy={!!busy} onFile={file => void pickFile("purchases", file)} />
+        {signedIn && <div className={styles.actions}><button type="button" disabled={!!busy} onClick={() => void useReceived()}>
+          {scope ? `Use the bills ${scope.name} sent on WhatsApp` : "Use the bills you sent on WhatsApp"}</button></div>}
         {needsMapping && <>
           <h3>{t.map}</h3><p className="muted">{t.mapHelp}</p>
           <div className={styles.fields}>{mappingKeys.map(key => <label key={key}>{t[key]}

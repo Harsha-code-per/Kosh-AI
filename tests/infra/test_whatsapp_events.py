@@ -133,6 +133,33 @@ def test_each_listed_number_gets_its_own_cards(monkeypatch, live):
     assert sent[-1]["to"] == SECOND_OWNER and len(client.get("/api/v1/tally/batches", headers=headers).json()["batches"]) == 1
 
 
+def test_bill_photo_is_kept_for_the_ca_and_a_resent_bill_is_not_added_twice(monkeypatch, live):
+    headers, _ = live
+    sent = fake_graph(monkeypatch)
+    client = TestClient(create_app(SECRET, WA_SECRET))
+    assert post(client, "wamid.bill").json()["new_messages"] == 1
+    assert post(client, "wamid.same-bill-again").json()["new_messages"] == 1
+    assert "already sent bill EX-15 from Example Traders" in sent[-1]["text"]["body"]
+    bills = client.get("/api/v1/bills/received", headers=headers).json()["bills"]
+    assert len(bills) == 1
+    bill = bills[0]
+    assert (bill["supplier_name"], bill["invoice_no"], bill["taxable_value"], bill["cgst_amt"], bill["sgst_amt"]) == \
+        ("Example Traders", "EX-15", "1000.00", "90.00", "90.00")
+    assert bill["received_via"] == "WHATSAPP" and bill["review_flags"] == []
+    register = client.get("/api/v1/bills/received/purchase-register.csv", headers=headers).json()["csv"].splitlines()
+    assert register[0].startswith("Supplier GSTIN,Supplier Invoice No") and register[1].startswith("29AAAAA1111A1ZS,EX-15,14-10-2026,Example Traders,1000.00")
+
+
+def test_a_failed_ai_read_gets_an_immediate_try_again_reply(monkeypatch, live):
+    sent = fake_graph(monkeypatch)
+    def fail(text, image, mime):
+        raise RuntimeError("provider timeout")
+    monkeypatch.setattr(tally_routes, "get_llm", lambda: SimpleNamespace(extract_bill=fail))
+    client = TestClient(create_app(SECRET, WA_SECRET))
+    assert post(client, "wamid.unreadable").status_code == 200
+    assert "send the same photo again" in sent[-1]["text"]["body"]
+
+
 def test_flagged_invoice_only_offers_ca_review(monkeypatch, live):
     headers, _ = live
     sent = fake_graph(monkeypatch, bill={**BILL, "total_amount": "1200"})

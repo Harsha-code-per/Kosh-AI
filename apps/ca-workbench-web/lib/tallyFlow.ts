@@ -1,3 +1,4 @@
+import { clientScopeKey } from "./clientScope.ts";
 import { invalidate } from "./cache.ts";
 import { clearTallyDrafts, tallyCachePrefix } from "./tallyDrafts.ts";
 import type { Draft } from "./tallyApi.ts";
@@ -12,6 +13,7 @@ const messages: Record<string, string> = {
   RATE_FROM_CGST_SGST: "The bill shows CGST and SGST separately, so we used their total rate. The printed total matches it.",
   GSTIN_INVALID: "The supplier's GST identification number looks invalid. Check it with the supplier.",
   GSTIN_MISSING: "The supplier's GST identification number is missing. Ask the supplier for it.",
+  NO_GST_CHARGED: "Bill of supply: the supplier charged no GST, so there is no credit to claim.",
   ITC_BLOCKED_17_5: "GST paid on this purchase may not be claimable under section 17(5). Ask your accountant before claiming it.",
   GST_ASSUMED_INTRASTATE: "We assumed the supplier is in your state when splitting GST. Check the supplier's state.",
   NEEDS_REVIEW: "Please check this entry before adding it to your books.",
@@ -79,6 +81,7 @@ export function clearToken(token = getToken()): void {
   clearWorkspaceSession(token);
   try {
     sessionStorage.removeItem(tokenKey);
+    sessionStorage.removeItem(clientScopeKey);
     for (let i = sessionStorage.length - 1; i >= 0; i--) {
       const key = sessionStorage.key(i);
       if (key?.startsWith(booksStoragePrefix)) sessionStorage.removeItem(key);

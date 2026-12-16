@@ -1,4 +1,5 @@
 "use client";
+import { ReceivedBills } from "./ReceivedBills";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { clients } from "../lib/mock";
@@ -36,6 +37,7 @@ function OwnerWorkspace({ lang, setLang }: { lang: Lang; setLang: (lang: Lang) =
         <Link className="button-link" href="/compliance/notices">{t.notices}</Link>
       </nav>
     </div>
+    <ReceivedBills title="Your bills" />
   </section>;
 }
 

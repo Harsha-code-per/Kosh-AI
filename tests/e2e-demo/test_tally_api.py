@@ -495,3 +495,21 @@ def test_rules_only_and_on_server_model_are_never_limited(client, monkeypatch):
 def test_the_gstin_is_taken_from_inside_the_read_field(read, expected):
     from taxsetu_api.tally_routes import gstin_in
     assert gstin_in(read) == expected
+
+
+def test_a_bill_of_supply_is_a_zero_gst_purchase_only_when_the_paper_says_so(client, monkeypatch):
+    use_llm(monkeypatch, FakeLlm(bill={**BILL, "rate": "", "total_amount": "10,000.00", "document_title": "BILL OF SUPPLY"}))
+    r = client.post("/api/v1/tally/invoice", headers=tok(str(uuid.uuid4())), json={"text": "bill", "state_code": "29"}).json()
+    assert "NO_GST_CHARGED" in r["flags"] and not r["questions"] and "ITC_BLOCKED_17_5" not in r["flags"]
+    assert [l["ledger"] for l in r["draft"]["lines"] if l["ledger"].startswith("Input")] == []
+    use_llm(monkeypatch, FakeLlm(bill={**BILL, "rate": "", "total_amount": "11,800.00", "document_title": "BILL OF SUPPLY"}))
+    r = client.post("/api/v1/tally/invoice", headers=tok(str(uuid.uuid4())), json={"text": "bill", "state_code": "29"}).json()
+    assert "NO_GST_CHARGED" not in r["flags"]                   # GST in the total: it is not a bill of supply after all
+
+
+@pytest.mark.parametrize("item,blocked", [("Outdoor catering: staff lunch 996337 45 Plate", True), ("Staff lunch SAC 996337", True),
+                                          ("LED bulb 9W B22 8539 200 Nos", False), ("Placement services 998512", False)])
+def test_blocked_credit_is_read_from_what_was_bought(client, monkeypatch, item, blocked):
+    use_llm(monkeypatch, FakeLlm(bill={**BILL, "item": item}))
+    r = client.post("/api/v1/tally/invoice", headers=tok(str(uuid.uuid4())), json={"text": "bill", "state_code": "29"}).json()
+    assert ("ITC_BLOCKED_17_5" in r["flags"]) is blocked

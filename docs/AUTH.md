@@ -75,6 +75,8 @@ Accounts can be `OWNER`, `CA` or `CLERK`. `EMPLOYEE` exists only in development 
 | DELETE | `/workspace/{kind}/{doc_id}` | OWNER, CA, CLERK | Saved work in the caller's tenant |
 | GET | `/workspace/notice-summary` | OWNER | Shared notice types, deadlines and progress for the caller's tenant |
 | GET | `/compliance/calendar` | OWNER, CA, CLERK | GST registrations for the caller's tenant |
+| GET | `/bills/received` | OWNER, CA, CLERK | Bills the owner sent (WhatsApp photos), with GST figures, flags and 2B status |
+| GET | `/bills/received/purchase-register.csv` | OWNER, CA, CLERK | The same bills as a purchase register for the 2B match |
 | POST | `/assistant/ask` | OWNER, CA, CLERK | Explains the figures on screen |
 | GET | `/audit` | OWNER, CA | Audit events for the current tenant |
 | GET | `/audit/verify` | OWNER, CA | Verify the current tenant's audit chain |

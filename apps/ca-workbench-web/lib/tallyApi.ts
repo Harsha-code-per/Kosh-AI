@@ -1,3 +1,4 @@
+import { scopedHeaders, setClientScope } from "./clientScope.ts";
 export interface Line { ledger: string; amount: string; side: "Dr" | "Cr" }
 export interface Draft {
   vtype: "Sales" | "Purchase" | "Payment" | "Receipt" | "Journal" | "Contra";
@@ -28,7 +29,7 @@ export interface Setup { company: string; business_type: "trader" | "service" | 
 export interface BatchInput { company: string; drafts: Draft[] }
 
 export async function call<T>(path: string, options: { method?: string; body?: unknown; token?: string; headers?: Record<string, string>; signal?: AbortSignal; keepalive?: boolean } = {}, fetcher = fetch): Promise<T> {
-  const headers: Record<string, string> = { ...options.headers };
+  const headers: Record<string, string> = scopedHeaders(path, { ...options.headers });
   if (options.body !== undefined) headers["Content-Type"] = "application/json";
   if (options.token) headers.Authorization = `Bearer ${options.token}`;
   let response: Response;
@@ -38,6 +39,7 @@ export async function call<T>(path: string, options: { method?: string; body?: u
     if (options.signal?.aborted) throw error;
     throw new Error("Cannot reach Kosh AI. Check your connection and try again.");
   }
+  if (response.status === 403 && headers["X-Client-Tenant"] && !options.headers?.["X-Client-Tenant"]) setClientScope(null);   // link revoked: back to the firm's own books
   const text = await response.text();
   let data: unknown;
   try { data = text ? JSON.parse(text) : undefined; } catch { data = undefined; }

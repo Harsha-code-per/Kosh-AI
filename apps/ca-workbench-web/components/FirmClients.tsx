@@ -6,7 +6,9 @@ import { clients } from "../lib/mock";
 import { currentSession } from "../lib/session";
 import { ApiError, call } from "../lib/tallyApi";
 import { tallySignOutEvent } from "../lib/tallyFlow";
+import { clientScope, clientScopeEvent, setClientScope, type ClientScope } from "../lib/clientScope";
 import { ClientDetail } from "./ClientDetail";
+import { ReceivedBills } from "./ReceivedBills";
 import { MonthHome } from "./home/MonthHome";
 
 type LinkRow = {
@@ -63,6 +65,13 @@ const activeClients = (directory: Directory) => directory.links.filter(link => l
 export function FirmClientHeader() {
   const { role, directory, demo } = useContext(DirectoryContext);
   const path = usePathname(), router = useRouter();
+  const [scope, setScope] = useState<ClientScope | null>(null);
+  useEffect(() => {
+    const sync = () => setScope(clientScope());
+    sync();
+    window.addEventListener(clientScopeEvent, sync);
+    return () => window.removeEventListener(clientScopeEvent, sync);
+  }, []);
   if (role !== "CA" && role !== "OWNER") return null;
   const linked = directory ? activeClients(directory).map(link => ({ id: link.client_tenant_id, name: link.legal_name ?? link.client_tenant_id })) : [];
   // The demo keeps its sample queue and also lists any client link the demo firm has accepted.
@@ -71,17 +80,20 @@ export function FirmClientHeader() {
   return <header className="firm-client-header no-print">
     {role === "CA" && options.length > 0 && <label>Switch client
       <select value={path.startsWith("/clients/") && options.some(option => option.id === id) ? id : ""}
-        onChange={event => router.push(event.target.value ? `/clients/${event.target.value}` : "/clients")}>
+        onChange={event => { if (!event.target.value) setClientScope(null); router.push(event.target.value ? `/clients/${event.target.value}` : "/clients"); }}>
         <option value="">All clients</option>
         {options.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
       </select>
     </label>}
+    {role === "CA" && scope && <p className="client-scope" role="status">Working in <Link href={`/clients/${scope.id}`}>{scope.name}</Link>
+      <button type="button" onClick={() => { setClientScope(null); router.push("/clients"); }}>Leave client</button></p>}
     <Link href="/account/client-links">Client links</Link>
   </header>;
 }
 
 export function FirmClientsHome() {
   const { demo, directory } = useContext(DirectoryContext);
+  useEffect(() => { if (clientScope()) setClientScope(null); }, []);
   if (demo) return <MonthHome initialClients={clients} />;
   if (directory === undefined) return <p role="status">Loading clients…</p>;
   if (directory === null) return <p role="status">Client links are unavailable.</p>;
@@ -108,8 +120,12 @@ export function FirmClientRecord({ id }: { id: string }) {
       const signal = controller.signal;
       setResult(undefined);
       call<Profile>("firm-clients/current", { token, headers: { "X-Client-Tenant": id }, signal }).then(
-        data => { if (!signal.aborted && currentSession()?.token === token) setResult({ token, profile: data }); },
-        err => { if (!signal.aborted && currentSession()?.token === token) setResult({ token,
+        data => {
+          if (signal.aborted || currentSession()?.token !== token) return;
+          setResult({ token, profile: data });
+          if (data.client) setClientScope({ id, name: data.client.legal_name });
+        },
+        err => { if (clientScope()?.id === id) setClientScope(null); if (!signal.aborted && currentSession()?.token === token) setResult({ token,
           error: err instanceof ApiError && err.status === 403 ? "You do not have access to this client." : "Client data is unavailable." }); },
       );
     };
@@ -128,11 +144,13 @@ export function FirmClientRecord({ id }: { id: string }) {
     <section className="panel tally-step"><h2>GST registrations</h2>{profile.registrations.length
       ? <ul>{profile.registrations.map(reg => <li key={reg.gstin}>{reg.gstin} · {reg.filing_frequency === "QRMP" ? "QRMP" : "Monthly"}</li>)}</ul>
       : <p>No GST registrations on record.</p>}</section>
-    <section className="panel tally-step"><h2>Recent invoices</h2>{profile.invoices.length ? <div className="table-region">
-      <table><thead><tr><th scope="col">Invoice</th><th scope="col">Date</th><th scope="col">Direction</th><th scope="col">Taxable value</th><th scope="col">GST</th><th scope="col">2B match</th></tr></thead>
-        <tbody>{profile.invoices.map(invoice => <tr key={invoice.id}><th scope="row">{invoice.number}</th><td>{invoice.date}</td>
-          <td>{invoice.direction === "INWARD" ? "Purchase" : "Sale"}</td><td>₹{invoice.taxable}</td><td>₹{invoice.tax}</td>
-          <td>{invoice.match_status?.replaceAll("_", " ") ?? "—"}</td></tr>)}</tbody></table></div> : <p>No invoices on record.</p>}</section></>;
+    <nav className="tally-actions" aria-label={`Work on ${profile.client.legal_name}`}>
+      <Link className="button-link primary" href="/tally/approvals">Tally approvals</Link>
+      <Link className="button-link" href="/import">Match with GSTR-2B</Link>
+      <Link className="button-link" href="/compliance/calendar">Deadlines</Link>
+      <Link className="button-link" href="/audit">Audit trail</Link>
+    </nav>
+    <ReceivedBills clientId={id} /></>;
 }
 
 export function FirmLinkSettings() {

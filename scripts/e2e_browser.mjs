@@ -1172,7 +1172,7 @@ async function scenarioFirmClientLink(ctx) {
   await ctx.waitFor(`location.href === ${JSON.stringify(record)}`, 15_000, "linked client route from header");
   await waitForText(ctx, "main h1", "Demo client business");
   await waitForText(ctx, "main", "GST registrations");
-  await waitForText(ctx, "main", "Recent invoices");
+  await waitForText(ctx, "main", "Bills received");
 
   await signInAsClientOwner();
   await ctx.clickButtonContaining("Revoke link", { scopeSelector: "main .tally-list" });

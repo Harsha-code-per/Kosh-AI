@@ -15,7 +15,7 @@ from decimal import Decimal, InvalidOperation
 
 from fastapi import Depends, HTTPException
 from pydantic import BaseModel, Field
-from taxsetu_engine import tally_bank, tally_classify, tally_coa, tallybooks
+from taxsetu_engine import gst, tally_bank, tally_classify, tally_coa, tallybooks
 from taxsetu_engine.money import d, r2
 from taxsetu_engine.tally_models import BookContext, Line, draft_from_dict, draft_to_dict
 
@@ -113,6 +113,9 @@ def bill_to_draft(raw: dict, ctx) -> dict:
             proved = [s for s in GST_SLABS if s > 0 and abs(d(printed) - r2(taxable + taxable * s / 100)) <= 1]
             if len(proved) == 1:
                 rate_text, rate_flags = str(proved[0]), ["RATE_FROM_CGST_SGST"]
+            # A composition dealer's bill of supply charges no GST: 0% only when the paper says so and the total proves it.
+            elif "bill of supply" in clean(raw.get("document_title"), 40).lower() and abs(d(printed) - taxable) <= 1:
+                rate_text, rate_flags = "0", ["NO_GST_CHARGED"]
         rate = d(rate_text)
         if not taxable.is_finite() or taxable <= 0 or not rate.is_finite():
             raise ValueError("unreadable")
@@ -141,6 +144,10 @@ def bill_to_draft(raw: dict, ctx) -> dict:
     draft = tallybooks.purchase_draft(ctx, date=day, supplier=name, supplier_gstin=gstin_in(raw.get("supplier_gstin")),
                                       invoice_no=inv_no, taxable=str(taxable), rate_pct=str(rate))
     flags = list(draft.flags) + rate_flags
+    item = clean(raw.get("item"), 160)          # what was bought decides s.17(5), not the ledger name
+    if "ITC_BLOCKED_17_5" not in flags and rate and (gst.blocked_credit_17_5(description=item)
+                                                      or any(gst.blocked_credit_17_5(hsn_sac=code) for code in re.findall(r"\b\d{4,8}\b", item))):
+        flags.append("ITC_BLOCKED_17_5")
     expected = r2(taxable + taxable * rate / 100)
     if printed:
         try:

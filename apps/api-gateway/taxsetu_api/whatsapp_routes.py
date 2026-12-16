@@ -16,6 +16,7 @@ from fastapi import Header, HTTPException, Request
 from fastapi.responses import PlainTextResponse, Response
 from starlette.concurrency import run_in_threadpool
 
+from . import received_bills
 from . import tally_routes as tally
 
 PATH = "/api/v1/webhooks/whatsapp"
@@ -204,7 +205,7 @@ def _process(app, graph, store, config, messages, budget):
                 if message["type"] == "image":
                     # Count attempted provider work even when Graph or the bill reader fails.
                     budget.charge(config.tenant, "whatsapp_photo", PHOTOS_PER_HOUR)
-                    card, draft, reply = _photo(graph, store, config, message)
+                    card, draft, reply = _photo(graph, store, config, message, c)
                 else:
                     card, draft = None, None
                     reply = _text(HELP) if message["type"] == "text" else _button(app, c, config, binding, message)
@@ -220,19 +221,24 @@ def _process(app, graph, store, config, messages, budget):
     return n
 
 
-def _photo(graph, store, config, message):
+def _photo(graph, store, config, message, conn):
     try:
         photo, mime = graph.image(_object(message.get("image")).get("id"))
         result = tally.read_bill("", photo, mime, tally._ctx(store, config.tenant, config.company, config.state_code, "Bank Account", "Cash"))
     except HTTPException as exc:
         if exc.status_code in (413, 415, 422):
             return None, None, _text(exc.detail)
+        if exc.status_code in (502, 503):          # the AI reader failed: answer now instead of leaving the owner waiting for Meta's retry
+            return None, None, _text("I could not read this bill just now. Please send the same photo again in a minute.")
         raise
+    saved = received_bills.record(conn, config.tenant, result)
+    if saved and saved["duplicate"]:
+        return None, None, _text(f"You already sent bill {saved['invoice_no']} from {saved['supplier']}. It was not added again.")
     draft = result["draft"]
     extracted = result["extracted"]
     flags = result["flags"]
     questions = result["questions"]
-    review_flags = [flag for flag in flags if flag != "RATE_FROM_CGST_SGST" and not flag.startswith("NEW_LEDGER:")]
+    review_flags = [flag for flag in flags if flag not in ("RATE_FROM_CGST_SGST", "NO_GST_CHARGED") and not flag.startswith("NEW_LEDGER:")]
     may_stage = bool(draft and draft["lines"] and extracted.get("total_amount") and not questions and not review_flags)
     summary = [f"Supplier: {draft['party'] if draft else extracted.get('supplier_name', 'Unclear')}",
                f"Invoice: {draft['reference'] if draft else extracted.get('invoice_no', 'Unclear')}"]
