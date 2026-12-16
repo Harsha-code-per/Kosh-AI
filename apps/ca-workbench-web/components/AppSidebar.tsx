@@ -10,6 +10,7 @@ import { roleOf } from "../lib/access";
 import { WORKBENCH } from "../lib/workbenchText";
 import { CommandPalette } from "./app/CommandPalette";
 import { InstallApp } from "./app/InstallApp";
+import { Tour } from "./app/Tour";
 import {
   ArchiveIcon, BankIcon, BellIcon, BooksIcon, BrandMark, CalendarIcon, CheckIcon, ChevronIcon, ClockIcon, CloseIcon, DashboardIcon, FileIcon, HistoryIcon, ImpactIcon, ListIcon, MatchIcon, MenuIcon,
   OwnerIcon, PercentIcon, PieIcon, PlugIcon, ScaleIcon, ShieldIcon, SidebarIcon, SignOutIcon, SlidersIcon, StampIcon, TallyIcon, TrendIcon, UploadIcon, VendorIcon,
@@ -179,6 +180,7 @@ export function AppSidebar({ collapsed, onCollapsed }: { collapsed: boolean; onC
       <div className="side-foot">
         <CommandPalette lang={lang} variant="side" slim={slim} role={user?.role} demo={user?.demo} />
         <InstallApp label={t.installApp} slim={slim} />
+        {user && <Tour role={user.role} lang={lang} slim={slim} />}
         {user && <div className="side-user">
           <span className="side-avatar" aria-hidden="true">{initials(user.name)}</span>
           <span className="side-label side-who"><strong>{user.name}</strong><small>{[user.role, user.demo ? t.demoTag : ""].filter(Boolean).join(" · ")}</small>
