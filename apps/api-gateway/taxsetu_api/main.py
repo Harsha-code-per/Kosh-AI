@@ -35,7 +35,8 @@ encoders.encoders_by_class_tuples = encoders.generate_encoders_by_class_tuples(e
 
 RECON_PATH = "/api/v1/gst/{gstin}/reconcile-2b"
 CLIENT_WORK = {("POST", RECON_PATH), ("POST", "/api/v1/tally/batches"), ("POST", "/api/v1/whatsapp/supplier-reminders"),
-               ("POST", "/api/v1/supplier-replies/links"), ("POST", "/api/v1/bills/received/{invoice_id}/settle")}
+               ("POST", "/api/v1/supplier-replies/links"), ("POST", "/api/v1/bills/received/{invoice_id}/settle"),
+               ("POST", "/api/v1/ewb/generate-or-defend")}
 
 
 def _side(diff) -> str:
@@ -148,7 +149,7 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
             logging.getLogger(__name__).warning("Client link check failed (%s)", type(exc).__name__)
             raise denied from exc
         # Inside a client the CA reads, and does only the work that prepares for the owner: the 2B match, staging
-        # Tally entries (the owner still approves them) and asking suppliers. Approving, filing and set-up stay the owner's.
+        # Tally entries (the owner still approves them), e-way bill drafts and asking suppliers. Approving, filing and set-up stay the owner's.
         route = getattr(request.scope.get("route"), "path", None)
         if not active or (request.method != "GET" and (request.method, route) not in CLIENT_WORK):
             raise denied

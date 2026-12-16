@@ -124,8 +124,17 @@ def test_demo_client_owner_can_invite_and_revoke_the_demo_ca(api, monkeypatch):
     assert api.get(f"{LINKS}/current", headers=scoped).status_code == 403
     assert api.post(f"{link}/accept", headers=ca).status_code == 200
     assert api.get(f"{LINKS}/current", headers=scoped).json()["client"]["legal_name"] == "Demo client business"
+    ewb = "/api/v1/ewb/generate-or-defend"
+    check = {"mode": "CHECK_EWB", "consignment_value": "78116"}
+    assert api.post(ewb, headers=scoped, json=check).json() == {"required": True}
+    draft = api.post(ewb, headers=scoped, json={**check, "mode": "GENERATE_EWB", "gstin": "29AAGCB7383J1Z4",
+                                                "vehicle_no": "KA01AB1234", "distance_km": 120}).json()
+    otp = f"/api/v1/hitl/request-otp/{draft['draft_id']}"
+    assert api.post(otp, headers=scoped).status_code == 403  # the CA prepares; only the client's owner can approve
+    assert api.post(otp, headers=owner).status_code == 200
     assert api.post(f"{link}/revoke", headers=owner).status_code == 200
     assert api.get(f"{LINKS}/current", headers=scoped).status_code == 403
+    assert api.post(ewb, headers=scoped, json=check).status_code == 403
 
 
 @pytest.mark.parametrize("role", ["CA", "OWNER"])
