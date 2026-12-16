@@ -66,7 +66,7 @@ We earn from CA subscriptions, and only from them. The owner never pays, there a
 
 ## Market size
 
-About **1.55 to 1.6 lakh CAs are in practice** in India (ICAI annual report 2024-25, via the secondary sources above). That is every practising CA; the buyer is the narrower group that serves small GST-registered businesses. **TODO:** a dated count for that group and for the businesses it serves.
+About **1.55 to 1.6 lakh CAs are in practice** in India (ICAI annual report 2024-25, via the secondary sources above). That is every practising CA; the buyer is the narrower group that serves small GST-registered businesses. On 30 June 2026 India had 1,67,14,646 active GST taxpayers: 1,48,70,332 normal and 13,55,180 composition ([GSTN, 9 Years of GST](https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf), page 3; other registration types make up the rest). The group Kosh sells to, small businesses and the practices serving them, is not yet sized; the pilot should ask each CA how many such clients they carry.
 
 ## Competitors
 
@@ -81,7 +81,7 @@ About **1.55 to 1.6 lakh CAs are in practice** in India (ICAI annual report 2024
 | **Vyapar TaxOne** (formerly Suvit) | Data entry automation, document collection, GST reconciliation for CAs | Price hidden behind sign-up on the vendor page ([taxone.vyapar.com/pricing](https://taxone.vyapar.com/pricing), 16 Dec 2026); 7-day free trial. Listings say about ₹10,000 a year ([Capterra](https://www.capterra.com/p/10031523/Suvit/)). *Unverified.* | Same: CA-side only; no owner app, no supplier follow-up. |
 | **AI Accountant** | AI bookkeeping on Tally and Zoho for CA firms | No published price: "Our pricing scales with your company" ([aiaccountant.com](https://www.aiaccountant.com/), 16 Dec 2026). *Quote only.* | Bookkeeping-first; no owner app in Hindi/Kannada, no supplier reply loop. |
 
-Vyapar TaxOne also offers WhatsApp document collection and Tally entry (noted in issue #106; not re-checked on the vendor page), so neither is Kosh's selling point.
+Checked 16 Dec 2026: TaxOne's [pricing page](https://taxone.vyapar.com/pricing) says every plan includes Tally integration and WhatsApp automation, while its [home page](https://taxone.vyapar.com/) marks WhatsApp automation "coming soon". Treat neither as Kosh's selling point.
 
 **Where Kosh sits.** The only CA tool with a verified public price is GST Co-pilot: ₹499 for 15 clients, ₹1,499 for 50. Kosh Practice is ₹999 for 30 clients, between the two, and Firm is ₹2,499 for 100. CA Starter is free up to 5 clients, as GST Co-pilot's free tier is for 1. So the price is in the range CAs already pay (the mentor's ₹2,000 to ₹3,000 included), and the owner side, which no competitor has, is free.
 

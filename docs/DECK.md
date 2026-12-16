@@ -50,7 +50,7 @@ After the Tally approval, show the saved simulated GSTR-3B filing. The portal re
 | Vyapar TaxOne (formerly Suvit) | CA document collection, GST reconciliation, WhatsApp and Tally | Price behind sign-up. Listings say about ₹10,000 a year (unverified) |
 | ClearTax GST | GST filing and GSTR-2B reconciliation | Public price unavailable in the repo’s check |
 
-*Source · [Competitor notes](BUSINESS.md#competitors), 16 Dec 2026. A dated vendor citation for TaxOne’s WhatsApp and Tally is TODO.*
+*Source · [Competitor notes](BUSINESS.md#competitors), 16 Dec 2026. [TaxOne pricing](https://taxone.vyapar.com/pricing) says every plan has Tally and WhatsApp; its [home page](https://taxone.vyapar.com/) marks WhatsApp automation “coming soon” (checked 16 Dec 2026).*
 
 ## 6. What only Kosh does
 
@@ -80,13 +80,9 @@ Kosh’s model earns from CA subscriptions and the optional CA add-on. At the mo
 
 **About 1.55–1.6 lakh practising CAs in India**
 
-Kosh’s initial buyer is the CA practice that serves small GST-registered businesses and needs to review purchases across clients. The national count is broader than this segment.
+India had 1.67 crore active GST taxpayers on 30 June 2026, 13.6 lakh of them composition. Kosh’s first buyer is the CA practice serving the small ones; that group is not yet sized.
 
-**TODO · Size the target segment**
-
-How many practices fit this profile, and how many GST-registered small businesses do they serve?
-
-*Source · ICAI Annual Report 2024–25, via the secondary references in [Market size](BUSINESS.md#market-size).*
+*Source · [GSTN, 9 Years of GST](https://tutorial.gst.gov.in/offlineutilities/gst_statistics/9YearsReport.pdf), page 3. ICAI Annual Report 2024–25, via [Market size](BUSINESS.md#market-size).*
 
 ## 9. What the prototype shows
 
