@@ -128,3 +128,13 @@
 
 /* A keyboard-shortcut hint means nothing on a touch screen. */
 @media (pointer: coarse), (max-width: 56.25em) { .side-link kbd { display: none; } }
+/* Before you file: one row per check, level as icon + words, never colour alone. */
+.prefile ul{list-style:none;margin:0;padding:0}
+.prefile li{display:grid;grid-template-columns:11rem minmax(0,1fr);gap:0.5rem 1rem;padding:0.875rem 0;border-top:1px solid var(--border)}
+.prefile li p{margin:0 0 0.25rem}
+.prefile-level{font-weight:700}
+.prefile-ok .prefile-level{color:var(--success)}
+.prefile-warn .prefile-level{color:var(--warning)}
+.prefile-notice .prefile-level{color:var(--accent)}
+.prefile-title{font-weight:650}
+@media (max-width:56.25em){.prefile li{grid-template-columns:minmax(0,1fr)}}

@@ -5,12 +5,15 @@ import { useAssistantFacts } from "../lib/assistantContext";
 import { clientFacts } from "../lib/assistantFacts";
 import type { Client } from "../lib/mock";
 import { formatMoney } from "../lib/money";
+import { beforeYouFile, clientFigures, type Level } from "../lib/gst/prefile";
 import { verifyReconciliation } from "../lib/reconApi";
 import { currentSession } from "../lib/session";
 import { buildTallyXml } from "../lib/tally";
 import { WORKBENCH } from "../lib/workbenchText";
 import { DiffViewer } from "./DiffViewer";
 import { statusLabels } from "./StatusChip";
+
+const LEVEL: Record<Level, string> = { ok: "✓ Clear", warn: "! Fix before filing", notice: "✕ Would bring a notice" };
 
 export function ClientDetail({ client }: { client: Client }) {
   const t = WORKBENCH.en;
@@ -41,7 +44,8 @@ export function ClientDetail({ client }: { client: Client }) {
     ...(invoice.rcm ? ["RCM adjustment: review reverse-charge treatment."] : []),
     ...(invoice.cashShortfall ? [`Cash shortfall alert: available cash covers ${client.cashRatioPct}% of the demo liability.`] : []),
   ].map(text => ({ id: `${invoice.id}-${text}`, invoiceNumber: invoice.register.invoiceNumber, text })));
-  return <><Link className="back" href="/clients">← Exception Matrix</Link><section className="page-heading"><div><p className="eyebrow">CLIENT RECORD / {client.id}</p><h1>{client.businessName}</h1><p className="muted mono">{client.gstin} · {client.constitution}</p></div><button className="primary" onClick={exportXml}>Export Tally XML ↓</button></section>
+  const checks = beforeYouFile(clientFigures(client));
+  return <><Link className="back" href="/clients">← Clients</Link><section className="page-heading"><div><p className="eyebrow">CLIENT RECORD / {client.id}</p><h1>{client.businessName}</h1><p className="muted mono">{client.gstin} · {client.constitution}</p></div><button className="primary" onClick={exportXml}>Export Tally XML ↓</button></section>
     <p className="live-status" role="status" aria-live="polite">{message}</p>
     <section className="summary" aria-label="Client summary"><div className="tile"><span>Net GST payable</span><strong className="amount">{formatMoney(client.netGstPayablePaise)}</strong><small>Illustrative liability</small></div><div className="tile"><span>Reporting period</span><strong className="amount">{client.period}</strong><small>{client.filing} · Due {client.deadline}</small></div><div className="tile"><span>Open exceptions</span><strong>{client.exceptions}</strong><small>{client.pendingVendor2b} missing vendor 2B records</small></div><div className="tile"><span>Readiness</span><strong className="amount">{client.readyToFile ? "✓ Ready" : "! Review needed"}</strong><small>Clients approve and file themselves</small></div></section>
     <div className="toolbar">
@@ -49,6 +53,10 @@ export function ClientDetail({ client }: { client: Client }) {
       <p role="status">{verifying ? t.verifying : verification && "error" in verification ? t[verification.error] : result ? t.checkedDemoData : t.generatedDemoData}</p>
     </div>
     {result && <p className="muted">{t.eligibleItc} <strong>₹{result.eligible_itc}</strong> · {t.deferredItc} <strong>₹{result.deferred_itc}</strong></p>}
+    <section className="panel prefile" aria-labelledby="prefile-title"><h2 id="prefile-title">Before you file</h2>
+      <p className="muted">The checks the GST system runs after filing, run now, so a notice never comes.</p>
+      <ul>{checks.map(c => <li key={c.id} className={`prefile-${c.level}`}><p className="prefile-level">{LEVEL[c.level]}</p><div><p className="prefile-title">{c.title}</p>{c.why && <p>{c.why}</p>}{c.fix && <p><strong>Fix:</strong> {c.fix}</p>}</div></li>)}</ul>
+    </section>
     <DiffViewer invoices={client.invoices} serverRows={result?.rows} />
     <section className="panel exceptions" aria-labelledby="exceptions-title"><p className="eyebrow">FOLLOW-UP</p><h2 id="exceptions-title">Exceptions ({issues.length})</h2>{issues.length ? <ul>{issues.map(issue => <li key={issue.id}><span className="mono">{issue.invoiceNumber}</span><p>{issue.text}</p></li>)}</ul> : <p>✓ No open exceptions. Client approval is still required.</p>}</section>
     <p className="footnote">Tally XML is generated locally from the purchase register. Its voucher shape has not been verified against live TallyPrime. Review ledger names and import into a test company first.</p>
