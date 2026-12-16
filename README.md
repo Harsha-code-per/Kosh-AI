@@ -8,7 +8,7 @@
 ![filing](https://img.shields.io/badge/filing-simulated-b60205)
 ![money](https://img.shields.io/badge/money-Decimal%20only-0b6b57)
 
-**[Open the live app](https://kosh-ai-web.vercel.app)** · On the sign-in page, choose **Demo admin: sign in with one click**.
+**[Open the live app](https://kosh-ai-web.vercel.app)** · On the sign-in page, choose **Continue as CA** or **Continue as business owner**. To see bills matched with GSTR-2B, sign in as the CA and switch client to **Nandini Electricals & Hardware**.
 
 > **WhatsApp during the hackathon:** bills go to Meta's WhatsApp test number **+1 555 635 6331**. Meta lets a test number
 > exchange messages only with phones registered in our Meta app, and Kosh accepts bills only from registered owner phones.

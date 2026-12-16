@@ -4,6 +4,8 @@ This guide covers database migrations, rollback and backup procedures, HTTP secu
 
 ## Deployments (Vercel)
 
+The API runs in Singapore (`"regions": ["sin1"]` in `vercel.json`) because the Neon database is in `aws-ap-southeast-1`. Each request opens its own database connection, so a server on another continent adds seconds to every page. Move both together.
+
 Only `main` deploys, on both projects (API from the repo root, workbench from `apps/ca-workbench-web`): `git.deploymentEnabled` in each `vercel.json` turns off previews for every other branch. The Hobby plan allows 100 deployments a day per account, previews included; with two projects, previews for every PR push used up the day on 16 Dec 2026 and production stopped updating. CI (workbench, python, mobile) still checks every PR. To try a branch, run it locally.
 
 Since 16 Dec 2026 production runs on a fresh setup: Vercel projects `kosh-ai-api` (https://kosh-ai-api.vercel.app) and `kosh-ai-web` (https://kosh-ai-web.vercel.app, `TAXSETU_API` points at the API), and Neon project `kosh-ai` (all migrations applied with `scripts/migrate.py`). Vercel's GitHub app can only see the fork `Harsha-code-per/Kosh-AI`, so both projects build from the fork's `main`: production updates when someone runs `gh repo sync Harsha-code-per/Kosh-AI -b main` after a merge here. That also keeps the deployment count low.
