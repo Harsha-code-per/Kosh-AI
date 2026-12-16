@@ -6,12 +6,14 @@ export const PUBLIC_PATHS = ["/", "/signin", "/signup", "/privacy", "/terms"];
 export const PUBLIC_PREFIXES = ["/reply/"];
 
 const CA: Role[] = ["CA", "CLERK"], OWNER: Role[] = ["OWNER"], BOTH: Role[] = [...CA, ...OWNER];
+const FIRM_LINKS: Role[] = ["CA", "OWNER"];
 
 /** Path prefix to roles; the longest matching prefix wins. Add a line here for every new page (lib/access.test.ts fails otherwise). */
 export const ACCESS: Record<string, Role[]> = {
   "/clients": CA, "/import": CA, "/reconcile": CA, "/vendors": CA, "/filing": CA, "/books": CA, "/tally": CA, "/impact": CA,
   "/compliance/rules": CA,
   "/owner": OWNER, "/compliance/msme": OWNER, "/cash": OWNER,
+  "/account/client-links": FIRM_LINKS,
   "/tally/approvals": BOTH, "/compliance/calendar": BOTH, "/compliance/notices": BOTH, "/audit": BOTH, "/schemes": BOTH, "/gst": BOTH, "/ewb": BOTH, "/account/security": BOTH,
 };
 

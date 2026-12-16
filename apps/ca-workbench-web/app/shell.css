@@ -94,6 +94,9 @@
 
 .sandbox { display: flex; align-items: center; gap: 0.5rem; padding: 0.5625rem 4%; }
 .sandbox .icon { width: 1rem; height: 1rem; flex: none; }
+.firm-client-header { display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem 1rem; padding: 0.75rem 4%; border-bottom: 1px solid var(--border); }
+.firm-client-header label, .firm-client-header select { max-width: 100%; }
+.firm-client-header a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .role-denied { margin: 0 0 1.25rem; padding: 0.75rem 1rem; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 0.375rem; background: var(--surface); font-weight: 600; }
 .app-body footer { margin-top: auto; }
 

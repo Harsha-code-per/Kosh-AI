@@ -25,6 +25,8 @@ test("the CA and the owner each land on their own home and cannot open the other
   for (const shared of ["/compliance/calendar", "/compliance/notices", "/audit", "/gst"]) assert.ok(canOpen("CA", shared) && canOpen("OWNER", shared), shared);
   for (const role of ["CA", "CLERK", "OWNER"] as const) assert.ok(canOpen(role, "/ewb"));
   assert.ok(canOpen("CA", "/clients/ca-002/ewb") && !canOpen("OWNER", "/clients/ca-002/ewb") && !canOpen(null, "/ewb"));
+  assert.ok(canOpen("CA", "/account/client-links") && canOpen("OWNER", "/account/client-links"));
+  assert.ok(!canOpen("CLERK", "/account/client-links") && !canOpen(null, "/account/client-links"));
 });
 
 test("the longest matching prefix decides, and trailing slashes do not change the answer", () => {

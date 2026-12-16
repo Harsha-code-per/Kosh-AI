@@ -76,15 +76,25 @@ Accounts can be `OWNER`, `CA` or `CLERK`. `EMPLOYEE` exists only in development 
 | GET | `/workspace/notice-summary` | OWNER | Shared notice types, deadlines and progress for the caller's tenant |
 | GET | `/compliance/calendar` | OWNER, CA, CLERK | GST registrations for the caller's tenant |
 | POST | `/assistant/ask` | OWNER, CA, CLERK | Explains the figures on screen |
-| GET | `/audit` | OWNER, CA | The caller's own tenant only |
-| GET | `/audit/verify` | OWNER, CA | The caller's own tenant only |
-| GET | `/audit/activity` | OWNER, CA, CLERK | Event times, actions and actor roles for the caller's tenant |
+| GET | `/audit` | OWNER, CA | Audit events for the current tenant |
+| GET | `/audit/verify` | OWNER, CA | Verify the current tenant's audit chain |
+| GET | `/audit/activity` | OWNER, CA, CLERK | Event times, actions and actor roles for the current tenant |
+| GET | `/firm-clients` | OWNER, CA | The signed-in firm's or business's invitations and links |
+| GET | `/firm-clients/current` | CA | Business details, GST registrations and recent invoices for the selected client |
+| POST | `/firm-clients` | OWNER, CA | Invite the counterpart named by `counterpart_id` |
+| POST | `/firm-clients/{invitation_id}/{action}` | OWNER, CA | The recipient can accept. Either participant can revoke |
 
 The owner approves or rejects batches staged for Tally. The owner authorises a filing with an OTP bound to the exact draft.
 
 CA and CLERK can read and write raw notice workspace documents. Owners read the shared summary.
 
-**CA and clients.** Every route reads one tenant, the one in the session token. A CA account therefore sees only the tenant it was created in. Linking a CA firm to several client tenants is [issue #86](https://github.com/loktrishal-05/Kosh-AI/issues/86); until it lands, no CA can read another tenant, linked or not.
+## CA firms and client businesses
+
+Apply [migration 0016](../infra/migrations/0016_firm_clients.sql) by hand as the table owner. A CA's home tenant is their firm, and a new CA session includes its ID as `firm_id`. Existing sessions keep their home access and need a fresh sign-in to use client links.
+
+An owner or CA can open **Client links**, share their own ID with their counterpart, and use the counterpart's ID to send an invitation. The recipient accepts it. Either party can revoke an invitation or an active link. Each change is recorded in the acting tenant's audit chain. For API clients, the invitation recipient posts to `/api/v1/firm-clients/{invitation_id}/accept`. Either party can post to the corresponding `/revoke` endpoint.
+
+The CA switcher opens the selected business's client record. For API reads, send its UUID in `X-Client-Tenant`. The server checks the active link on each request and applies the route's existing role checks. Requests without the header use the signed-in tenant. A missing, pending or revoked link, a link check failure, or a header sent by an owner returns `403`. Requests with the header are read-only. The shared demo has a seeded link to a separate demo business. While link storage is unavailable, demo sign-ins can still view the built-in samples.
 
 ## Sign in
 

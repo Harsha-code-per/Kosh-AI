@@ -10,7 +10,9 @@ from pydantic import BaseModel, Field
 
 from . import auth, mfa, users
 
-DEMO_TENANT = "00000000-0000-4000-8000-0000000000a1"        # the sandbox tenant seeded by the migrations
+DEMO_TENANT = "00000000-0000-4000-8000-0000000000a1"        # shared sign-in tenant
+DEMO_CLIENT_TENANT = "00000000-0000-4000-8000-0000000000a2"
+DEMO_TENANTS = {DEMO_TENANT, DEMO_CLIENT_TENANT}
 DEMO_USER, DEMO_PASSWORD = "demo.admin", "Demo@2026"
 DEMO_CA, DEMO_OWNER = "demo.ca", "demo.owner"
 # One shared tenant, one account per role so the jury can see both sides; demo.admin stays as the owner for old links and scripts.
@@ -99,7 +101,7 @@ def mount(app, *, secret: bytes, tenant_exists, user_store, clock=time.time) -> 
             failures[key] = (count + 1, start)
             raise HTTPException(401, "Wrong username or password.")
         failures.pop(key, None)
-        if pilot_enabled() and claims["tenant_id"] == DEMO_TENANT:
+        if pilot_enabled() and claims["tenant_id"] in DEMO_TENANTS:
             raise HTTPException(403, "The shared demo tenant is disabled in the pilot")
         if not tenant_exists(claims["tenant_id"]):
             if claims.get("demo"):
@@ -114,7 +116,7 @@ def mount(app, *, secret: bytes, tenant_exists, user_store, clock=time.time) -> 
         return session(claims)
 
     def session(claims: dict, *, fresh: bool = False) -> dict:
-        body = {"tenant_id": claims["tenant_id"], "role": claims["role"], "name": claims["name"]}
+        body = auth.session_claims(claims["tenant_id"], claims["role"], name=claims["name"])
         if claims.get("sub"):
             body["sub"] = claims["sub"]
             if mfa_required() and claims["role"] in MFA_ROLES and not claims.get("mfa") and not fresh:

@@ -18,12 +18,14 @@ Locale = Literal["en", "hi", "kn"]
 # Keep in sync with apps/ca-workbench-web/lib/access.ts.
 CA, OWNER = ("CA", "CLERK"), ("OWNER",)
 BOTH = CA + OWNER
+FIRM_LINKS = ("CA", "OWNER")
 PUBLIC_PATHS = ("/", "/signin", "/signup", "/privacy", "/terms")
 PUBLIC_PREFIXES = ("/reply/",)
 ACCESS = {
     "/clients": CA, "/import": CA, "/reconcile": CA, "/vendors": CA, "/filing": CA, "/books": CA, "/tally": CA, "/impact": CA,
     "/compliance/rules": CA,
     "/owner": OWNER, "/compliance/msme": OWNER, "/cash": OWNER,
+    "/account/client-links": FIRM_LINKS,
     "/tally/approvals": BOTH, "/compliance/calendar": BOTH, "/compliance/notices": BOTH, "/audit": BOTH,
     "/schemes": BOTH, "/gst": BOTH, "/ewb": BOTH, "/account/security": BOTH,
 }

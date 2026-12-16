@@ -23,6 +23,13 @@ def encode(claims: dict, secret: bytes, ttl_s: int = 3600) -> str:
     return f"{head}.{body}.{sig}"
 
 
+def session_claims(tenant_id: str, role: str, **extra) -> dict:
+    claims = {"tenant_id": tenant_id, "role": role, **extra}
+    if role == "CA":
+        claims["firm_id"] = tenant_id
+    return claims
+
+
 def decode(token: str, secret: bytes) -> dict:
     try:
         head, body, sig = token.split(".")

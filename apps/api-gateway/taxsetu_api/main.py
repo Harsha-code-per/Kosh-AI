@@ -1,5 +1,6 @@
 """FastAPI edge: REST + WhatsApp webhook over the deterministic engine and the HITL gate (report s3.4)."""
 import hmac
+import logging
 import os
 import re
 import uuid
@@ -21,7 +22,7 @@ from taxsetu_engine.money import r2
 
 from fastapi import encoders
 
-from . import assistant, auth, books_routes, books_store, demo, gsp_live, login, store, supplier_replies, tally_routes, tally_store, users, workspace_routes, workspace_store
+from . import assistant, auth, books_routes, books_store, demo, firm_clients, gsp_live, login, store, supplier_replies, tally_routes, tally_store, users, workspace_routes, workspace_store
 from .hitl import HitlGate
 from .portal import PortalError
 from .request_budget import RequestBudget
@@ -103,9 +104,50 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
         gsp = gsp_live.GspSessions(cfg, store=gsp_live.PgSessionStore(drafts.pg, secret) if drafts is not None else None)                       # live GST portal access only when the GSP credentials are configured
     gate = HitlGate(secret, audit=audit, drafts=drafts, portal=gsp_live.LivePortalProvider(secret, gsp) if gsp else None)
     user_store = users.MemoryUsers(gate.audit) if drafts is None else users.PgUsers(drafts.pg, gate.audit)
-    memory_tenants = {login.DEMO_TENANT}
+    memory_tenants = {
+        login.DEMO_TENANT: {"legal_name": "Demo business", "entity_type": "PROPRIETORSHIP"},
+        login.DEMO_CLIENT_TENANT: {"legal_name": "Demo client business", "entity_type": "PROPRIETORSHIP"},
+    }
+    links = (firm_clients.MemoryFirmClients(memory_tenants, gate.audit) if drafts is None
+             else firm_clients.PgFirmClients(drafts.pg, gate.audit))
     request_budget = RequestBudget(drafts.pg if drafts is not None else None)
-    app = FastAPI(title="Kosh AI API", version="0.1.0")
+
+    def who(authorization: str) -> dict:
+        try:
+            claims = auth.decode(authorization.removeprefix("Bearer ").strip(), secret)
+        except ValueError:
+            raise HTTPException(401, "invalid or missing token")
+        if login.pilot_enabled() and str(claims["tenant_id"]).lower() in login.DEMO_TENANTS:
+            raise HTTPException(403, "The shared demo tenant is disabled in the pilot")
+        if claims.get("mfa_setup"):                # set-up-only session: the /auth/mfa routes check tokens themselves
+            raise HTTPException(403, "Set up two-step sign-in first.")
+        return claims
+
+    def client_scope(request: Request, authorization: str = Header(default=""),
+                     x_client_tenant: list[str] | None = Header(default=None)) -> dict | None:
+        if x_client_tenant is None:
+            return None
+        claims = who(authorization)
+        firm_id = claims.get("firm_id")
+        denied = HTTPException(403, "Client access denied")
+        if claims["role"] != "CA" or firm_id != claims["tenant_id"] or len(x_client_tenant) != 1:
+            raise denied
+        try:
+            client_id = str(uuid.UUID(x_client_tenant[0]))
+        except ValueError:
+            raise denied
+        if login.pilot_enabled() and client_id in login.DEMO_TENANTS:
+            raise denied
+        try:
+            active = links.active(firm_id, client_id)
+        except Exception as exc:
+            logging.getLogger(__name__).warning("Client link check failed (%s)", type(exc).__name__)
+            raise denied from exc
+        if not active or request.method != "GET":
+            raise denied
+        return {**claims, "tenant_id": client_id, "client_scope": True}
+
+    app = FastAPI(title="Kosh AI API", version="0.1.0", dependencies=[Depends(client_scope)])
     app.add_middleware(SecurityHeadersMiddleware)
 
     @app.exception_handler(RequestValidationError)
@@ -136,19 +178,9 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
             return JSONResponse({"detail": "this account is not set up yet: ask your administrator to add the tenant"}, status_code=404)
     app.state.gate = gate
 
-    def who(authorization: str = Header(default="")) -> dict:
-        try:
-            claims = auth.decode(authorization.removeprefix("Bearer ").strip(), secret)
-        except ValueError:
-            raise HTTPException(401, "invalid or missing token")
-        if login.pilot_enabled() and str(claims["tenant_id"]).lower() == login.DEMO_TENANT:
-            raise HTTPException(403, "The shared demo tenant is disabled in the pilot")
-        if claims.get("mfa_setup"):                # set-up-only session: the /auth/mfa routes check tokens themselves
-            raise HTTPException(403, "Set up two-step sign-in first.")
-        return claims
-
     def need(*roles):
-        def dep(c: dict = Depends(who)) -> dict:
+        def dep(scoped: dict | None = Depends(client_scope), authorization: str = Header(default="")) -> dict:
+            c = scoped if scoped is not None else who(authorization)
             if c["role"] not in roles:
                 raise HTTPException(403, f"role {c['role']} not permitted")
             return c
@@ -185,7 +217,7 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
         admin_only(x_admin_key)
         if drafts is not None and not tenant_exists(b.tenant_id):
             raise HTTPException(404, "unknown tenant: create it first with POST /api/v1/auth/tenants")
-        return {"token": auth.encode({"tenant_id": b.tenant_id, "role": b.role}, secret, ttl_s=12 * 3600), "expires_in_s": 12 * 3600}
+        return {"token": auth.encode(auth.session_claims(b.tenant_id, b.role), secret, ttl_s=12 * 3600), "expires_in_s": 12 * 3600}
 
     login.mount(app, secret=secret, tenant_exists=tenant_exists, user_store=user_store)
 
@@ -222,7 +254,7 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
                 c.execute("INSERT INTO tenants (tenant_id, legal_name, entity_type) VALUES (%s, %s, %s)", (tid, b.legal_name.strip(), b.entity_type))
         gate.audit.append(tid, "ADMIN", "TENANT_CREATED", legal_name=b.legal_name.strip(), entity_type=b.entity_type)
         if drafts is None:
-            memory_tenants.add(tid)
+            memory_tenants[tid] = {"legal_name": b.legal_name.strip(), "entity_type": b.entity_type}
         return {"tenant_id": tid, "legal_name": b.legal_name.strip(), "entity_type": b.entity_type}
 
     @app.get("/health")
@@ -464,6 +496,7 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
     supplier_reminders.mount(app, need, drafts.pg if drafts is not None else None)
     books_routes.mount(app, gate=gate, need=need, books=books_store.MemoryBooks() if drafts is None else books_store.PgBooks(drafts.pg))
     workspace_routes.mount(app, need=need, workspace=workspace_store.MemoryWorkspace(gate.audit) if drafts is None else workspace_store.PgWorkspace(drafts.pg, gate.audit))
+    firm_clients.mount(app, need, links)
     assistant.mount(app, need, budget=request_budget)
 
     @app.get("/api/v1/compliance/calendar")

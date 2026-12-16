@@ -1,6 +1,5 @@
-import { notFound } from "next/navigation";
 import { clients } from "../../../lib/mock";
-import { ClientDetail } from "../../../components/ClientDetail";
+import { FirmClientRecord } from "../../../components/FirmClients";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -9,7 +8,5 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export function generateStaticParams() { return clients.map(({ id }) => ({ id })); }
 export default async function ClientPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const client = clients.find(client => client.id === id);
-  if (!client) notFound();
-  return <ClientDetail key={client.id} client={client} />;
+  return <FirmClientRecord key={id} id={id} />;
 }

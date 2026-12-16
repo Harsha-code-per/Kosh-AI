@@ -352,7 +352,7 @@ def test_page_access_map_matches_workbench():
     path = Path(__file__).parents[2] / "apps/ca-workbench-web/lib/access.ts"
     text = path.read_text(encoding="utf-8")
     groups = {}
-    for name in ("CA", "OWNER", "BOTH"):
+    for name in ("CA", "OWNER", "BOTH", "FIRM_LINKS"):
         entries = re.search(rf"\b{name}: Role\[\] = \[([^\]]*)\]", text)[1]
         groups[name] = tuple(role for entry in entries.split(", ")
                              for role in (groups[entry[3:]] if entry.startswith("...") else (json.loads(entry),)))

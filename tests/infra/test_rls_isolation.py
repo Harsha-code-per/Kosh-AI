@@ -1,6 +1,7 @@
 """Phase 0 gate. Static checks always run; the live cross-tenant test needs Postgres (DATABASE_URL + psycopg) and skips otherwise."""
 import os
 import re
+import uuid
 from pathlib import Path
 
 import pytest
@@ -67,3 +68,28 @@ def test_live_cross_tenant_isolation(conn):
     with pytest.raises(Exception, match="row-level security"):                                # cannot write into B's tenant
         conn.execute("INSERT INTO invoices_inward_outward(tenant_id,direction,invoice_no,invoice_date,taxable_value,dedup_hash)"
                      " VALUES (%s,'INWARD','X','2026-11-01',1,%s)", (b, "c" * 64))
+
+
+def test_live_firm_clients_rls_only_shows_each_participants_links(conn):
+    if conn.execute("SELECT to_regclass('public.firm_clients')").fetchone()[0] is None:
+        pytest.skip("migration 0016 is not applied")
+    firm, client, other = (str(uuid.uuid4()) for _ in range(3))
+    for tenant in (firm, client, other):
+        _as(conn, tenant)
+        conn.execute("INSERT INTO tenants (tenant_id, legal_name, entity_type) VALUES (%s, 'Fixture', 'PROPRIETORSHIP')", (tenant,))
+
+    def actor(tenant, role):
+        _as(conn, tenant)
+        conn.execute("SELECT set_config('app.actor_role', %s, true)", (role,))
+
+    actor(firm, "CA")
+    invitation, = conn.execute("INSERT INTO firm_clients (firm_id, client_tenant_id, invited_by) VALUES (%s,%s,'CA')"
+                               " RETURNING invitation_id", (firm, client)).fetchone()
+    sql = "SELECT invitation_id FROM firm_clients WHERE invitation_id=%s"
+    for tenant, role, visible in ((firm, "CA", True), (client, "OWNER", True), (other, "CA", False),
+                                  (other, "OWNER", False), (client, "CA", False), (firm, "OWNER", False)):
+        actor(tenant, role)
+        assert (conn.execute(sql, (invitation,)).fetchone() is not None) == visible
+    actor(other, "CA")
+    assert conn.execute("UPDATE firm_clients SET revoked_at=now() WHERE invitation_id=%s", (invitation,)).rowcount == 0
+    assert not conn.execute("SELECT has_table_privilege(current_user, 'firm_clients', 'DELETE')").fetchone()[0]

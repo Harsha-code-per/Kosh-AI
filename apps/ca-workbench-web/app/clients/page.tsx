@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { MonthHome } from "../../components/home/MonthHome";
-import { clients } from "../../lib/mock";
+import { FirmClientsHome } from "../../components/FirmClients";
 export const metadata: Metadata = { title: { absolute: "Clients · Kosh AI" } };
-export default function ClientsPage() { return <MonthHome initialClients={clients} />; }
+export default function ClientsPage() { return <FirmClientsHome />; }
