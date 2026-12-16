@@ -157,6 +157,42 @@ def test_recon_accepts_limits_and_returns_all_unmatched_2b(client):
                                 "missing_2b": 0, "unmatched_2b": 5000}
 
 
+def test_recon_reports_a_wrong_tax_head(client):
+    path = f"/api/v1/gst/{G1}/reconcile-2b"
+    split = lambda igst, cgst, sgst: {"igst": igst, "cgst": cgst, "sgst": sgst}
+    row = lambda number, tax="180", **kw: {"gstin": G2, "inv_no": number, "taxable": "1000", "tax": tax, "pos": "33", **kw}
+    igst, right = split("180", "0", "0"), split("0", "90", "90")
+    result = client.post(path, headers=hdr("CA"), json={"return_period": "102026",
+        "purchases": [row("A1", **igst), row("B2", **igst), row("C3", **right), row("D4", tax="200")],
+        "gstr2b": [row("A1", **igst), row("B2", **right), row("C3", **right), row("D4", **igst)]}).json()
+    assert [(r["status"], r["reason"]) for r in result["rows"]] == [
+        ("MISMATCH", "Supplier charged IGST, but the place of supply is in their own state, so CGST + SGST is due"),
+        ("MISMATCH", "Total tax agrees, but the split between IGST, CGST and SGST differs from GSTR-2B"),
+        ("EXACT", "Matches GSTR-2B"),
+        ("MISMATCH", "Tax differs by ₹20.00 (your register is higher). Supplier charged IGST, but the place of supply is in their own state, so CGST + SGST is due")]
+    assert result["rows"][0]["matched"] == {"inv_no": "A1", "taxable": "1000", "tax": "180", "pos": "33", **igst}
+    assert (result["eligible_itc"], result["deferred_itc"]) == ("180.00", "560.00")
+    for bad in (split("180", "90", "90"), {"igst": "180"}, split("-10", "95", "95")):      # does not add up, incomplete, negative
+        assert client.post(path, headers=hdr("CA"), json={"return_period": "1", "purchases": [row("A1", **bad)], "gstr2b": []}).status_code == 422
+
+
+@pytest.mark.parametrize("field", ["taxable", "tax", "igst", "cgst", "sgst", "cess"])
+@pytest.mark.parametrize("amount", ["1E+999999", "-1E+999999", "1E-999999", "1000000000001", "NaN", "Infinity"])
+def test_recon_refuses_amounts_that_would_expand_in_the_reply(client, field, amount):
+    invoice = {"gstin": G2, "inv_no": "A1", "taxable": "1000", "tax": "180", "pos": "33", "igst": "180", "cgst": "0", "sgst": "0", field: amount}
+    reply = client.post(f"/api/v1/gst/{G1}/reconcile-2b", headers=hdr(), json={"return_period": "102026", "purchases": [], "gstr2b": [invoice]})
+    assert reply.status_code == 422 and len(reply.content) < 1000
+
+
+@pytest.mark.parametrize("field", ["taxable", "tax", "igst", "cgst", "sgst", "cess"])
+@pytest.mark.parametrize("zero", ["0E-999999", "-0E-999999", "0E+999999"])
+def test_recon_returns_a_plain_zero_whatever_its_exponent(client, field, zero):
+    invoice = {"gstin": G2, "inv_no": "A1", "taxable": "0", "tax": "0", "pos": "33", "igst": "0", "cgst": "0", "sgst": "0", "cess": "0"}
+    reply = client.post(f"/api/v1/gst/{G1}/reconcile-2b", headers=hdr(),
+                        json={"return_period": "102026", "purchases": [], "gstr2b": [{**invoice, field: zero}]})
+    assert reply.status_code == 200 and reply.json()["unmatched_2b"] == [invoice]
+
+
 def test_demo_mov07_72k_to_1k(client):
     body = {"mode": "DEFEND_MOV07", "gstin": G1, "vehicle_no": "TN01AB1234", "defect": "VEHICLE_TYPO",
             "declared_vehicle": "TN01AB1234", "actual_vehicle": "TN01AB1243", "valid_invoice_on_file": True, "tax_payable": "36000"}

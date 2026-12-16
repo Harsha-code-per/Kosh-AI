@@ -9,7 +9,8 @@ from .graph import Graph
 
 
 def _inv(r: dict) -> recon.Inv:
-    return recon.Inv(r["gstin"], r["inv_no"], d(r["taxable"]), d(r["tax"]), r.get("pos", ""))
+    return recon.Inv(r["gstin"], r["inv_no"], d(r["taxable"]), d(r["tax"]), r.get("pos", ""),
+                     *(d(r[k]) if r.get(k) is not None else None for k in ("igst", "cgst", "sgst", "cess")), r.get("inv_type"))
 
 
 class ReconChaseAgent:

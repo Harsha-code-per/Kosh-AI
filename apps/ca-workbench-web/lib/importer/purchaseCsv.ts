@@ -110,6 +110,9 @@ export function parsePurchaseCsv(text: string, period?: string): PurchaseCsv {
         const invNo = value("invoice");
         const taxablePaise = amountPaise(value("taxable"));
         const taxPaise = mapping.totalTax !== undefined ? amountPaise(value("totalTax")) : sumTax([value("cgst"), value("sgst"), value("igst")]);
+        const [igst, cgst, sgst] = [sumTax([value("igst")]), sumTax([value("cgst")]), sumTax([value("sgst")])];
+        // A split that does not add up to the stated total is not trusted; the total still is.
+        const heads = igst !== undefined && cgst !== undefined && sgst !== undefined && igst + cgst + sgst === taxPaise ? { igst, cgst, sgst } : undefined;
         const validSupplier = validGstin(gstin);
         const validNumber = validInvoiceNo(invNo);
         const key = invoiceKey(gstin, invNo);
@@ -125,7 +128,7 @@ export function parsePurchaseCsv(text: string, period?: string): PurchaseCsv {
         const date = parseNoticeDate(value("date"));
         if (value("date") && !date) out.issues.push({ row, code: "date" });
         if (outsidePeriod(date, period)) out.issues.push({ row, code: "outside" });
-        out.invoices.push({ gstin, invNo, date, row, taxablePaise, taxPaise, pos: placeOfSupply(value("pos")), name: value("name") || undefined });
+        out.invoices.push({ gstin, invNo, date, row, taxablePaise, taxPaise, heads, pos: placeOfSupply(value("pos")), name: value("name") || undefined });
       }
     } catch (error) {
       out.issues.push({ row: (error as Error).message, code: "record" });

@@ -77,7 +77,8 @@ export function parseGstr2b(text: string): Gstr2b {
       if (clean(invoice.dt) && !date) out.issues.push({ row, code: "date" });
       const itc = clean(invoice.itcavl).toUpperCase();
       out.invoices.push({ gstin, name, invNo, date, row, taxablePaise, taxPaise: combinedTax, cessPaise,
-        pos: placeOfSupply(invoice.pos), itcAvailable: itc === "Y" ? true : itc === "N" ? false : undefined });
+        pos: placeOfSupply(invoice.pos), heads: { igst: amounts.igst!, cgst: amounts.cgst!, sgst: amounts.sgst! }, invType: (clean(invoice.typ) || clean(invoice.inv_typ)).toUpperCase() || undefined,
+        itcAvailable: itc === "Y" ? true : itc === "N" ? false : undefined });
     }
   }
   return out;

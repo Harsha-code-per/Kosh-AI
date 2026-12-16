@@ -284,6 +284,41 @@ def test_reconcile_never_matches_across_gstins():
     assert out["rows"][0]["status"] == "MISSING_2B" and len(out["unmatched_2b"]) == 1
 
 
+def H(g, pos, igst, cgst, sgst, n="A1", **kw):
+    return recon.Inv(g, n, D(1000), D(str(igst)) + D(str(cgst)) + D(str(sgst)), pos, D(str(igst)), D(str(cgst)), D(str(sgst)), **kw)
+
+
+KA = G1      # supplier registered in Karnataka (29)
+
+
+@pytest.mark.parametrize("ours, theirs, issue", [
+    (H(KA, "29", 0, 90, 90), H(KA, "29", 0, 90, 90), None),                                  # same state, CGST + SGST: right
+    (H(KA, "33", 180, 0, 0), H(KA, "33", 180, 0, 0), None),                                  # interstate, IGST: right
+    (H(KA, "29", 180, 0, 0), H(KA, "29", 180, 0, 0), "IGST_CHARGED_WITHIN_STATE"),           # both sides agree, the supplier is wrong
+    (H(KA, "33", 0, 90, 90), H(KA, "33", 0, 90, 90), "CGST_SGST_CHARGED_INTERSTATE"),
+    (I(KA, "A1", 1000, 180), H(KA, "29", 180, 0, 0), "IGST_CHARGED_WITHIN_STATE"),           # register has only a total: 2B is still judged
+    (H(KA, "29", 180, 0, 0), H(KA, "29", 0, 90, 90), "HEADS_DIFFER"),                        # supplier is right, the books are wrong
+    (H(KA, "29", 0, 180, 0), H(KA, "29", 0, 90, 90), "HEADS_DIFFER"),
+    (H(KA, "29", 0, "90.01", "89.99"), H(KA, "29", 0, 90, 90), None),                        # paise rounding between CGST and SGST
+    (H(KA, "29", 180, 0, 0), H(KA, "29", 180, 0, 0, inv_type="SEWP"), None),                 # SEZ: IGST within a state is right
+    (H(KA, "29", 180, 0, 0), H(KA, "29", 180, 0, 0, inv_type="CBW"), None),
+    (H(KA, "", 180, 0, 0), H(KA, "", 180, 0, 0), None),                                      # no place of supply: nothing to judge
+    (H(KA, "96", 180, 0, 0), H(KA, "96", 180, 0, 0), None),                                  # 96 = outside India
+    (I(KA, "A1", 1000, 180, "29"), I(KA, "A1", 1000, 180, "29"), None),                      # totals only, as before
+])
+def test_reconcile_tax_heads(ours, theirs, issue):
+    out = recon.reconcile([ours], [theirs])
+    row = out["rows"][0]
+    assert (row["status"], row["head_issue"]) == ("MISMATCH" if issue else "EXACT", issue)
+    assert (out["eligible_itc"], out["deferred_itc"]) == ((D(0), D(180)) if issue else (D(180), D(0)))
+    assert out["chase"] == ([ours] if issue else [])
+
+
+def test_wrong_head_on_a_mistyped_invoice_number_is_a_mismatch_not_missing():
+    out = recon.reconcile([H(KA, "29", 180, 0, 0, n="AB1234")], [H(KA, "29", 180, 0, 0, n="AB1243")])
+    assert out["rows"][0]["status"] == "MISMATCH" and out["unmatched_2b"] == []
+
+
 @pytest.mark.parametrize("sent,hrs,verdict", [(0, None, "SEND"), (1, 49, "SEND"), (1, 47.9, "WAIT"), (2, 100, "SEND"),
                                               (3, 500, "ESCALATE_CA"), (9, None, "ESCALATE_CA")])
 def test_nudge_cap(sent, hrs, verdict):

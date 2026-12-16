@@ -13,7 +13,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.exception_handlers import http_exception_handler, request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator, model_validator
 from taxsetu_engine import ewb, gst, itr, recon, refund
 from taxsetu_engine.money import r2
 
@@ -36,6 +36,27 @@ RECON_PATH = "/api/v1/gst/{gstin}/reconcile-2b"
 def _side(diff) -> str:
     """Which way an amount differs, from the buyer's point of view (purchase register minus GSTR-2B)."""
     return "your register is lower" if diff < 0 else "your register is higher"
+
+
+HEAD_REASONS = {
+    "IGST_CHARGED_WITHIN_STATE": "Supplier charged IGST, but the place of supply is in their own state, so CGST + SGST is due",
+    "CGST_SGST_CHARGED_INTERSTATE": "Supplier charged CGST + SGST, but the place of supply is in another state, so IGST is due",
+    "HEADS_DIFFER": "Total tax agrees, but the split between IGST, CGST and SGST differs from GSTR-2B",
+}
+
+
+def _recon_row_reason(row: dict) -> str:
+    """The amount difference, if any, then the wrong tax head, if any."""
+    invoice, matched, issue = row["invoice"], row["matched"], row["head_issue"]
+    if issue is None:
+        return _recon_reason(row["status"], invoice, matched)
+    same = r2(invoice.taxable) == r2(matched.taxable) and r2(invoice.tax) == r2(matched.tax) and (
+        not invoice.pos or not matched.pos or invoice.pos == matched.pos)
+    return HEAD_REASONS[issue] if same else f"{_recon_reason('MISMATCH', invoice, matched)}. {HEAD_REASONS[issue]}"
+
+
+def _known(invoice: recon.Inv) -> dict:
+    return {key: value for key, value in asdict(invoice).items() if value is not None}
 
 
 def _recon_reason(status: str, invoice: recon.Inv, matched: recon.Inv | None) -> str:
@@ -77,7 +98,8 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
     async def validation_error(request, exc):
         if getattr(request.scope.get("route"), "path", None) == RECON_PATH:
             return JSONResponse({"detail": "Invalid reconciliation request. Use at most 5,000 records per list, "
-                                           "64 characters per invoice number, and 15 characters per GSTIN."},
+                                           "64 characters per invoice number, and 15 characters per GSTIN. "
+                                           "If you split the tax, send igst, cgst and sgst together and make them add up to tax."},
                                 status_code=422)
         if request.url.path.rstrip("/") in ("/api/v1/auth/login", "/api/v1/auth/users", assistant.ASK_PATH):
             # Validation errors may include submitted text, even for a whole-body error.
@@ -191,12 +213,33 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
         return {"ok": not bypass, "store": "postgres", "db_role": user, "bypass_rls": bypass}
 
     # ---- GSTR-2B reconciliation --------------------------------------------------------------------------------
+    # Bounded because amounts are echoed in plain notation: "1E+999999" would come back as a million digits.
+    MAX_RUPEES = 10**12
+    MONEY = {"le": MAX_RUPEES, "max_digits": 18, "decimal_places": 4}
+
     class InvIn(BaseModel):
         gstin: str = Field(max_length=15)
         inv_no: str = Field(max_length=64)
-        taxable: Decimal
-        tax: Decimal
+        taxable: Decimal = Field(ge=-MAX_RUPEES, **MONEY)
+        tax: Decimal = Field(ge=-MAX_RUPEES, **MONEY)
         pos: str = ""
+        igst: Decimal | None = Field(default=None, ge=0, **MONEY)
+        cgst: Decimal | None = Field(default=None, ge=0, **MONEY)
+        sgst: Decimal | None = Field(default=None, ge=0, **MONEY)
+        cess: Decimal | None = Field(default=None, ge=0, **MONEY)
+        inv_type: str | None = Field(default=None, max_length=10)
+
+        @field_validator("taxable", "tax", "igst", "cgst", "sgst", "cess")
+        @classmethod
+        def plain_zero(cls, value):      # zero passes every bound above whatever its exponent: 0E-999999
+            return value if value is None or value else Decimal(0)
+
+        @model_validator(mode="after")
+        def split_adds_up(self):
+            heads = (self.igst, self.cgst, self.sgst)
+            if heads != (None, None, None) and (None in heads or r2(sum(heads)) != r2(self.tax)):
+                raise ValueError("igst, cgst and sgst must be sent together and add up to tax")
+            return self
 
     class ReconIn(BaseModel):
         return_period: str
@@ -207,16 +250,15 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
     def reconcile(gstin: str, body: ReconIn, c: dict = Depends(need("OWNER", "CA"))):
         if not gst.is_valid_gstin(gstin):
             raise HTTPException(422, "invalid GSTIN checksum")
-        mk = lambda x: recon.Inv(x.gstin, x.inv_no, x.taxable, x.tax, x.pos)
+        mk = lambda x: recon.Inv(**x.model_dump())
         out = recon.reconcile([mk(p) for p in body.purchases], [mk(g) for g in body.gstr2b])
         rows = []
         for row in out["rows"]:
             invoice, status, matched = row["invoice"], row["status"], row["matched"]
             rows.append({"inv_no": invoice.inv_no, "gstin": invoice.gstin, "status": status,
-                         "matched": {"inv_no": matched.inv_no, "taxable": matched.taxable,
-                                     "tax": matched.tax, "pos": matched.pos} if matched is not None else None,
-                         "reason": _recon_reason(status, invoice, matched)})
-        unmatched_2b = [asdict(invoice) for invoice in out["unmatched_2b"]]
+                         "matched": {k: v for k, v in _known(matched).items() if k != "gstin"} if matched is not None else None,
+                         "reason": _recon_row_reason(row)})
+        unmatched_2b = [_known(invoice) for invoice in out["unmatched_2b"]]
         statuses = Counter(row["status"] for row in rows)
         counts = {"purchases": len(body.purchases), "gstr2b": len(body.gstr2b), "exact": statuses["EXACT"],
                   "fuzzy": statuses["FUZZY"], "mismatch": statuses["MISMATCH"], "missing_2b": statuses["MISSING_2B"],

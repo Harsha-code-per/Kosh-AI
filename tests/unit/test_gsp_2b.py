@@ -6,7 +6,7 @@ import httpx
 import pytest
 from taxsetu_api import gsp_2b
 from taxsetu_api.gsp_live import GspError
-from taxsetu_engine.recon import reconcile
+from taxsetu_engine.recon import head_issue, reconcile
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 BUYER, PERIOD = "29ABCDE1234F1ZW", "102026"
@@ -44,3 +44,7 @@ def test_parses_a_real_sandbox_response_with_line_items_and_non_checksum_test_gs
     invoices = gsp_2b.parse_document(load("sandbox_2b_real_dec2023.json"), "29AAACQ3770E000", "122023")
     assert len(invoices) == 24
     assert (invoices[0].taxable, invoices[0].tax) == (Decimal("1950"), Decimal("351"))
+    first = invoices[0]
+    assert (first.igst, first.cgst, first.sgst, first.inv_type) == (0, Decimal("175.5"), Decimal("175.5"), "R")
+    assert all(i.tax == i.igst + i.cgst + i.sgst for i in invoices)
+    assert not any(head_issue(i, i) for i in invoices)      # the place-of-supply rule raises no false alarm on real data

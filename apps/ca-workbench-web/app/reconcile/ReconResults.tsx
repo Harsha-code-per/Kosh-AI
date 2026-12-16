@@ -8,6 +8,7 @@ import { useAssistantFacts, useWorkbenchLanguage } from "../../lib/assistantCont
 import type { AssistantFacts } from "../../lib/assistantFacts";
 import { IMPORT_TEXT } from "../../lib/importText";
 import { downloadCsv } from "../../lib/importer/exportCsv";
+import type { TaxHeads } from "../../lib/importer/shared";
 import { useImportRun } from "../../lib/importer/sessionRun";
 import type { InvoiceStatus } from "../../lib/mock";
 import { decimalPaise, formatMoney } from "../../lib/money";
@@ -27,6 +28,9 @@ const statuses = Object.keys(chips) as InvoiceStatus[];
 const statusTone: Record<InvoiceStatus, Tone> = { EXACT: "good", FUZZY: "good", MISMATCH: "watch", MISSING_2B: "risk" };
 const topAtRisk = (items: { name: string; atRiskPaise: number }[]) => items.filter(item => item.atRiskPaise > 0)
   .sort((a, b) => b.atRiskPaise - a.atRiskPaise).slice(0, 6).map((item, i) => ({ label: item.name, value: Math.round(item.atRiskPaise / 100), highlight: i === 0 }));
+/** "IGST ₹180" or "CGST ₹90 + SGST ₹90": the heads are the same words in every language. */
+const headsText = (heads?: TaxHeads) => heads && ([["IGST", heads.igst], ["CGST", heads.cgst], ["SGST", heads.sgst]] as const)
+  .filter(([, paise]) => paise > 0).map(([head, paise]) => `${head} ${formatMoney(paise)}`).join(" + ");
 const decimal = (paise?: number) => paise === undefined ? undefined : decimalPaise(paise);
 
 export function ReconResults() {
@@ -75,12 +79,14 @@ export function ReconResults() {
       [row.name, row.source.gstin, row.source.invNo, row.matched?.invoiceNumber].some(value => value?.toLowerCase().includes(query)));
     const groups = Map.groupBy(chase, row => row.source.gstin.trim().toUpperCase());
     const headers = [t.status, t.name, t.supplierGstin, t.invoice, t.date, t.taxable, t.yourTax, t.pos,
-      `${t.gstr2b} · ${t.invoice}`, `${t.gstr2b} · ${t.taxable}`, t.portalTax, `${t.gstr2b} · ${t.pos}`, t.reason];
-    const exportRows = (items: typeof rows) => items.map(({ name, source, status, matched, matchedPos, reason }) =>
+      `${t.gstr2b} · ${t.invoice}`, `${t.gstr2b} · ${t.taxable}`, t.portalTax, `${t.gstr2b} · ${t.pos}`, t.reason,
+      ...["IGST", "CGST", "SGST"], ...["IGST", "CGST", "SGST"].map(head => `${t.gstr2b} · ${head}`)];
+    const headCells = (heads?: TaxHeads) => [decimal(heads?.igst), decimal(heads?.cgst), decimal(heads?.sgst)];
+    const exportRows = (items: typeof rows) => items.map(({ name, source, status, matched, matchedPos, matchedHeads, reason }) =>
       [v[status], name, source.gstin, source.invNo, source.date, decimal(source.taxablePaise), decimal(source.taxPaise),
-        source.pos, matched?.invoiceNumber, decimal(matched?.taxablePaise), decimal(matched?.taxPaise), matchedPos, reason]);
+        source.pos, matched?.invoiceNumber, decimal(matched?.taxablePaise), decimal(matched?.taxPaise), matchedPos, reason, ...headCells(source.heads), ...headCells(matchedHeads)]);
     const exportExtras = () => (extra ?? []).map(item => [t.only2b, item.name, item.gstin, "", item.date, "", "", "",
-      item.invNo, decimal(item.taxablePaise), decimal(item.taxPaise), item.pos, ""]);
+      item.invNo, decimal(item.taxablePaise), decimal(item.taxPaise), item.pos, "", ...headCells(), ...headCells(item.heads)]);
     content = <>
       {memoryOnly && <p className={styles.notice} role="status">{t.memoryOnly}</p>}
       <section className="summary" aria-label={t.reconcileTitle}>
@@ -111,8 +117,8 @@ export function ReconResults() {
               <td><span className={`chip ${color}`}><span aria-hidden="true">{icon} </span>{v[row.status]}</span></td>
               <th scope="row">{row.name}<small className="mono">{row.source.gstin}</small></th>
               <td>{row.source.invNo}{row.matched && row.matched.invoiceNumber !== row.source.invNo && <small>2B · {row.matched.invoiceNumber}</small>}</td>
-              <td>{row.source.date ?? "—"}</td><td>{formatMoney(row.source.taxPaise)}</td>
-              <td>{row.matched ? formatMoney(row.matched.taxPaise) : "—"}</td><td>{row.reason ?? "—"}</td>
+              <td>{row.source.date ?? "—"}</td><td>{formatMoney(row.source.taxPaise)}{row.source.heads && <small>{headsText(row.source.heads)}</small>}</td>
+              <td>{row.matched ? formatMoney(row.matched.taxPaise) : "—"}{row.matchedHeads && <small>{headsText(row.matchedHeads)}</small>}</td><td>{row.reason ?? "—"}</td>
             </tr>;
           })}
         </InvoiceTable> : <p className="empty" role="status">{t.none}</p>}

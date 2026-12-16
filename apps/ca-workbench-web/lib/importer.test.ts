@@ -27,7 +27,8 @@ test("GSTR-2B recognizes four detail wrappers, metadata, BOM and decoded UTF-16"
     assert.equal(result.period, "112026");
     assert.equal(result.buyerGstin, gstr.buyerGstin);
     assert.deepEqual(result.invoices[0], { row: "b2b[1].inv[1]", gstin, name: "Sample Supplier", invNo: "S-01", date: "2026-11-01",
-      taxablePaise: 123456, taxPaise: 10208, cessPaise: 123, pos: "07", itcAvailable: false });
+      taxablePaise: 123456, taxPaise: 10208, cessPaise: 123, pos: "07", itcAvailable: false,
+      heads: { igst: 10208, cgst: 0, sgst: 0 }, invType: undefined });
   }
 });
 
@@ -81,7 +82,7 @@ test("CSV detects four delimiters, aliases and BOM; decodes quoted multiline fie
     assert.equal(result.invoices.length, 1);
     assert.equal(result.skipped, 2);
     assert.deepEqual(result.invoices[0], { gstin, invNo: "B,1", name: 'Sample "A"\r\nWorks', date: "2026-11-01",
-      taxablePaise: 12345607, taxPaise: 12, row: "3", pos: "07" });
+      taxablePaise: 12345607, taxPaise: 12, row: "3", pos: "07", heads: { igst: 0, cgst: 10, sgst: 2 } });
   }
 });
 
@@ -94,6 +95,7 @@ test("CSV supports explicit mapping and total tax takes precedence over componen
   assert.equal(needsMapping?.applyMapping({ supplierGstin: 0, invoice: 1, taxable: 2, totalTax: 9 }).error, "badMapping");
   const result = needsMapping?.applyMapping({ supplierGstin: 0, invoice: 1, taxable: 2, totalTax: 3, igst: 4 });
   assert.equal(result?.invoices[0].taxPaise, 202);
+  assert.equal(result?.invoices[0].heads, undefined);      // IGST 99 does not add up to 2.02, so the split is not trusted
   const unrecognized = parsePurchaseCsv(`A;B;C;D\n${gstin};B1;1,23,456.07;2.02`).needsMapping;
   assert.deepEqual(unrecognized?.headers, ["A", "B", "C", "D"]);
   assert.equal(unrecognized?.applyMapping({ supplierGstin: 0, invoice: 1, taxable: 2, totalTax: 3 }).invoices[0].taxablePaise, 12345607);
@@ -185,6 +187,20 @@ test("fixed sample response maps by supplier and invoice, with engine counts, ch
   assert.equal(old.rows.at(-1)?.matched, undefined);
   assert.deepEqual(old.counts, result.counts);
   assert.throws(() => mapReconResponse({ ...response, rows: response.rows.slice(1) }, plan), /Invalid reconciliation response/);
+});
+
+test("tax heads travel from both files to the request and back, and stay out when only a total is known", () => {
+  const sez = parseGstr2b(JSON.stringify({ b2b: [{ ctin: gstin, inv: [{ ...basic, typ: "SEWP" }] }] }));
+  const split = parsePurchaseCsv(`GSTIN,Invoice No,Taxable Value,IGST,CGST,SGST\n${gstin},S-01,1234.56,102.08,,`);
+  const plan = buildReconPlan(sez, split, "112026", { buyerGstin: gstr.buyerGstin });
+  const heads = { igst: "102.08", cgst: "0.00", sgst: "0.00" };
+  assert.deepEqual(plan.body.purchases[0], { gstin, inv_no: "S-01", taxable: "1234.56", tax: "102.08", pos: "", ...heads });
+  assert.deepEqual(plan.body.gstr2b[0], { gstin, inv_no: "S-01", taxable: "1234.56", tax: "102.08", pos: "07", ...heads, cess: "1.23", inv_type: "SEWP" });
+  const [row] = mapReconResponse({ rows: [{ gstin, inv_no: "S-01", status: "MISMATCH", matched: plan.body.gstr2b[0] }],
+    eligible_itc: "0", deferred_itc: "102.08" }, plan).rows;
+  assert.deepEqual(row.matchedHeads, { igst: 10208, cgst: 0, sgst: 0 });
+  const totalOnly = buildReconPlan(gstr, purchases, "112026").body.purchases[0];
+  assert.equal("igst" in totalOnly, false);
 });
 
 test("CSV download escapes formulas, whitespace prefixes, separators and embedded quotes", () => {

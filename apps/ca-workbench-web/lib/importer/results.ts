@@ -1,24 +1,29 @@
 import type { Invoice, InvoiceStatus, RegisterValues } from "../mock.ts";
 import type { ReconRow } from "../reconApi.ts";
 import { aggregateVendors } from "../vendors.ts";
-import type { ReconItem, ReconPlan } from "./plan.ts";
-import { amountPaise, gstinOf, invoiceKey, type ImportInvoice } from "./shared.ts";
+import type { ReconPlan } from "./plan.ts";
+import { amountPaise, gstinOf, invoiceKey, type ImportInvoice, type TaxHeads } from "./shared.ts";
 
 type Amount = string | number;
-type RemoteMatch = Omit<ReconItem, "gstin" | "taxable" | "tax"> & { taxable: Amount; tax: Amount };
+type RemoteMatch = { inv_no: string; pos: string; taxable: Amount; tax: Amount; igst?: Amount; cgst?: Amount; sgst?: Amount };
 export type ReconResponse = {
   rows: (ReconRow & { matched?: RemoteMatch | null; reason?: string })[];
   eligible_itc: Amount; deferred_itc: Amount; to_chase?: string[];
   unmatched_2b?: (RemoteMatch & { gstin: string })[];
   counts?: { purchases: number; gstr2b: number; exact: number; fuzzy: number; mismatch: number; missing_2b: number; unmatched_2b: number };
 };
-type ResultRow = { source: ImportInvoice; name: string; status: InvoiceStatus; reason?: string; matched?: RegisterValues; matchedPos?: string };
+type ResultRow = { source: ImportInvoice; name: string; status: InvoiceStatus; reason?: string; matched?: RegisterValues; matchedPos?: string; matchedHeads?: TaxHeads };
 
 function readValues(record: RemoteMatch): RegisterValues | undefined {
   const taxablePaise = amountPaise(record?.taxable);
   const taxPaise = amountPaise(record?.tax);
   if (typeof record?.inv_no !== "string" || taxablePaise === undefined || taxPaise === undefined) return undefined;
   return { invoiceNumber: record.inv_no, taxablePaise, taxPaise };
+}
+
+function readHeads(record: RemoteMatch): TaxHeads | undefined {
+  const [igst, cgst, sgst] = [amountPaise(record.igst), amountPaise(record.cgst), amountPaise(record.sgst)];
+  return igst === undefined || cgst === undefined || sgst === undefined ? undefined : { igst, cgst, sgst };
 }
 
 const isChase = (status: InvoiceStatus) => status === "MISSING_2B" || status === "MISMATCH";
@@ -41,7 +46,8 @@ export function mapReconResponse(response: ReconResponse, plan: Pick<ReconPlan, 
     counts[remote.status]++;
     return { source, status: remote.status, name: source.name || names.get(gstinOf(source.gstin)) || source.gstin,
       reason: typeof remote.reason === "string" ? remote.reason : undefined,
-      matched: remote.matched ? readValues(remote.matched) : undefined, matchedPos: remote.matched?.pos };
+      matched: remote.matched ? readValues(remote.matched) : undefined, matchedPos: remote.matched?.pos,
+      matchedHeads: remote.matched ? readHeads(remote.matched) : undefined };
   });
   const extra = Array.isArray(response.unmatched_2b) ? response.unmatched_2b.flatMap(record => {
     const values = readValues(record);
@@ -49,7 +55,7 @@ export function mapReconResponse(response: ReconResponse, plan: Pick<ReconPlan, 
     if (!values || !gstin) return [];
     const source = byInvoice.get(invoiceKey(gstin, values.invoiceNumber));
     return [{ gstin, invNo: values.invoiceNumber, taxablePaise: values.taxablePaise, taxPaise: values.taxPaise,
-      pos: record.pos, name: source?.name || names.get(gstin) || gstin, date: source?.date }];
+      pos: record.pos, name: source?.name || names.get(gstin) || gstin, date: source?.date, heads: readHeads(record) }];
   }) : undefined;
   const chase = rows.filter(row => isChase(row.status));
   const vendors = aggregateVendors([{ id: plan.buyerGstin, businessName: plan.buyerGstin, invoices: rows.map(({ source, name, status, matched }): Invoice => ({

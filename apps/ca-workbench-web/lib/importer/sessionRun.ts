@@ -52,7 +52,8 @@ function validRows(rows: unknown): rows is ImportInvoice[] {
   return Array.isArray(rows) && rows.length <= MAX_INVOICES && rows.every(row =>
     row && [row.gstin, row.invNo, row.row, row.pos].every(value => typeof value === "string") &&
     [row.taxablePaise, row.taxPaise].every(Number.isSafeInteger) &&
-    [row.name, row.date].every(value => value === undefined || typeof value === "string"));
+    [row.name, row.date].every(value => value === undefined || typeof value === "string") &&
+    (row.heads === undefined || [row.heads?.igst, row.heads?.cgst, row.heads?.sgst].every(Number.isSafeInteger)));
 }
 
 function parseRun(data: WorkspaceData): Run | undefined {

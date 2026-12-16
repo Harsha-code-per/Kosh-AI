@@ -5,9 +5,11 @@ export const MAX_FILE_BYTES = 10 * 1024 * 1024;
 // Reserve enough integer precision to sum both files.
 export const MAX_AMOUNT_PAISE = Math.floor(Number.MAX_SAFE_INTEGER / (2 * MAX_INVOICES));
 
+/** How the tax splits, in paise. Absent when the source gave only a total. */
+export type TaxHeads = { igst: number; cgst: number; sgst: number };
 export type ImportInvoice = {
   gstin: string; name?: string; invNo: string; date?: string; row: string;
-  taxablePaise: number; taxPaise: number; cessPaise?: number; pos: string; itcAvailable?: boolean;
+  taxablePaise: number; taxPaise: number; cessPaise?: number; pos: string; itcAvailable?: boolean; heads?: TaxHeads; invType?: string;
 };
 export type Issue = { row: string; code: "gstin" | "invoice" | "amount" | "zeroTax" | "duplicate" | "date" | "outside" | "record" | "columns" };
 export type Parsed = {
