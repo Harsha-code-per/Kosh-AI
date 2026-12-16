@@ -2,6 +2,10 @@
 
 This guide covers database migrations, rollback and backup procedures, HTTP security headers, and automated uptime monitoring for Kosh AI.
 
+## Deployments (Vercel)
+
+Only `main` deploys, on both projects (API from the repo root, workbench from `apps/ca-workbench-web`): `git.deploymentEnabled` in each `vercel.json` turns off previews for every other branch. The Hobby plan allows 100 deployments a day per account, previews included; with two projects, previews for every PR push used up the day on 16 Dec 2026 and production stopped updating. CI (workbench, python, mobile) still checks every PR. To try a branch, run it locally.
+
 ## Database migrations (`scripts/migrate.py`)
 
 `scripts/migrate.py` applies SQL files from [`infra/migrations/`](../infra/migrations/) in lexical filename order and tracks applied checksums in `schema_migrations(filename text primary key, applied_at timestamptz default now(), checksum text)`.
