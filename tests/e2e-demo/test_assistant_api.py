@@ -1,4 +1,6 @@
 import json
+import re
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -18,8 +20,7 @@ def token(role="OWNER"):
 @pytest.fixture
 def client(monkeypatch):
     monkeypatch.delenv("DATABASE_URL_APP", raising=False)
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    monkeypatch.delenv("XAI_API_KEY", raising=False)
+    monkeypatch.setattr(claude_llm, "llm_from_env", lambda: None)
     return TestClient(create_app(secret=SECRET, wa_secret=b"x"))
 
 
@@ -144,6 +145,7 @@ def test_roles_can_read_without_audit(client, body, role):
 def test_assistant_requires_an_allowed_role(client, body):
     assert client.post(PATH, json=body).status_code == 401
     assert client.post(PATH, headers=token("DRIVER"), json=body).status_code == 403
+    assert client.post(PATH, headers=token("EMPLOYEE"), json=body).status_code == 403
 
 
 @pytest.mark.parametrize("field, value", [("question", "PRIVATE" * 100), ("locale", "PRIVATE"), ("facts", "PRIVATE")])
@@ -296,7 +298,7 @@ def test_help_model_answer_is_kept_only_when_its_numbers_are_in_the_help(client,
 
 
 def test_help_question_on_a_page_with_figures_still_uses_the_help(client, body):
-    out = client.post(PATH, headers=token(), json=dict(body, question="How do I connect Tally?")).json()
+    out = client.post(PATH, headers=token("CA"), json=dict(body, question="How do I connect Tally?")).json()
     assert out["sources"][0]["title"] == "Connecting Tally (the bridge)"
 
 
@@ -314,3 +316,54 @@ def test_every_help_section_has_a_body_and_valid_page():
     sections = assistant.help_kb.index().sections
     assert len(sections) >= 30 and len({s.title for s in sections}) == len(sections)
     assert all(s.body and (s.page == "*" or s.page.startswith("/")) for s in sections)
+
+
+@pytest.mark.parametrize("role", ["OWNER", "CA", "CLERK"])
+def test_match_2b_help_depends_on_authenticated_role(client, role):
+    out = client.post(PATH, headers=token(role),
+                      json={**help_body("how do I match 2B"), "role": "CA"}).json()
+    if role in ("CA", "CLERK"):
+        assert {"title": "GSTR-2B match", "page": "/reconcile"} in out["sources"]
+    else:
+        assert "/reconcile" not in str(out)
+        assert out["sources"] == [{"title": "What GSTR-2B is"}]
+
+
+def test_owner_help_model_sees_only_owner_context(client, body, monkeypatch):
+    calls = []
+
+    def create(**kwargs):
+        calls.append(kwargs)
+        return SimpleNamespace(stop_reason="end_turn", content=[
+            SimpleNamespace(type="text", text=json.dumps({"answer": "Open /reconcile."}))])
+
+    llm = claude_llm.ClaudeLlm(SimpleNamespace(messages=SimpleNamespace(create=create)))
+    monkeypatch.setattr(claude_llm, "llm_from_env", lambda: llm)
+    out = client.post(PATH, headers=token(), json=dict(
+        body, question="how do I match 2B", locale="hi", role="CA", page="/clients/other-client")).json()
+    prompt = json.loads(calls[0]["messages"][0]["content"])
+    assert prompt["caller_role"] == "OWNER" and prompt["screen"] is None
+    assert "GSTR-2B match" not in {entry["title"] for entry in prompt["help"]}
+    assert "Hindi" in calls[0]["system"] and "everyday words" in calls[0]["system"]
+    assert out["source"] == "rules" and "खरीद के बिलों" in out["answer"] and "/reconcile" not in str(out)
+
+
+def test_page_access_map_matches_workbench():
+    path = Path(__file__).parents[2] / "apps/ca-workbench-web/lib/access.ts"
+    text = path.read_text(encoding="utf-8")
+    groups = {}
+    for name in ("CA", "OWNER", "BOTH"):
+        entries = re.search(rf"\b{name}: Role\[\] = \[([^\]]*)\]", text)[1]
+        groups[name] = tuple(role for entry in entries.split(", ")
+                             for role in (groups[entry[3:]] if entry.startswith("...") else (json.loads(entry),)))
+    routes = re.search(r"export const ACCESS: Record<string, Role\[\]> = \{([^}]+)\}", text)[1]
+    expected = {}
+    for entry in routes.strip().rstrip(",").split(","):
+        page, group = re.fullmatch(r'"([^"]+)": (\w+)', entry.strip()).groups()
+        expected[page] = groups[group]
+    assert assistant.ACCESS == expected
+    for name in ("PUBLIC_PATHS", "PUBLIC_PREFIXES"):
+        entries = re.search(rf"export const {name} = (\[[^\]]*\])", text)[1]
+        assert getattr(assistant, name) == tuple(json.loads(entries))
+    assert assistant.can_open("OWNER", "/tally/approvals/")
+    assert not assistant.can_open("OWNER", "/tally/approvals-other")

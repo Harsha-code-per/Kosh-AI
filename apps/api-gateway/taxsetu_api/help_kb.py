@@ -9,8 +9,10 @@ import unicodedata
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 HELP_FILE = Path(__file__).with_name("help.md")
+Audience = Literal["ca", "owner", "both"]
 
 STOP = set("""
 a an and are as at be been by can could did do does doing for from get got had has have how i if in into is it its me my
@@ -34,8 +36,10 @@ THIS_PAGE = re.compile(
 class Section:
     title: str
     page: str           # "*" (any page), an exact address, or a prefix ending in "/"
+    audience: Audience
     keys: tuple[str, ...]
     body: str
+    translations: dict[str, str]
 
     def on(self, page: str | None) -> bool:
         if not page or self.page == "*":
@@ -65,12 +69,16 @@ def parse(text: str) -> list[Section]:
         body = []
         for line in lines[1:]:
             name, _, value = line.partition(":")
-            if not body and name in ("page", "keys") and value:
+            if not body and name in ("page", "keys", "audience", "hi", "kn") and value:
                 meta[name] = value.strip()
             elif line.strip():
                 body.append(line.strip())
-        sections.append(Section(lines[0].strip(), meta.get("page", "*"),
-                                tuple(k.strip() for k in meta.get("keys", "").split(",") if k.strip()), " ".join(body)))
+        audience = meta["audience"]
+        if audience not in ("ca", "owner", "both"):
+            raise ValueError(f"Invalid help audience for {lines[0]}: {audience}")
+        sections.append(Section(lines[0].strip(), meta.get("page", "*"), audience,
+                                tuple(k.strip() for k in meta.get("keys", "").split(",") if k.strip()), " ".join(body),
+                                {lang: meta[lang] for lang in ("hi", "kn") if lang in meta}))
     return sections
 
 
@@ -96,10 +104,12 @@ class Index:
             return max(stems, key=len, default=None)
         return None
 
-    def search(self, question: str, page: str | None = None, limit: int = 3) -> list[Section]:
+    def search(self, question: str, page: str | None = None, limit: int = 3, *,
+               audience: Audience | None = None) -> list[Section]:
+        eligible = [i for i, s in enumerate(self.sections) if audience is None or s.audience in ("both", audience)]
         q = normalize(question)
         if THIS_PAGE.search(q):
-            here = [s for s in self.sections if s.on(page)]
+            here = [self.sections[i] for i in eligible if self.sections[i].on(page)]
             if here:
                 return here[:1]
         content = [w for w in tokens(question) if w not in STOP]
@@ -108,7 +118,8 @@ class Index:
             return []     # mostly words the help never uses: outside Kosh AI, so say so instead of guessing
         n = len(self.sections)
         scores = []
-        for i, doc in enumerate(self.docs):
+        for i in eligible:
+            doc = self.docs[i]
             score = 0.0
             for word in set(mapped):
                 tf = doc.count(word)

@@ -57,6 +57,9 @@ HELP_SYSTEM = (
     "submit, change or delete anything, and do not give tax or legal advice. Answer in {language} in at most four short sentences."
 )
 
+OWNER_ANSWER = (" Use everyday words for a small-business owner. Explain any necessary tax term briefly. "
+                "Only discuss the owner's business when using screen figures.")
+
 def llm_from_env():
     """Return an `Llm`-compatible adapter from env vars, or None so everything runs on deterministic rules.
     Precedence: Anthropic (`ANTHROPIC_API_KEY`) -> Lyzr Studio (`LYZR_API_KEY` + agent ID, falling back to Grok if `XAI_API_KEY` is set) -> Grok (`XAI_API_KEY`) -> None."""
@@ -126,17 +129,19 @@ class ClaudeLlm:
             return {}
         return data if isinstance(data, dict) else {}
 
-    def answer(self, question: str, facts: dict, locale: str) -> str:
-        body = json.dumps({"question": question, "facts": facts}, ensure_ascii=False)
-        data = self._json(max_tokens=256, system=ANSWER_SYSTEM.format(language=LANGS[locale]),
+    def answer(self, question: str, facts: dict, locale: str, role: str | None = None) -> str:
+        body = json.dumps({"question": question, "facts": facts, "caller_role": role}, ensure_ascii=False)
+        system = ANSWER_SYSTEM.format(language=LANGS[locale]) + (OWNER_ANSWER if role == "OWNER" else "")
+        data = self._json(max_tokens=256, system=system,
                           messages=[{"role": "user", "content": body}],
                           output_config={"effort": "low", "format": {"type": "json_schema", "schema": ANSWER_SCHEMA}})
         answer = data.get("answer")
         return answer if isinstance(answer, str) else ""
 
-    def help_answer(self, question: str, help: list, facts: dict | None, locale: str) -> str:
-        body = json.dumps({"question": question, "help": help, "screen": facts}, ensure_ascii=False)
-        data = self._json(max_tokens=400, system=HELP_SYSTEM.format(language=LANGS[locale]),
+    def help_answer(self, question: str, help: list, facts: dict | None, locale: str, role: str | None = None) -> str:
+        body = json.dumps({"question": question, "help": help, "screen": facts, "caller_role": role}, ensure_ascii=False)
+        system = HELP_SYSTEM.format(language=LANGS[locale]) + (OWNER_ANSWER if role == "OWNER" else "")
+        data = self._json(max_tokens=400, system=system,
                           messages=[{"role": "user", "content": body}],
                           output_config={"effort": "low", "format": {"type": "json_schema", "schema": ANSWER_SCHEMA}})
         answer = data.get("answer")

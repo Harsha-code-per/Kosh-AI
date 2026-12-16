@@ -15,6 +15,28 @@ ASK_PATH = "/api/v1/assistant/ask"
 MODEL_CALLS_PER_HOUR = 30
 Locale = Literal["en", "hi", "kn"]
 
+# Keep in sync with apps/ca-workbench-web/lib/access.ts.
+CA, OWNER = ("CA", "CLERK"), ("OWNER",)
+BOTH = CA + OWNER
+PUBLIC_PATHS = ("/", "/signin", "/signup", "/privacy", "/terms")
+PUBLIC_PREFIXES = ("/reply/",)
+ACCESS = {
+    "/clients": CA, "/import": CA, "/reconcile": CA, "/vendors": CA, "/filing": CA, "/books": CA, "/tally": CA, "/impact": CA,
+    "/compliance/rules": CA,
+    "/owner": OWNER, "/compliance/msme": OWNER, "/cash": OWNER,
+    "/tally/approvals": BOTH, "/compliance/calendar": BOTH, "/compliance/notices": BOTH, "/audit": BOTH,
+    "/schemes": BOTH, "/gst": BOTH, "/ewb": BOTH, "/account/security": BOTH,
+}
+
+
+def can_open(role: str | None, path: str) -> bool:
+    clean_path = path.rstrip("/") if len(path) > 1 else path
+    if clean_path in PUBLIC_PATHS or path.startswith(PUBLIC_PREFIXES):
+        return True
+    prefix = max((key for key in ACCESS if clean_path == key or clean_path.startswith(key + "/")), key=len, default=None)
+    return prefix is not None and role in ACCESS[prefix]
+
+
 # Family names and aliases match both screen keys/labels and questions.
 SYNONYMS = {
     "tax payable": ("tax due", "gst payable", "net payable", "net cash payable", "kitna tax", "kitna gst", "देय कर", "कितना टैक्स", "कितना जीएसटी", "ತೆರಿಗೆ ಬಾಕಿ", "ಎಷ್ಟು ತೆರಿಗೆ", "eshtu tax", "gst eshtu"),
@@ -71,6 +93,12 @@ HELP_COPY = {
     "kn": ("Kosh AI ಸಹಾಯದಿಂದ (ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ):",
            "ಇದು Kosh AI ಸಹಾಯದಲ್ಲಿ ಅಥವಾ ಈ ಪರದೆಯ ಅಂಕಿಅಂಶಗಳಲ್ಲಿ ಇಲ್ಲ, ಆದ್ದರಿಂದ ನಾನು ಊಹಿಸುವುದಿಲ್ಲ. ಈ ಪುಟ ಏನು ಮಾಡುತ್ತದೆ ಎಂದು ಕೇಳಿ, ಅಥವಾ Kosh AI ನಲ್ಲಿ GST, ಲೆಕ್ಕ, Tally ಅಥವಾ ನಗದು ಬಗ್ಗೆ ಕೇಳಿ."),
 }
+
+OWNER_HELP_UNAVAILABLE = {
+    "hi": "यह जवाब अभी हिंदी में उपलब्ध नहीं है। नीचे दिए गए सहायता विषय से शुरू करें।",
+    "kn": "ಈ ಉತ್ತರ ಈಗ ಕನ್ನಡದಲ್ಲಿ ಲಭ್ಯವಿಲ್ಲ. ಕೆಳಗಿನ ಸಹಾಯ ವಿಷಯದಿಂದ ಪ್ರಾರಂಭಿಸಿ.",
+}
+MODEL_LINK = re.compile(r"\b(?:https?://|www\.)|(?<!\w)/[a-z]", re.IGNORECASE)
 
 ACTION = re.compile(r"\b(?:file|pay|submit|change|delete)\b")
 ACTION_PREFIX = re.compile(
@@ -232,7 +260,7 @@ def numbers(text: str):
 
 
 def validate_answer(answer: str, facts: list[Fact]) -> list[str] | None:
-    if not isinstance(answer, str) or len(answer) > 600 or not answer.strip():
+    if not isinstance(answer, str) or len(answer) > 600 or not answer.strip() or MODEL_LINK.search(answer):
         return None
     fact_numbers = [{decimal_token(match) for match in numbers(str(fact.value))} for fact in facts]
     cited = set()
@@ -260,7 +288,7 @@ def validate_answer(answer: str, facts: list[Fact]) -> list[str] | None:
 
 def validate_help(answer: str, sections: list, facts: list[Fact]) -> list[str] | None:
     """Every number in a help answer must be in the retrieved help or a screen figure; returns the screen figures cited."""
-    if not isinstance(answer, str) or not answer.strip() or len(answer) > 700:
+    if not isinstance(answer, str) or not answer.strip() or len(answer) > 700 or MODEL_LINK.search(answer):
         return None
     allowed = {abs(decimal_token(match)) for section in sections for match in numbers(f"{section.title} {section.body}")}
     fact_numbers = [{abs(decimal_token(match)) for match in numbers(str(fact.value))} for fact in facts]
@@ -274,13 +302,18 @@ def validate_help(answer: str, sections: list, facts: list[Fact]) -> list[str] |
     return list(dict.fromkeys(cited))
 
 
-def help_sources(sections: list) -> list[HelpSource]:
-    return [HelpSource(title=s.title, page=None if s.page == "*" or s.page.endswith("/") else s.page) for s in sections]
+def help_sources(sections: list, role: str | None) -> list[HelpSource]:
+    return [HelpSource(title=s.title, page=s.page if (s.page == "/" or not s.page.endswith("/")) and can_open(role, s.page) else None)
+            for s in sections]
 
 
-def help_reply(body: AskIn, sections: list, claims: dict, llm_getter, budget) -> AskOut:
+def help_reply(body: AskIn, sections: list, role: str | None, claims: dict, llm_getter, budget) -> AskOut:
     lead = HELP_COPY[body.locale][0]
-    fallback = AskOut(answer=f"{lead}\n{help_kb.excerpt(sections[0])}", used=[], source="rules", sources=help_sources(sections[:1]))
+    answer = f"{lead}\n{help_kb.excerpt(sections[0])}"
+    if role == "OWNER" and body.locale in OWNER_HELP_UNAVAILABLE:
+        answer = sections[0].translations.get(body.locale, OWNER_HELP_UNAVAILABLE[body.locale])
+    fallback = AskOut(answer=answer, used=[], source="rules",
+                      sources=help_sources(sections[:1], role))
     facts = body.facts.items if body.facts else []
     try:
         llm = (llm_getter or claude_llm.llm_from_env)()
@@ -288,12 +321,12 @@ def help_reply(body: AskIn, sections: list, claims: dict, llm_getter, budget) ->
             return fallback
         budget.charge(claims["tenant_id"], "assistant", MODEL_CALLS_PER_HOUR)
         screen = {"topic": body.facts.topic, "items": model_facts(facts)} if body.facts else None
-        raw = llm.help_answer(body.question, [{"title": s.title, "text": s.body} for s in sections], screen, body.locale)
+        raw = llm.help_answer(body.question, [{"title": s.title, "text": s.body} for s in sections], screen, body.locale, role)
         answer = clean(raw, 700).strip() if isinstance(raw, str) and len(raw) <= 700 else ""
         used = validate_help(answer, sections, facts)
         if used is not None:
             return AskOut(answer=answer, used=used, source="model", provider=getattr(llm, "response_provider", None),
-                          sources=help_sources(sections))
+                          sources=help_sources(sections, role))
     except HTTPException:
         raise
     except Exception:
@@ -304,6 +337,10 @@ def help_reply(body: AskIn, sections: list, claims: dict, llm_getter, budget) ->
 def mount(app, need, llm_getter=None, *, budget):
     @app.post(ASK_PATH, response_model=AskOut, response_model_exclude_none=True, tags=["assistant"])
     def ask(body: AskIn, claims: dict = Depends(need("OWNER", "CA", "CLERK"))):
+        role = claims["role"]
+        audience = "owner" if role == "OWNER" else "ca" if role in CA else "both"
+        if body.page and not can_open(role, body.page):
+            body = body.model_copy(update={"page": None, "facts": None})
         if body.facts is None:
             question = normalize(body.question)
             if ACTION.match(ACTION_PREFIX.sub("", question, count=1)) or ACTION_PHRASE.search(question):
@@ -314,9 +351,9 @@ def mount(app, need, llm_getter=None, *, budget):
             if fallback.answer == COPY[body.locale][2]:
                 return fallback
         if fallback is None or not fallback.used:
-            sections = help_kb.index().search(body.question, body.page)
+            sections = help_kb.index().search(body.question, body.page, audience=audience)
             if sections:
-                return help_reply(body, sections, claims, llm_getter, budget)
+                return help_reply(body, sections, role, claims, llm_getter, budget)
             if fallback is None:
                 return AskOut(answer=HELP_COPY[body.locale][1], used=[], source="rules")
             return fallback
@@ -325,7 +362,7 @@ def mount(app, need, llm_getter=None, *, budget):
             if llm is not None:
                 budget.charge(claims["tenant_id"], "assistant", MODEL_CALLS_PER_HOUR)
                 facts = {"topic": body.facts.topic, "items": model_facts(body.facts.items)}
-                raw = llm.answer(body.question, facts, body.locale)
+                raw = llm.answer(body.question, facts, body.locale, role)
                 answer = clean(raw, 600).strip() if isinstance(raw, str) and len(raw) <= 600 else ""
                 used = validate_answer(answer, body.facts.items)
                 if used is not None:
