@@ -7,7 +7,7 @@ export function decimalPaise(paise: number | bigint): string {
   return `${amount < 0n ? "-" : ""}${absolute / 100n}.${String(absolute % 100n).padStart(2, "0")}`;
 }
 
-export function formatMoney(paise: number): string {
+export function formatMoney(paise: number | bigint): string {
   // Intl accepts an exact decimal string at runtime; the TS lib still types only number | bigint.
   const exactFormat = rupees.format as unknown as (value: string) => string;
   return exactFormat(decimalPaise(paise));

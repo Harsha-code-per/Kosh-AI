@@ -36,12 +36,12 @@ On 10 December, `main` passed 1,111 Python tests (5 skipped) and 177 workbench t
 
 ## Workbench features and routes
 
-The sidebar has **27 destinations in six groups**.
+The sidebar has **29 destinations in six groups**.
 
 | Group | Features and routes |
 |-------|---------------------|
 | Overview | Clients exception matrix `/`, Import data `/import`, and GSTR-2B match `/reconcile`. Open a client for its reconciliation at `/clients/[id]`. |
-| Compliance | Deadlines calendar and late fee/interest calculator `/compliance/calendar`, GST notices assistant `/compliance/notices`, MSME 45-day payments and s.43B(h) exposure `/compliance/msme`, vendor risk `/vendors`, filing guide `/filing`. |
+| Compliance | Deadlines calendar and late fee/interest calculator `/compliance/calendar`, GST notices assistant `/compliance/notices`, MSME 45-day payments and s.43B(h) exposure `/compliance/msme`, vendor risk `/vendors`, filing guide `/filing`, GST credit tracker `/gst` (input tax credit set-off by CGST, SGST/UTGST and IGST), import and export GST `/gst/trade`. |
 | Cash and funding | 13-week cash forecast `/cash/forecast`, invoice discounting/TReDS estimator `/cash/discounting`, loan readiness `/cash/loan-readiness`, scheme finder `/schemes`. |
 | Accounting | Notebook `/books`, Summary `/books/summary`, Statements `/books/statements`, Ledgers and trial balance `/books/ledgers`, Journal `/books/journal`, Checks `/books/checks`, My books `/books/saved`. |
 | Tally | Voucher entry `/tally`, Bank import `/tally/bank`, Approvals `/tally/approvals`, Setup `/tally/setup`, Connection `/tally/connection`. |
@@ -160,7 +160,7 @@ gate, and the gate only moves when a human supplies a valid OTP.
 | MCP mesh | `packages/mcp-servers` | Eight tool/resource servers with a JSON-RPC 2.0 core and an air-gap name guard |
 | Agents | `packages/agents` | Five graph-shaped agents, an `Llm` protocol with a deterministic stub and a Claude adapter, a loop-capped graph runner |
 | Gateway | `apps/api-gateway` | FastAPI edge, JWT roles, WhatsApp webhook, HITL gate, mock portal, audit chain, optional Postgres store, sandbox storyline |
-| Workbench | `apps/ca-workbench-web` | Next.js CA console with 27 sidebar destinations, generated client data, API-backed accounts, Books, Tally, Ask Kosh and tenant audit |
+| Workbench | `apps/ca-workbench-web` | Next.js CA console with 29 sidebar destinations, generated client data, API-backed accounts, Books, Tally, Ask Kosh and tenant audit |
 | Infra | `infra/` | Postgres schema with row-level security, docker-compose (Postgres, Redis, MinIO) |
 
 ---
@@ -698,7 +698,7 @@ The November 2026 research context includes deferred buyer deductions on late mi
 | 3 | Five agents | ✅ done · runs live on Lyzr Studio agents (Claude Sonnet 5.5) for Ask Kosh and extraction from masked bill text by default; the direct Anthropic adapter is tested with a fake client · pgvector/BM25 RAG pending |
 | 0 | Postgres RLS, persistence, compose, CI | ✅ done and tested live (RLS, restart survival, per-tenant audit chain) |
 | 5 | Labour Form A/B · e-MOA / e-AOA · Form 16 | ✅ done on synthetic samples · parsing is for labelled text, not arbitrary PDF layouts; legal text needs CA/CS review |
-| 6b | Next.js CA workbench · mock portal UI | ✅ 27 destinations across six groups, including the generated Clients matrix, GSTR-2B import and matching, Compliance, Cash and funding, and audit verification · standalone mock portal UI pending |
+| 6b | Next.js CA workbench · mock portal UI | ✅ 29 destinations across six groups, including the generated Clients matrix, GSTR-2B import and matching, Compliance, Cash and funding, and audit verification · standalone mock portal UI pending |
 | 8 | Tally Assistant | ✅ previously verified on real TallyPrime 7.2 (Education mode) · production AI assist runs on Lyzr Studio agents (Claude Sonnet 5.5), with Groq and rules as fallbacks |
 | 9 | Books from your notebook (single entry to double entry) | ✅ verified with hand-computed cases, 30 simulated shops and a ledger-by-ledger real TallyPrime match |
 | 7 | Live GSP / ERI integration | 🟡 GSTR-1/3B draft saving is simulator-tested. The read-only GSTR-2B check pulled 24 detailed B2B invoices from the Sandbox.co.in test environment (Dec 2023 test data, 9 Dec 2026) and reconciled them with generated purchases; the 2B response is real, the purchase side is generated. Filing and ERI remain simulated or pending. [Sandbox instructions](docs/GSP.md) |

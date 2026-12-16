@@ -1,0 +1,29 @@
+.trade { overflow-wrap: anywhere; }
+.trade-notice {
+  background: var(--surface-alt);
+  border-inline-start: 0.25rem solid var(--warning);
+  padding: 0.75rem 1rem;
+}
+.trade-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  align-items: start;
+  gap: 1.125rem;
+  margin-block: 1.125rem;
+}
+.trade .compliance-fields { grid-template-columns: minmax(0, 1fr); }
+.trade select { width: 100%; }
+.trade dl, .trade dd { margin: 0; }
+.trade dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-top: 0.0625rem solid var(--border);
+  padding: 0.75rem 0;
+}
+.trade dt { flex: 1 1 10rem; }
+.trade dd { font-weight: 600; font-variant-numeric: tabular-nums; }
+.trade dl > div:last-child { background: var(--surface-alt); padding-inline: 0.5rem; }
+.trade [role="alert"] { color: var(--danger); }
+.trade aside a { margin-inline-end: 1rem; text-decoration: underline; }
