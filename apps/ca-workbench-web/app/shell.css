@@ -138,3 +138,11 @@
 .prefile-notice .prefile-level{color:var(--accent)}
 .prefile-title{font-weight:650}
 @media (max-width:56.25em){.prefile li{grid-template-columns:minmax(0,1fr)}}
+/* Prepared returns: plain tables that scroll sideways on a phone rather than squeeze. */
+.returns h3{margin:1.25rem 0 0.5rem;font-size:1rem}
+.returns-scroll{overflow-x:auto}
+.returns table{border-collapse:collapse;width:100%;min-width:32rem;font-variant-numeric:tabular-nums}
+.returns th,.returns td{padding:0.5rem 0.75rem;border-bottom:1px solid var(--border);text-align:right}
+.returns th:first-child,.returns td:first-child,.returns-g1 th:nth-child(2),.returns-g1 td:nth-child(2){text-align:left}
+.returns-cash td{font-weight:700}
+.returns-steps{margin:0.5rem 0;padding-left:1.25rem}

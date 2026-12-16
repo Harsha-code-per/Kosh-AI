@@ -5,6 +5,8 @@ import { useWorkbenchLanguage } from "../../lib/assistantContext";
 import { guides } from "../../lib/filing/guides";
 import type { FilingInput, Guide, Step, Tri } from "../../lib/filing/types";
 import * as values from "../../lib/filing/values";
+import { ReturnsView } from "../../components/ReturnsView";
+import { WORKED_EXAMPLE } from "../../lib/gst/returns";
 import { FILING, type FilingText } from "../../lib/filingText";
 
 type Field = keyof FilingInput;
@@ -154,6 +156,11 @@ export function FilingGuide() {
       {!guide.verified && <strong className="filing-badge">{t.pending}</strong>}
     </div>
     <p>{t.disclaimer}</p>
+    {id === "gstr3b" && <section className="panel" aria-labelledby="example-title" lang="en">
+      <h2 id="example-title">Worked example: Cholan → owner → Harshavardhan</h2>
+      <p>The owner buys goods from Cholan for ₹10,000 + ₹1,800 GST and sells them to Harshavardhan for ₹15,000 + ₹2,700 GST, all in Karnataka. The owner collected ₹2,700 and already paid ₹1,800 to Cholan, so ₹900 goes to the government: ₹450 CGST and ₹450 SGST.</p>
+      <ReturnsView returns={WORKED_EXAMPLE} />
+    </section>}
     <Walkthrough key={id} guide={guide} t={t} tr={tr} />
   </div>;
 }
