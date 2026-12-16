@@ -160,9 +160,9 @@ def test_recon_accepts_limits_and_returns_all_unmatched_2b(client):
 def test_demo_mov07_72k_to_1k(client):
     body = {"mode": "DEFEND_MOV07", "gstin": G1, "vehicle_no": "TN01AB1234", "defect": "VEHICLE_TYPO",
             "declared_vehicle": "TN01AB1234", "actual_vehicle": "TN01AB1243", "valid_invoice_on_file": True, "tax_payable": "36000"}
-    r = client.post("/api/v1/ewb/generate-or-defend", headers=hdr("DRIVER"), json=body).json()
+    r = client.post("/api/v1/ewb/generate-or-defend", headers=hdr("CLERK"), json=body).json()
     assert r["circular_64_38_applies"] and r["penalty"] == "1000" and "64/38/2018-GST" in r["draft_reply"]
-    r = client.post("/api/v1/ewb/generate-or-defend", headers=hdr("DRIVER"), json={**body, "valid_invoice_on_file": False}).json()
+    r = client.post("/api/v1/ewb/generate-or-defend", headers=hdr("CLERK"), json={**body, "valid_invoice_on_file": False}).json()
     assert not r["circular_64_38_applies"] and r["penalty"] == "72000.00" and "NOT cited" in r["draft_reply"]
 
 

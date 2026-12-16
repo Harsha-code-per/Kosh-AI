@@ -114,6 +114,7 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
             if c["role"] not in roles:
                 raise HTTPException(403, f"role {c['role']} not permitted")
             return c
+        dep.roles = frozenset(roles)      # read by tests/e2e-demo/test_route_roles.py, which fails for a route that has none
         return dep
 
     @app.get("/", response_class=HTMLResponse, include_in_schema=False)
@@ -239,7 +240,7 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
         tax_payable: Decimal = Decimal(0)
 
     @app.post("/api/v1/ewb/generate-or-defend")
-    def ewb_route(b: EwbIn, c: dict = Depends(need("OWNER", "CLERK", "DRIVER"))):
+    def ewb_route(b: EwbIn, c: dict = Depends(need("OWNER", "CA", "CLERK"))):
         if b.mode == "GENERATE_EWB":
             if not gst.is_valid_gstin(b.gstin):
                 raise HTTPException(422, "invalid GSTIN checksum")

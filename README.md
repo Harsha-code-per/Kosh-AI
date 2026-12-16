@@ -427,7 +427,7 @@ Application paths below are relative to `/api/v1` unless already prefixed. The r
 | POST | `/auth/users` | Admin key | Provision a user for an existing tenant |
 | POST | `/assistant/ask` | OWNER, CA, CLERK | Explain supplied screen facts |
 | POST | `/gst/{gstin}/reconcile-2b` | OWNER, CA | Deterministic 4-way reconciliation |
-| POST | `/ewb/generate-or-defend` | OWNER, CLERK, DRIVER | Stage an EWB or classify a MOV-07 defect |
+| POST | `/ewb/generate-or-defend` | OWNER, CA, CLERK | Stage an EWB or classify a MOV-07 defect |
 | POST | `/itr/{pan}/compute-and-stage` | OWNER, CA, EMPLOYEE | Presumptive income, routing, stage ITR |
 | GET | `/refund-pathway` | OWNER, CA, EMPLOYEE | Which of the six refund pathways applies |
 | POST | `/hitl/request-otp/{draft_id}` | OWNER, EMPLOYEE, CA | Issue the single-use OTP |
