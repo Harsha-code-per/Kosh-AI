@@ -64,6 +64,10 @@ We earn from CA subscriptions, and only from them. The owner never pays, there a
 
 **Still assumptions, to be checked in the pilot:** the usage figures, the support load per CA, the storage rate, the payment gateway rate, the dollar rate, the team cost, and whether CAs choose these plans ([PILOT_PLAN.md](PILOT_PLAN.md), `price_choice`).
 
+## Market size
+
+About **1.55 to 1.6 lakh CAs are in practice** in India (ICAI annual report 2024-25, via the secondary sources above). That is every practising CA; the buyer is the narrower group that serves small GST-registered businesses. **TODO:** a dated count for that group and for the businesses it serves.
+
 ## Competitors
 
 | Product | What it does well | Published price (vendor page, date) | What it does not do that Kosh does |
@@ -76,6 +80,8 @@ We earn from CA subscriptions, and only from them. The owner never pays, there a
 | **GST Co-pilot** (gstcopilot.in) | Reconciliation, e-invoice and e-way bills for CA firms | **Vendor page, 16 Dec 2026** ([gstcopilot.in/pricing](https://gstcopilot.in/pricing)), all + 18% GST: Free (1 GSTIN, 3 recon runs a month); Starter ₹499 a month or ₹4,990 a year (15 client GSTINs); Professional ₹1,499 a month or ₹14,990 a year (50 GSTINs); Agency ₹3,999 a month or ₹39,990 a year (unlimited). | Starts from data the CA already has; the owner is not in the loop, so missing bills stay missing. |
 | **Vyapar TaxOne** (formerly Suvit) | Data entry automation, document collection, GST reconciliation for CAs | Price hidden behind sign-up on the vendor page ([taxone.vyapar.com/pricing](https://taxone.vyapar.com/pricing), 16 Dec 2026); 7-day free trial. Listings say about ₹10,000 a year ([Capterra](https://www.capterra.com/p/10031523/Suvit/)). *Unverified.* | Same: CA-side only; no owner app, no supplier follow-up. |
 | **AI Accountant** | AI bookkeeping on Tally and Zoho for CA firms | No published price: "Our pricing scales with your company" ([aiaccountant.com](https://www.aiaccountant.com/), 16 Dec 2026). *Quote only.* | Bookkeeping-first; no owner app in Hindi/Kannada, no supplier reply loop. |
+
+Vyapar TaxOne also offers WhatsApp document collection and Tally entry (noted in issue #106; not re-checked on the vendor page), so neither is Kosh's selling point.
 
 **Where Kosh sits.** The only CA tool with a verified public price is GST Co-pilot: ₹499 for 15 clients, ₹1,499 for 50. Kosh Practice is ₹999 for 30 clients, between the two, and Firm is ₹2,499 for 100. CA Starter is free up to 5 clients, as GST Co-pilot's free tier is for 1. So the price is in the range CAs already pay (the mentor's ₹2,000 to ₹3,000 included), and the owner side, which no competitor has, is free.
 
