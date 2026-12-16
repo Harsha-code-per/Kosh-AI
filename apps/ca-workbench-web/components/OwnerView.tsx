@@ -12,6 +12,7 @@ import { useAssistantFacts, useWorkbenchLanguage } from "../lib/assistantContext
 import { ownerFacts } from "../lib/assistantFacts";
 import { bestVoice, noVoiceFor, speechLanguage, speechUtterance } from "../lib/speech";
 import { WORKBENCH } from "../lib/workbenchText";
+import { ownerGstAlerts } from "../lib/compliance/ruleAlerts";
 import { ViewState } from "./app/ViewState";
 import "./owner/owner-home.css";
 
@@ -55,6 +56,7 @@ function OwnerContent({ lang, setLang }: { lang: Lang; setLang: (lang: Lang) => 
   const suppliers = Object.entries(c.invoices.filter(i => i.status === "MISSING_2B").reduce<Record<string, number>>((all, i) => ({ ...all, [i.vendor]: (all[i.vendor] ?? 0) + i.register.taxPaise }), {}));
   const pay = `${card("pay")!.text}. ${tax.waiting ? o.waiting(formatMoney(tax.waiting)) : ""}`;
   const bar = (paise: number) => `${paise / Math.max(1, tax.sales) * 100}%`;
+  const alerts = ownerGstAlerts(currentSession()?.user?.demo ? c : undefined, lang);
   return <section className="owner" lang={lang}>
     <p className="eyebrow">{t.ownerEyebrow}</p>
     <h1>{ownerTitle(lang)}</h1>
@@ -89,5 +91,13 @@ function OwnerContent({ lang, setLang }: { lang: Lang; setLang: (lang: Lang) => 
     {failed && <div className="panel empty" role="alert"><p>{t.speechError}</p><button type="button" onClick={() => listen(failed.id, failed.text)}>{t.retry}</button></div>}
     {(!canSpeak || noVoice) && <p className="footnote" role="status">{t.speechUnavailable}</p>}
     <p className="footnote">{t.ownerNote}</p>
+
+    {alerts.length > 0 && <section className="owner-card" aria-labelledby="owner-gst-updates">
+      <h2 id="owner-gst-updates">{t.gstRuleUpdates}</h2>
+      <ul>{alerts.map(alert => <li key={alert.id}>
+        <h3>{alert.title} · <time dateTime={alert.date}>{alert.date}</time></h3>
+        <p>{alert.message}</p>
+      </li>)}</ul>
+    </section>}
   </section>;
 }

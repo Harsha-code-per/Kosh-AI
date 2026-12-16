@@ -1,6 +1,7 @@
 import type { Lang } from "./ownerText.ts";
 
 const en = {
+  gstRuleUpdates: "GST rule updates",
   generatedDemoClients: "This client list uses generated demo data.", generatedDemoData: "Generated demo data",
   verifyWithServer: "Verify with server", verifying: "Checking with the Kosh engine…", checkedDemoData: "Demo data, checked by the Kosh engine",
   signInToVerify: "Sign in to verify with the server. You can still review the demo invoices.",
@@ -22,6 +23,7 @@ type Text = { [K in keyof typeof en]: string };
 export const WORKBENCH: Record<Lang, Text> = {
   en,
   hi: {
+    gstRuleUpdates: "GST नियमों में बदलाव",
     generatedDemoClients: "इस ग्राहक सूची में बनाए गए डेमो रिकॉर्ड हैं।", generatedDemoData: "बनाया गया डेमो डेटा",
     verifyWithServer: "सर्वर से जाँचें", verifying: "Kosh इंजन से जाँच हो रही है…", checkedDemoData: "डेमो डेटा, Kosh इंजन से जाँचा गया",
     signInToVerify: "सर्वर से जाँचने के लिए साइन इन करें। आप डेमो बिल अब भी देख सकते हैं।",
@@ -40,6 +42,7 @@ export const WORKBENCH: Record<Lang, Text> = {
     ownerEyebrow: "दुकान मालिक के लिए", language: "भाषा", business: "डेमो व्यवसाय", emptyOwner: "अभी समझाने के लिए कोई व्यवसाय नहीं है।", speechError: "पढ़ना रुक गया। फिर कोशिश करें या कार्ड पढ़ें।", speechUnavailable: "सुनने के लिए बोलने की सुविधा वाला फ़ोन या ब्राउज़र चाहिए। लिखी बात वही है।", ownerNote: "हिंदी और कन्नड़ का मसौदा मूल वक्ता की समीक्षा की प्रतीक्षा में है। सैंडबॉक्स डेटा।",
   },
   kn: {
+    gstRuleUpdates: "GST ನಿಯಮಗಳ ಬದಲಾವಣೆಗಳು",
     generatedDemoClients: "ಈ ಗ್ರಾಹಕರ ಪಟ್ಟಿಯಲ್ಲಿ ರಚಿಸಿದ ಡೆಮೊ ದಾಖಲೆಗಳಿವೆ.", generatedDemoData: "ರಚಿಸಿದ ಡೆಮೊ ಡೇಟಾ",
     verifyWithServer: "ಸರ್ವರ್ ಮೂಲಕ ಪರಿಶೀಲಿಸಿ", verifying: "Kosh ಎಂಜಿನ್ ಮೂಲಕ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…", checkedDemoData: "ಡೆಮೊ ಡೇಟಾವನ್ನು Kosh ಎಂಜಿನ್ ಪರಿಶೀಲಿಸಿದೆ",
     signInToVerify: "ಸರ್ವರ್ ಮೂಲಕ ಪರಿಶೀಲಿಸಲು ಸೈನ್ ಇನ್ ಮಾಡಿ. ನೀವು ಡೆಮೊ ಬಿಲ್‌ಗಳನ್ನು ಇನ್ನೂ ನೋಡಬಹುದು.",
