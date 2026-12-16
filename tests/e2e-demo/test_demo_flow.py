@@ -175,6 +175,23 @@ def test_recon_nets_notes_and_applies_amendments(client):
     assert client.post(path, headers=hdr("CA"), json={"return_period": "1", "purchases": [row("X", "1", kind="Z")], "gstr2b": []}).status_code == 422
 
 
+EWB, ITR = "/api/v1/ewb/generate-or-defend", "/api/v1/itr/ABCPK1234L/compute-and-stage"
+EWB_BODY = {"mode": "GENERATE_EWB", "gstin": G1, "vehicle_no": "TN01AB1234", "consignment_value": "60000"}
+MOV_BODY = {"mode": "DEFEND_MOV07", "gstin": G1, "vehicle_no": "TN01AB1234"}
+
+
+@pytest.mark.parametrize("path,body,fields", [(EWB, EWB_BODY, ["consignment_value", "distance_km"]), (EWB, MOV_BODY, ["tax_payable"]),
+    (ITR, {}, ["digital_turnover", "cash_turnover", "other_income", "stcg_111a", "ltcg_112a"])])
+def test_ewb_and_itr_amounts_are_bounded(client, path, body, fields):
+    for field in fields:
+        for bad in ("1E+999999", "1E+13", "-1E+13", "NaN", "0.00001"):
+            assert client.post(path, headers=hdr("OWNER"), json={**body, field: bad}).status_code == 422, (field, bad)
+        zero = client.post(path, headers=hdr("OWNER"), json={**body, field: "0E-999999"})
+        assert zero.status_code == 200 and len(zero.content) < 5000, field
+        if field not in ("other_income", "stcg_111a", "ltcg_112a"):      # a loss is a real figure; a negative turnover or distance is not
+            assert client.post(path, headers=hdr("OWNER"), json={**body, field: "-5"}).status_code == 422, field
+
+
 def test_recon_reports_a_wrong_tax_head(client):
     path = f"/api/v1/gst/{G1}/reconcile-2b"
     split = lambda igst, cgst, sgst: {"igst": igst, "cgst": cgst, "sgst": sgst}

@@ -9,13 +9,13 @@ from datetime import date, datetime
 from decimal import Decimal
 
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.exception_handlers import http_exception_handler, request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import AfterValidator, BaseModel, Field, field_validator, model_validator
 from taxsetu_engine import ewb, gst, itr, recon, refund
 from taxsetu_engine.money import r2
 
@@ -237,6 +237,9 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
     # Bounded because amounts are echoed in plain notation: "1E+999999" would come back as a million digits.
     MAX_RUPEES = 10**12
     MONEY = {"le": MAX_RUPEES, "max_digits": 18, "decimal_places": 4}
+    plain = AfterValidator(lambda value: value or Decimal(0))      # zero passes every bound whatever its exponent: 0E-999999
+    Rupees = Annotated[Decimal, Field(ge=0, **MONEY), plain]
+    GainOrLoss = Annotated[Decimal, Field(ge=-MAX_RUPEES, **MONEY), plain]
 
     class InvIn(BaseModel):
         gstin: str = Field(max_length=15)
@@ -304,14 +307,14 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
         mode: str = Field(pattern="^(GENERATE_EWB|DEFEND_MOV07)$")
         gstin: str
         vehicle_no: str
-        consignment_value: Decimal = Decimal(0)
-        distance_km: Decimal = Decimal(0)
+        consignment_value: Rupees = Decimal(0)
+        distance_km: Annotated[Decimal, Field(ge=0, le=10_000, decimal_places=4), plain] = Decimal(0)
         interstate: bool = True
         defect: str = "OTHER"
         declared_vehicle: str = ""
         actual_vehicle: str = ""
         valid_invoice_on_file: bool = False
-        tax_payable: Decimal = Decimal(0)
+        tax_payable: Rupees = Decimal(0)
 
     @app.post("/api/v1/ewb/generate-or-defend")
     def ewb_route(b: EwbIn, c: dict = Depends(need("OWNER", "CA", "CLERK"))):
@@ -336,11 +339,11 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
     class ItrIn(BaseModel):
         assessment_year: str = "2026-27"
         entity: str = "INDIVIDUAL"
-        digital_turnover: Decimal = Decimal(0)
-        cash_turnover: Decimal = Decimal(0)
-        other_income: Decimal = Decimal(0)
-        stcg_111a: Decimal = Decimal(0)
-        ltcg_112a: Decimal = Decimal(0)
+        digital_turnover: Rupees = Decimal(0)
+        cash_turnover: Rupees = Decimal(0)
+        other_income: GainOrLoss = Decimal(0)
+        stcg_111a: GainOrLoss = Decimal(0)
+        ltcg_112a: GainOrLoss = Decimal(0)
         director: bool = False
 
     @app.post("/api/v1/itr/{pan}/compute-and-stage")
