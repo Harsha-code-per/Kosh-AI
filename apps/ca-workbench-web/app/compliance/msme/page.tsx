@@ -99,7 +99,7 @@ export default function MsmePage() {
       <h1>{t.msmeTitle}</h1><span className="chip neutral no-print">{t.demo}</span>
       <PrintMetadata source={t.demo} />
       <p className="print-only">{fillCompliance(t.asOf, { date: displayDate(asOf, lang) })}</p>
-      <p className="muted">Section 43B(h) · MSMED Act §15</p><p className="footnote">{t.caveat}</p>
+      <p className="muted">Income Tax Act section 43B(h) · MSMED Act section 15</p><p className="footnote">{t.caveat}</p>
     </div><div className="export-heading-actions no-print"><label>{t.asOfInput}<input type="date" value={asOf} min="1901-01-01" max="9998-12-31" onChange={event => {
       if (validAssessmentDate(event.target.value)) saveSession({ ...session, asOf: event.target.value });
     }} /></label><PrintButton /></div></header>

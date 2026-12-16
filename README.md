@@ -7,6 +7,8 @@
 **An agentic compliance co-pilot for Indian micro-enterprises.**
 Multi-client workbench for the CA · trilingual explanations for the owner · human OTP approval in a simulated filing workflow.
 
+**Kosh AI is a GST product.** GST is indirect tax, filed monthly or quarterly on gst.gov.in. Income Tax is direct tax, filed yearly on incometax.gov.in. The engine also has Income Tax code (TDS, presumptive income, ITR routing); the workbench labels anything Income Tax as such, and hides the ITR walkthroughs unless `NEXT_PUBLIC_INCOME_TAX_GUIDES=1`.
+
 [![tests](https://github.com/loktrishal-05/Kosh-AI/actions/workflows/test.yml/badge.svg)](https://github.com/loktrishal-05/Kosh-AI/actions/workflows/test.yml)
 ![python](https://img.shields.io/badge/python-3.10%2B-3776ab)
 ![money](https://img.shields.io/badge/money-Decimal%20only-0b6b57)

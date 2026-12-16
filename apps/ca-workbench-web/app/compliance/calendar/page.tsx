@@ -56,7 +56,7 @@ export default function CalendarPage() {
 
   useAssistantFacts(useMemo<AssistantFacts>(() => ({ topic: t.calendarTitle, items: [
     { key: "next_due_date", label: t.nextDue, value: next
-      ? `${next.date} · ${next.form === "Advance tax" ? t.advanceTax : next.form}`
+      ? `${next.date} · ${next.form === "Advance tax" ? t.advanceTax : next.form === "TDS" ? t.tds : next.form}`
       : t.noUpcoming, unit: next ? "date" : "text" },
     { key: "due_this_week", label: t.week, value: week, unit: "count" },
     { key: "overdue", label: t.overdue, value: overdue, unit: "count" },
@@ -65,7 +65,7 @@ export default function CalendarPage() {
 
   function exportAgenda() {
     const events = [...agenda].flatMap(([date, rows]) => [...Map.groupBy(rows, row => row.form)].map(([form, entries]) => {
-      const label = form === "Advance tax" ? t.advanceTax : form;
+      const label = form === "Advance tax" ? t.advanceTax : form === "TDS" ? t.tds : form;
       const periods = [...new Set(entries.map(entry => entry.period))].join(", ");
       const sources = [...new Set(entries.map(entry => entry.source === "standard" ? t.standard :
         fillCompliance(t.extension, { date: displayDate(entry.standardDate, lang) })))];
@@ -85,7 +85,7 @@ export default function CalendarPage() {
       <div><h1>{t.calendarTitle}</h1><span className="chip neutral no-print">{t.demo}</span>
         <PrintMetadata source={t.demo} />
         {month && <p className="print-only"><time dateTime={month}>{month}</time> · {batch === "all" ? t.allClients : batch === "Monthly" ? t.monthly : batch}
-          {" · "}{form === "all" ? t.allForms : form === "Advance tax" ? t.advanceTax : form}</p>}
+          {" · "}{form === "all" ? t.allForms : form === "Advance tax" ? t.advanceTax : form === "TDS" ? t.tds : form}</p>}
         <p className="muted">{fillCompliance(t.asOf, { date: displayDate(asOf, lang) })}</p>
         <p className="footnote">{t.caveat}</p></div>
       <div className="export-heading-actions no-print"><label>{t.month}<input type="month" value={month} min="1901-01" max="9998-12" onChange={event => {
@@ -121,11 +121,11 @@ export default function CalendarPage() {
           </select></label>
           <label>{t.form}<select value={form} onChange={event => setForm(event.target.value as typeof form)}>
             <option value="all">{t.allForms}</option>
-            {FORMS.map(value => <option key={value} value={value}>{value === "Advance tax" ? t.advanceTax : value}</option>)}
+            {FORMS.map(value => <option key={value} value={value}>{value === "Advance tax" ? t.advanceTax : value === "TDS" ? t.tds : value}</option>)}
           </select></label>
         </div>
         <p><strong>{t.nextDue}</strong> · {next ? <><time dateTime={next.date}>{displayDate(next.date, lang)}</time>
-          {" · "}{next.form === "Advance tax" ? t.advanceTax : next.form}</> : t.noUpcoming}</p>
+          {" · "}{next.form === "Advance tax" ? t.advanceTax : next.form === "TDS" ? t.tds : next.form}</> : t.noUpcoming}</p>
         <p className="footnote">{t.calendarNote}</p>
       </div>
       {agenda.size === 0 ? <p className="empty" role="status">{t.noDeadlines}</p> :
@@ -136,7 +136,7 @@ export default function CalendarPage() {
             return <li className="compliance-day" key={date}>
               <h3><time dateTime={date}>{displayDate(date, lang, true)}</time><br /><StatusChip {...{ lang, status }} /></h3>
               <ul>{rows.map(entry => <li key={`${entry.form}/${entry.period}`}>
-                <div className="compliance-agenda-heading"><strong>{entry.form === "Advance tax" ? t.advanceTax : entry.form}</strong>
+                <div className="compliance-agenda-heading"><strong>{entry.form === "Advance tax" ? t.advanceTax : entry.form === "TDS" ? t.tds : entry.form}</strong>
                   <span className="muted">{fillCompliance(t.period, { period: entry.period })}</span>
                   <span className="muted">{entry.source === "standard" ? t.standard :
                     fillCompliance(t.extension, { date: displayDate(entry.standardDate, lang) })}{entry.reference && ` · ${entry.reference}`}</span></div>

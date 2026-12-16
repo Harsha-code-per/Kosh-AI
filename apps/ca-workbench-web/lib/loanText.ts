@@ -21,7 +21,7 @@ const messages = {
   bankStatementMonths: ["Months of bank statements available", "बैंक स्टेटमेंट कितने महीनों के उपलब्ध हैं", "ಬ್ಯಾಂಕ್ ಖಾತೆ ವಿವರಗಳು ಲಭ್ಯವಿರುವ ತಿಂಗಳುಗಳು"],
   digitalReceiptPct: ["Sales received via UPI or bank (%)", "UPI या बैंक के ज़रिए मिली बिक्री राशि (%)", "UPI ಅಥವಾ ಬ್ಯಾಂಕ್ ಮೂಲಕ ಸ್ವೀಕರಿಸಿದ ಮಾರಾಟದ ಪಾಲು (%)"],
   shortfallWeeks: ["Weeks with negative cash (13-week forecast)", "नकदी ऋणात्मक रहने वाले सप्ताह (13 सप्ताह के पूर्वानुमान में)", "ನಗದು ಶಿಲ್ಕು ಸೊನ್ನೆಗಿಂತ ಕಡಿಮೆ ಇರುವ ವಾರಗಳು (13 ವಾರಗಳ ಮುನ್ಸೂಚನೆಯಲ್ಲಿ)"],
-  overdueMsmeBills: ["MSME supplier bills past the 45-day limit (s. 43B(h))", "45 दिन की सीमा पार कर चुके MSME आपूर्तिकर्ता बिल (धारा 43B(h))", "45 ದಿನಗಳ ಮಿತಿ ಮೀರಿದ MSME ಪೂರೈಕೆದಾರರ ಬಿಲ್‌ಗಳು (ಸೆಕ್ಷನ್ 43B(h))"],
+  overdueMsmeBills: ["MSME supplier bills past the 45-day limit (Income Tax Act, s. 43B(h))", "45 दिन की सीमा पार कर चुके MSME आपूर्तिकर्ता बिल (आयकर अधिनियम, धारा 43B(h))", "45 ದಿನಗಳ ಮಿತಿ ಮೀರಿದ MSME ಪೂರೈಕೆದಾರರ ಬಿಲ್‌ಗಳು (ಆದಾಯ ತೆರಿಗೆ ಕಾಯ್ದೆ, ಸೆಕ್ಷನ್ 43B(h))"],
   itrFiledYears: ["Years with income tax returns filed (last 3)", "आयकर रिटर्न दाखिल किए गए वर्ष (पिछले 3 में)", "ಆದಾಯ ತೆರಿಗೆ ರಿಟರ್ನ್ ಸಲ್ಲಿಸಿದ ವರ್ಷಗಳು (ಕಳೆದ 3ರಲ್ಲಿ)"],
   repaymentHistory: ["Repayment history", "ऋण चुकौती का रिकॉर्ड", "ಸಾಲ ಮರುಪಾವತಿಯ ದಾಖಲೆ"],
   yes: ["Yes", "हाँ", "ಹೌದು"],

@@ -179,7 +179,7 @@ export const CATALOG: Scheme[] = [
   },
   {
     id: "44ad",
-    name: ["Presumptive taxation under 44AD", "धारा 44AD के तहत अनुमानित कराधान", "ಸೆಕ್ಷನ್ 44AD ಅಡಿಯಲ್ಲಿ ಅಂದಾಜು ತೆರಿಗೆ"],
+    name: ["Presumptive taxation under 44AD (Income Tax)", "धारा 44AD के तहत अनुमानित कराधान (आयकर)", "ಸೆಕ್ಷನ್ 44AD ಅಡಿಯಲ್ಲಿ ಅಂದಾಜು ತೆರಿಗೆ (ಆದಾಯ ತೆರಿಗೆ)"],
     kind: "tax",
     summary: ["Eligible resident businesses may report income on a presumptive basis.", "पात्र निवासी व्यवसाय अनुमान के आधार पर आय दिखा सकते हैं।", "ಅರ್ಹ ನಿವಾಸಿ ಉದ್ಯಮಗಳು ಅಂದಾಜಿನ ಆಧಾರದಲ್ಲಿ ಆದಾಯ ಘೋಷಿಸಬಹುದು."],
     rules: [taxEntity, { field: "annualTurnoverPaise", op: "lte", value: 3_00_00_000n * 100n, label: ["Turnover is within ₹3 crore only if cash receipts are 5% or less (₹2 crore otherwise)", "कारोबार ₹3 करोड़ तक तभी, जब नकद प्राप्ति 5% या कम हो (अन्यथा ₹2 करोड़)", "ನಗದು ಸ್ವೀಕೃತಿ 5% ಅಥವಾ ಕಡಿಮೆ ಇದ್ದರೆ ಮಾತ್ರ ವಹಿವಾಟು ₹3 ಕೋಟಿವರೆಗೆ (ಇಲ್ಲದಿದ್ದರೆ ₹2 ಕೋಟಿ)"] }],
@@ -196,7 +196,7 @@ export const CATALOG: Scheme[] = [
   },
   {
     id: "44ada",
-    name: ["Presumptive taxation under 44ADA", "धारा 44ADA के तहत अनुमानित कराधान", "ಸೆಕ್ಷನ್ 44ADA ಅಡಿಯಲ್ಲಿ ಅಂದಾಜು ತೆರಿಗೆ"],
+    name: ["Presumptive taxation under 44ADA (Income Tax)", "धारा 44ADA के तहत अनुमानित कराधान (आयकर)", "ಸೆಕ್ಷನ್ 44ADA ಅಡಿಯಲ್ಲಿ ಅಂದಾಜು ತೆರಿಗೆ (ಆದಾಯ ತೆರಿಗೆ)"],
     kind: "tax",
     summary: ["Only specified professions qualify for this income estimate.", "यह आय अनुमान केवल निर्दिष्ट पेशों के लिए है।", "ಈ ಆದಾಯ ಅಂದಾಜು ನಿರ್ದಿಷ್ಟ ವೃತ್ತಿಗಳಿಗೆ ಮಾತ್ರ ಅನ್ವಯಿಸುತ್ತದೆ."],
     rules: [taxEntity, { field: "annualTurnoverPaise", op: "lte", value: 75_00_000n * 100n, label: ["Reported turnover is within ₹50 lakh (₹75 lakh if cash receipts are 5% or less)", "दर्ज कारोबार ₹50 लाख तक (नकद प्राप्ति 5% या कम हो तो ₹75 लाख)", "ದಾಖಲಿಸಿದ ವಹಿವಾಟು ₹50 ಲಕ್ಷದೊಳಗೆ (ನಗದು ಸ್ವೀಕೃತಿ 5% ಅಥವಾ ಕಡಿಮೆ ಇದ್ದರೆ ₹75 ಲಕ್ಷ)"] }],

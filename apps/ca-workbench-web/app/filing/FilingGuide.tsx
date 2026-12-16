@@ -130,18 +130,21 @@ function Walkthrough({ guide, t, tr }: { guide: Guide; t: FilingText; tr: (text:
   </>;
 }
 
+// GST is the product; Income Tax walkthroughs stay in the code but are off unless this is set (mentor review: keep GST and Income Tax apart).
+const INCOME_TAX = process.env.NEXT_PUBLIC_INCOME_TAX_GUIDES === "1";
+
 export function FilingGuide() {
   const { lang } = useWorkbenchLanguage();
   const t = FILING[lang];
   const tr = (text: Tri) => text[{ en: 0, hi: 1, kn: 2 }[lang]];
-  const [id, setId] = useState<Guide["id"]>("itr4");
+  const [id, setId] = useState<Guide["id"]>(INCOME_TAX ? "itr4" : "gstr3b");
   const guide = guides.find(item => item.id === id)!;
   return <div className="filing" lang={lang}>
     <div className="page-heading"><h1>{t.title}</h1></div>
     <div className="filing-fields">
-      <label>{t.portal}<select value={guide.portal} onChange={event => setId(event.target.value === "gst" ? "gstr3b" : "itr4")}>
+      {INCOME_TAX && <label>{t.portal}<select value={guide.portal} onChange={event => setId(event.target.value === "gst" ? "gstr3b" : "itr4")}>
         <option value="incometax">{t.incometax}</option><option value="gst">{t.gst}</option>
-      </select></label>
+      </select></label>}
       <label>{t.guide}<select value={id} onChange={event => setId(event.target.value as Guide["id"])}>
         {guides.filter(item => item.portal === guide.portal).map(item =>
           <option key={item.id} value={item.id}>{tr(item.title)}</option>)}
