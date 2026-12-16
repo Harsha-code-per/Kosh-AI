@@ -3,6 +3,7 @@ import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { AuthGate } from "./AuthGate";
 import { AppSidebar } from "./AppSidebar";
+import { BooksProvider } from "./books/BooksContext";
 import { AssistantProvider } from "../lib/assistantContext";
 import { AskKosh } from "./assistant/AskKosh";
 import { ShieldIcon } from "./app/icons";
@@ -27,7 +28,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <AppSidebar collapsed={collapsed} onCollapsed={setCollapsed} />
       <div className="app-body">
         <SandboxNotice path={path} />
-        <main id="main"><AuthGate>{children}<AskKosh /></AuthGate></main>
+        <main id="main"><AuthGate><BooksProvider>{children}</BooksProvider><AskKosh /></AuthGate></main>
         <footer>Kosh AI · Client approval stays with the client. <span>Demo workspace / October 2026</span></footer>
       </div>
     </div>

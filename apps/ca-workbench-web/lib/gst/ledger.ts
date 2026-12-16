@@ -9,10 +9,11 @@ export type Transaction = {
   party: string;
   description: string;
   taxablePaise: bigint;
-  rate: string;
   supplierState: string;
   placeOfSupply: string;
-} & ({ kind: "sale"; reverseCharge?: never; blockedCredit?: never } | ({ kind: "purchase" } & PurchaseFlags));
+  interstate?: true;
+} & ({ rate: string; taxPaise?: bigint } | { rate?: string; taxPaise: bigint })
+  & ({ kind: "sale"; reverseCharge?: never; blockedCredit?: never } | ({ kind: "purchase" } & PurchaseFlags));
 
 export type SetOff = { from: TaxHead; to: TaxHead; amount: bigint };
 export type TaxLabel = TaxHead | "TGST";
@@ -40,15 +41,23 @@ export function regionalLabel(stateCode: string): TaxLabel {
   return stateCode === "36" ? "TGST" : "SGST";
 }
 
+export function isInterstate(transaction: Transaction) {
+  return transaction.interstate === true || transaction.supplierState !== transaction.placeOfSupply;
+}
+
 export function splitTax(transaction: Transaction): TaxAmounts {
-  const rate = parseRate(transaction.rate);
-  if (!rate || transaction.taxablePaise < 0n) throw new RangeError("Invalid GST rate or taxable value");
+  let tax = transaction.taxPaise;
+  if (transaction.taxablePaise < 0n || (tax !== undefined && tax < 0n)) throw new RangeError("Invalid GST amount");
+  if (tax === undefined) {
+    const rate = parseRate(transaction.rate ?? "");
+    if (!rate) throw new RangeError("Invalid GST rate");
+    tax = (transaction.taxablePaise * rate.numerator + rate.denominator / 2n) / rate.denominator;
+  }
   if (!/^\d{2}$/.test(transaction.supplierState) || !/^\d{2}$/.test(transaction.placeOfSupply)) {
     throw new RangeError("GST state codes must have two digits");
   }
-  const tax = (transaction.taxablePaise * rate.numerator + rate.denominator / 2n) / rate.denominator;
   const amounts = emptyTax();
-  if (transaction.supplierState !== transaction.placeOfSupply) {
+  if (isInterstate(transaction)) {
     amounts.IGST = tax;
   } else {
     amounts.CGST = tax / 2n;

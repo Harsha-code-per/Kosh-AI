@@ -5,7 +5,7 @@ export type Figures = Record<string, string | Record<string, string>>;
 export interface Book { name: string; entity_type: EntityType; period_start: string; period_end: string; opening: Figures; closing: Figures; entries: NotebookEntry[] }
 export interface SavedBook extends Omit<Book, "entries"> { book_id: string; status: "OPEN" | "CLOSED"; rolled_from?: string }
 export interface SavedEntry extends NotebookEntry { entry_id: string; status: "ACTIVE" | "VOID"; void_reason?: string | null }
-export interface JournalItem { date: string; source: string; narration: string; flags?: string[]; lines: { ledger: string; amount: string; side: "Dr" | "Cr" }[] }
+export interface JournalItem { date: string; source: string; narration: string; category?: string; flags?: string[]; lines: { ledger: string; amount: string; side: "Dr" | "Cr" }[] }
 export type StatementValue = string | boolean | { [key: string]: StatementValue };
 export type Statements = Record<string, Record<string, StatementValue>>;
 export interface Conversion { statements: Statements; journal: JournalItem[]; ledgers: Record<string, { debit?: string; credit?: string; dr?: string; cr?: string; balance: string; side: string }>; trial_balance: { balanced: boolean; rows: { ledger: string; debit: string; credit: string }[]; total_debit?: string; total_credit?: string }; crosscheck: Record<string, string | boolean>; counts: Record<string, number>; questions: string[]; warnings: string[]; errors: string[] }

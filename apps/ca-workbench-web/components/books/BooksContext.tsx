@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { booksApi, type Conversion, type EntityType, type SavedBook, type SavedEntry } from "../../lib/booksApi";
 import { bookToForm, defaultPeriod, formToBook, type BooksForm } from "../../lib/booksFlow";
 import { booksStatus, readBooksWorkspace, writeBooksWorkspace, type BooksWorkspace } from "../../lib/booksWorkspace";
-import { getToken } from "../../lib/tallyFlow";
+import { getToken, tallySignOutEvent } from "../../lib/tallyFlow";
 
 function blankForm(): BooksForm {
   return { name: "My books", entity_type: "business", ...defaultPeriod(new Date()), opening: {}, closing: {}, entries: [] };
@@ -27,6 +27,7 @@ const blankSavedPanel: SavedPanel = {
 };
 
 function useBooksState() {
+  const path = usePathname();
   const [token, setToken] = useState<string>();
   const [form, setForm] = useState(blankForm);
   const [active, setActive] = useState<SavedBook>();
@@ -62,8 +63,12 @@ function useBooksState() {
     }
     sync();
     window.addEventListener("focus", sync);
-    return () => window.removeEventListener("focus", sync);
-  }, [token]);
+    window.addEventListener(tallySignOutEvent, sync);
+    return () => {
+      window.removeEventListener("focus", sync);
+      window.removeEventListener(tallySignOutEvent, sync);
+    };
+  }, [path, token]);
 
   useEffect(() => {
     if (token === undefined || token !== getToken()) return;

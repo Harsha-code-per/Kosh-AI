@@ -1,24 +1,42 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useBooks } from "../../components/books/BooksContext";
 import { useWorkbenchLanguage } from "../../lib/assistantContext";
 import { fillCompliance } from "../../lib/complianceText";
-import { emptyTax, regionalLabel, summarizePeriod, taxHeads, totalTax, validRate } from "../../lib/gst/ledger";
+import { emptyTax, isInterstate, regionalLabel, splitTax, summarizePeriod, taxHeads, totalTax, validRate } from "../../lib/gst/ledger";
 import type { TaxAmounts, TaxHead, Transaction } from "../../lib/gst/ledger";
+import { applyBooksState, fromImport, fromJournal, mergeSources, validStateCode } from "../../lib/gst/sources";
 import { GST } from "../../lib/gstText";
-import { decimalPaise, formatMoney } from "../../lib/money";
+import { useImportRun } from "../../lib/importer/sessionRun";
+import { decimalPaise, formatMoney, parseRupeePaise as parseMoney } from "../../lib/money";
 
 const languageIndex = { en: 0, hi: 1, kn: 2 } as const;
 const storageKey = "kosh.gst-tracker.v1";
+const preferencesKey = "kosh.gst-tracker.sources.v1";
 const rateOptions = ["0", "0.25", "3", "5", "18", "40"];
 const moneyPattern = "[0-9]+(\\.[0-9]{1,2})?";
 const statePattern = "[0-9]{2}";
 type Ledger = { transactions: Transaction[]; opening: TaxAmounts };
+type Choice = { excluded?: true; otherState?: true };
+type Preferences = { homeState?: string; choices: Record<string, Choice> };
 
-function parseMoney(value: unknown) {
-  if (typeof value !== "string" || !/^\d+(?:\.\d{1,2})?$/.test(value)) return null;
-  const [rupees, paise = ""] = value.split(".");
-  return BigInt(rupees) * 100n + BigInt(paise.padEnd(2, "0"));
+function readPreferences(raw: string | null): Preferences {
+  const preferences: Preferences = { choices: {} };
+  let saved;
+  try { saved = JSON.parse(raw ?? "null"); } catch { return preferences; }
+  if (!saved || typeof saved !== "object") return preferences;
+  if (validStateCode(saved.homeState)) preferences.homeState = saved.homeState;
+  if (!saved.choices || typeof saved.choices !== "object" || Array.isArray(saved.choices)) return preferences;
+  for (const [id, value] of Object.entries(saved.choices)) {
+    if (!/^(?:imported|books)-[0-9a-f]{1,16}-[1-9]\d*$/.test(id) || !value || typeof value !== "object") continue;
+    const choice = value as Record<string, unknown>;
+    const excluded = choice.excluded === true;
+    const otherState = id.startsWith("books-") && choice.otherState === true;
+    if (excluded || otherState) preferences.choices[id] = { excluded: excluded || undefined, otherState: otherState || undefined };
+  }
+  return preferences;
 }
 
 function parseTransaction(value: unknown): Transaction | null {
@@ -67,8 +85,13 @@ const exampleIds = { wood: "example-wood", chair: "example-chair" };
 
 export function GstTracker() {
   const { lang } = useWorkbenchLanguage();
+  const { report, token } = useBooks();
+  const { plan, result, ready: importReady } = useImportRun();
   const t = (key: keyof typeof GST) => GST[key][languageIndex[lang]];
   const [ledger, setLedger] = useState<Ledger>({ transactions: [], opening: emptyTax() });
+  const [preferences, setPreferences] = useState<Preferences>({ choices: {} });
+  const [stateDraft, setStateDraft] = useState<string>();
+  const [month, setMonth] = useState("");
   const [storageError, setStorageError] = useState(false);
   const [ready, setReady] = useState(false);
   const [kind, setKind] = useState<Transaction["kind"]>("sale");
@@ -80,21 +103,38 @@ export function GstTracker() {
   useEffect(() => {
     try {
       setLedger(readLedger(localStorage.getItem(storageKey)));
+      setPreferences(readPreferences(localStorage.getItem(preferencesKey)));
     } catch {
       setStorageError(true);
     }
     setReady(true);
   }, []);
 
-  function save(next: Ledger) {
-    setLedger(next);
+  function persist(key: string, value: Ledger | Preferences) {
     try {
-      localStorage.setItem(storageKey, JSON.stringify(next, (_, value) =>
-        typeof value === "bigint" ? decimalPaise(value) : value));
+      localStorage.setItem(key, JSON.stringify(value, (_, field) =>
+        typeof field === "bigint" ? decimalPaise(field) : field));
       setStorageError(false);
     } catch {
       setStorageError(true);
     }
+  }
+
+  function save(next: Ledger) {
+    setLedger(next);
+    persist(storageKey, next);
+  }
+
+  function savePreferences(next: Preferences) {
+    setPreferences(next);
+    persist(preferencesKey, next);
+  }
+
+  function saveChoice(id: string, choice: Choice) {
+    const choices = { ...preferences.choices };
+    if (choice.excluded || choice.otherState) choices[id] = choice;
+    else delete choices[id];
+    savePreferences({ ...preferences, choices });
   }
 
   function add(event: FormEvent<HTMLFormElement>) {
@@ -134,9 +174,28 @@ export function GstTracker() {
     save({ ...ledger, opening });
   }
 
-  const summary = summarizePeriod(ledger.transactions, ledger.opening);
-  const stateLabels = new Set(ledger.transactions.filter(transaction =>
-    transaction.supplierState === transaction.placeOfSupply).map(transaction => regionalLabel(transaction.supplierState)));
+  const buyerState = plan?.buyerGstin.slice(0, 2);
+  const homeState = preferences.homeState ?? (validStateCode(buyerState) ? buyerState : "29");
+  const journal = report?.result?.journal;
+  const imported = useMemo(() => fromImport(plan, result?.rows), [plan, result]);
+  const books = useMemo(() => fromJournal(journal, homeState), [journal, homeState]);
+  const pulled = useMemo(() => mergeSources(imported.rows, books.rows), [imported, books]);
+  const rows = [
+    ...ledger.transactions.map(transaction => ({ transaction, month: transaction.date.slice(0, 7), source: undefined, choice: undefined })),
+    ...pulled.rows.map(row => {
+      const choice = preferences.choices[row.id];
+      return { transaction: row.source === "books" ? applyBooksState(row, choice?.otherState === true) : row,
+        month: row.month, source: row.source, choice };
+    }),
+  ];
+  const months = [...new Set(rows.map(row => row.month).filter(Boolean))].sort();
+  const selectedMonth = months.includes(month) ? month : "";
+  const monthFormat = new Intl.DateTimeFormat(lang, { month: "long", year: "numeric", timeZone: "UTC" });
+  const filtered = rows.filter(row => !selectedMonth || row.month === selectedMonth);
+  const included = filtered.filter(row => !row.choice?.excluded).map(row => row.transaction);
+  const summary = summarizePeriod(included, ledger.opening);
+  const stateLabels = new Set(included.filter(transaction => !isInterstate(transaction))
+    .map(transaction => regionalLabel(transaction.supplierState)));
   const headLabel = (head: TaxHead) => head === "SGST" && stateLabels.has("TGST")
     ? t(stateLabels.has("SGST") ? "stateTaxes" : "TGST")
     : t(head);
@@ -181,6 +240,33 @@ export function GstTracker() {
     <section className="panel" aria-labelledby="gst-summary">
       <div className="panel-heading"><h2 id="gst-summary">{t("summary")}</h2></div>
       <div className="panel-body">
+        <div className="compliance-controls gst-source-controls">
+          <label>{t("homeState")}
+            <input inputMode="numeric" maxLength={2} value={stateDraft ?? homeState} disabled={!ready}
+              aria-invalid={stateDraft !== undefined} onChange={event => {
+                const value = event.target.value;
+                if (validStateCode(value)) {
+                  setStateDraft(undefined);
+                  savePreferences({ ...preferences, homeState: value });
+                } else setStateDraft(value);
+              }} />
+          </label>
+          <label>{t("month")}
+            <select value={selectedMonth} onChange={event => setMonth(event.target.value)}>
+              <option value="">{t("allMonths")}</option>
+              {months.map(value => <option key={value} value={value}>{monthFormat.format(new Date(`${value}-01T00:00:00Z`))}</option>)}
+            </select>
+          </label>
+        </div>
+        {stateDraft !== undefined && <p className="error-text" role="alert">{t("invalidState")}</p>}
+        {importReady && token !== undefined && <div className="gst-source-note footnote">
+          <p>{fillCompliance(t("sourceCounts"), { imported: String(imported.rows.length),
+            books: String(books.rows.length - pulled.duplicates), duplicates: String(pulled.duplicates),
+            skipped: String(imported.skipped + books.skipped) })}</p>
+          {!pulled.rows.length && <p><Link href="/import">{t("openImport")}</Link> · <Link href="/books">{t("openBooks")}</Link></p>}
+          <p>{t("assumedNote")} {t("sourceLimits")}</p>
+          {books.returns > 0 && <p>{fillCompliance(t("returnsSkipped"), { count: String(books.returns) })}</p>}
+        </div>}
         <dl className="compliance-results" aria-live="polite">
           {summaryItems.map(([label, amounts]) => <div key={label}><dt>{label}</dt><dd>{formatMoney(totalTax(amounts))}</dd></div>)}
         </dl>
@@ -253,29 +339,47 @@ export function GstTracker() {
     <section className="panel" aria-labelledby="gst-transactions">
       <div className="panel-heading"><h2 id="gst-transactions">{t("transactions")}</h2></div>
       <div className="panel-body">
-        {summary.rows.length ? <div className="table-region" tabIndex={0} role="region" aria-labelledby="gst-transactions">
+        {filtered.length ? <div className="table-region" tabIndex={0} role="region" aria-labelledby="gst-transactions">
           <table>
             <thead><tr>{(["date", "kind", "party", "description", "stateCodes", "taxable", "rate", "CGST", "regionalTax", "IGST", "actions"] as const)
               .map(key => <th scope="col" key={key}>{t(key)}</th>)}</tr></thead>
-            <tbody>{summary.rows.map(({ transaction, tax }) => {
+            <tbody>{filtered.map(({ transaction, source, choice }) => {
+              const tax = splitTax(transaction);
               const { id, date, kind, supplierState, placeOfSupply } = transaction;
               const label = regionalLabel(supplierState);
+              const interstate = isInterstate(transaction);
               const party = id === exampleIds.wood ? t("woodSupplier") : id === exampleIds.chair ? t("chairCustomer") : transaction.party;
               const description = id === exampleIds.wood ? t("wood") : id === exampleIds.chair ? t("chair") : transaction.description;
               return <tr key={id}>
-                <td><time dateTime={date}>{date}</time></td>
+                <td>{date ? <time dateTime={date}>{date}</time> : "—"}</td>
                 <td>{t(kind)}
                   {transaction.reverseCharge && <span className="footnote">{t("reverseCharge")}</span>}
-                  {transaction.blockedCredit && <span className="footnote">{t("blocked")}</span>}
+                  {transaction.blockedCredit && <span className="footnote">{t("awaiting2b" in transaction ? "awaiting2b" : "blocked")}</span>}
                 </td>
-                <td>{party}</td><th scope="row">{description}</th>
-                <td>{supplierState} → {placeOfSupply}</td>
-                <td>{formatMoney(transaction.taxablePaise)}</td><td>{transaction.rate}%</td>
+                <td>{party || "—"}</td><th scope="row">{description}
+                  {source && <span className="chip neutral gst-source-tag">{t(source)}</span>}
+                  {choice?.excluded && <span className="footnote gst-source-tag">{t("excluded")}</span>}
+                </th>
+                <td>{source === "books" && interstate && kind === "purchase" ? t("otherStateCode") : supplierState} → {source === "books" && interstate && kind === "sale" ? t("otherStateCode") : placeOfSupply}
+                  {source === "books" && <>
+                    <span className="footnote">{t("stateAssumed")}</span>
+                    <select className="gst-state-select" aria-label={`${t("stateCodes")} · ${description}`}
+                      value={interstate ? "other" : "same"} disabled={!ready}
+                      onChange={event => saveChoice(id, { ...choice, otherState: event.target.value === "other" || undefined })}>
+                      <option value="same">{t("sameState")}</option><option value="other">{t("otherState")}</option>
+                    </select>
+                  </>}
+                </td>
+                <td>{formatMoney(transaction.taxablePaise)}</td><td>{transaction.rate === undefined ? "—" : `${transaction.rate}%`}</td>
                 <td>{formatMoney(tax.CGST)}</td>
-                <td>{supplierState === placeOfSupply && `${t(label)} `}{formatMoney(tax.SGST + tax.UTGST)}</td>
+                <td>{!interstate && `${t(label)} `}{formatMoney(tax.SGST + tax.UTGST)}</td>
                 <td>{formatMoney(tax.IGST)}</td>
-                <td><button type="button" aria-label={`${t("remove")} · ${description}`} onClick={() =>
-                  save({ ...ledger, transactions: ledger.transactions.filter(row => row.id !== id) })}>{t("remove")}</button></td>
+                <td>{source ? <button type="button" disabled={!ready}
+                  aria-label={`${t(choice?.excluded ? "include" : "exclude")} · ${description}`}
+                  onClick={() => saveChoice(id, { ...choice, excluded: choice?.excluded ? undefined : true })}>
+                  {t(choice?.excluded ? "include" : "exclude")}
+                </button> : <button type="button" aria-label={`${t("remove")} · ${description}`} onClick={() =>
+                  save({ ...ledger, transactions: ledger.transactions.filter(row => row.id !== id) })}>{t("remove")}</button>}</td>
               </tr>;
             })}</tbody>
           </table>
