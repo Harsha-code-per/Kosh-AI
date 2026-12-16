@@ -68,3 +68,6 @@ e2e-report.json
 # Bill photos for the accuracy test: never commit (docs/BILL_TEST_KIT.md)
 bills/
 bills_synthetic/
+
+# Submission files (deck, film, PDF) stay local, never in git
+Kosh-AI-Submission/
