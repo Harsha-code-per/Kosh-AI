@@ -183,6 +183,17 @@ def test_a_bill_that_needs_a_question_still_reaches_the_ca(monkeypatch, live):
     assert [(b["invoice_no"], b["taxable_value"], b["cgst_amt"], b["itc_eligibility"], b["review_flags"]) for b in bills] == \
         [("EX-15", "1000.00", "0.00", None, ["NEEDS_REVIEW"])]
 
+    # The CA reads the paper bill and settles it; the owner cannot, and a bad split is refused.
+    _, tenant = live
+    ca = {"Authorization": "Bearer " + auth.encode({"role": "CA", "tenant_id": tenant}, SECRET)}
+    path = f"/api/v1/bills/received/{bills[0]['invoice_id']}/settle"
+    figures = {"supplier_gstin": bills[0]["counterparty_gstin"] or "", "taxable_value": "1000.00", "cgst_amt": "90.00", "sgst_amt": "90.00"}
+    assert client.post(path, headers=headers, json=figures).status_code == 403
+    assert client.post(path, headers=ca, json={**figures, "sgst_amt": "80.00"}).status_code == 422
+    assert client.post(path, headers=ca, json=figures).json()["itc_eligibility"] == "ELIGIBLE"
+    settled = client.get("/api/v1/bills/received", headers=ca).json()["bills"][0]
+    assert (settled["cgst_amt"], settled["itc_eligibility"], settled["review_flags"]) == ("90.00", "ELIGIBLE", [])
+
 
 def test_flagged_invoice_only_offers_ca_review(monkeypatch, live):
     headers, _ = live

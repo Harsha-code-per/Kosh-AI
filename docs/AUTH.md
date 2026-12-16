@@ -77,6 +77,7 @@ Accounts can be `OWNER`, `CA` or `CLERK`. `EMPLOYEE` exists only in development 
 | GET | `/compliance/calendar` | OWNER, CA, CLERK | GST registrations for the caller's tenant |
 | GET | `/bills/received` | OWNER, CA, CLERK | Bills the owner sent (WhatsApp photos), with GST figures, flags and 2B status |
 | GET | `/bills/received/purchase-register.csv` | OWNER, CA, CLERK | The same bills as a purchase register for the 2B match |
+| POST | `/bills/received/{invoice_id}/settle` | CA, CLERK | The CA enters a flagged bill's figures from the paper bill; audited as DRAFT_EDITED |
 | POST | `/assistant/ask` | OWNER, CA, CLERK | Explains the figures on screen |
 | GET | `/audit` | OWNER, CA | Audit events for the current tenant |
 | GET | `/audit/verify` | OWNER, CA | Verify the current tenant's audit chain |

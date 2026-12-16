@@ -35,7 +35,7 @@ encoders.encoders_by_class_tuples = encoders.generate_encoders_by_class_tuples(e
 
 RECON_PATH = "/api/v1/gst/{gstin}/reconcile-2b"
 CLIENT_WORK = {("POST", RECON_PATH), ("POST", "/api/v1/tally/batches"), ("POST", "/api/v1/whatsapp/supplier-reminders"),
-               ("POST", "/api/v1/supplier-replies/links")}
+               ("POST", "/api/v1/supplier-replies/links"), ("POST", "/api/v1/bills/received/{invoice_id}/settle")}
 
 
 def _side(diff) -> str:
@@ -512,7 +512,7 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
     workspace_routes.mount(app, need=need, workspace=workspace_store.MemoryWorkspace(gate.audit) if drafts is None else workspace_store.PgWorkspace(drafts.pg, gate.audit))
     firm_clients.mount(app, need, links)
     assistant.mount(app, need, budget=request_budget)
-    received_bills.mount(app, need, None if drafts is None else drafts.pg)
+    received_bills.mount(app, need, None if drafts is None else drafts.pg, gate.audit)
 
     @app.get("/api/v1/compliance/calendar")
     def calendar(c: dict = Depends(need("OWNER", "CA", "CLERK"))):

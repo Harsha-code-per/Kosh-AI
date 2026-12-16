@@ -8,7 +8,7 @@ import { flagMessage, paise, rupees } from "../../lib/tallyFlow";
 function batchStatus(batch: Batch): string {
   switch (batch.status) {
     case "PENDING_APPROVAL": return "Waiting for owner approval";
-    case "APPROVED": return "Approved - your Tally bridge will post it within about a minute";
+    case "APPROVED": return "Approved - posted to Tally when your Tally connection next checks in (set it up under Tally setup)";
     case "POSTED": return batch.ack?.created ? `Posted to Tally (created ${batch.ack.created})` : "Posted to Tally";   // some Tally replies carry no counts
     case "FAILED": return `Tally refused it: ${batch.ack?.errors?.join("; ") || "No error details returned. Check your bridge."}`;
     case "REJECTED": return "Rejected - this batch will not be sent to Tally";

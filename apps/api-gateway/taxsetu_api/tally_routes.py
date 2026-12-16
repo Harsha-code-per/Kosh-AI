@@ -458,7 +458,7 @@ def mount(app, *, secret: bytes, gate, tally, who, need, budget) -> None:
         if not tally.set_status(c["tenant_id"], batch_id, "PENDING_APPROVAL", "APPROVED", approved_by=c["role"]):
             raise HTTPException(409, "this batch was already decided")
         audit.append(c["tenant_id"], c["role"], "TALLY_BATCH_APPROVED", batch_id=batch_id, payload_sha256=i["sha256"])
-        return {"status": "APPROVED", "note": "Your Tally bridge will post it within about a minute."}
+        return {"status": "APPROVED", "note": "Posted to Tally when your Tally connection next checks in. Set it up under Tally setup if you have not."}
 
     @app.post("/api/v1/tally/batches/{batch_id}/reject", tags=["tally"])
     def reject(batch_id: str, c: dict = Depends(need("OWNER"))):

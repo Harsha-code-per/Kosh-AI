@@ -4,10 +4,12 @@ import json
 import hashlib
 import io
 import re
+import uuid
 from datetime import date
 from decimal import Decimal
 
 from fastapi import Depends, HTTPException
+from pydantic import BaseModel, Field
 from taxsetu_engine import gst
 
 COLUMNS = ("invoice_id", "supplier_name", "counterparty_gstin", "invoice_no", "invoice_date", "place_of_supply",
@@ -111,7 +113,45 @@ def mark_2b(conn, tenant: str, results: list[dict]) -> int:
     return changed
 
 
-def mount(app, need, pg):
+class Settle(BaseModel):
+    """The CA's reading of a bill Kosh could not settle: the figures as printed on the paper bill."""
+    supplier_gstin: str = Field("", max_length=15)
+    taxable_value: Decimal = Field(gt=0, max_digits=14, decimal_places=2)
+    cgst_amt: Decimal = Field(Decimal(0), ge=0, max_digits=14, decimal_places=2)
+    sgst_amt: Decimal = Field(Decimal(0), ge=0, max_digits=14, decimal_places=2)
+    igst_amt: Decimal = Field(Decimal(0), ge=0, max_digits=14, decimal_places=2)
+    blocked_17_5: bool = False
+
+
+def settle(conn, tenant: str, invoice_id: str, b: Settle) -> dict:
+    gstin = b.supplier_gstin.strip().upper()
+    if gstin and not gst.is_valid_gstin(gstin):
+        raise HTTPException(422, "The supplier GSTIN is not valid. Check it on the bill.")
+    if b.cgst_amt != b.sgst_amt or (b.igst_amt and b.cgst_amt):
+        raise HTTPException(422, "Enter CGST and SGST as equal halves, or IGST alone.")
+    old = conn.execute("SELECT invoice_no, invoice_date, counterparty_gstin FROM invoices_inward_outward"
+                       " WHERE tenant_id=%s AND invoice_id=%s AND direction='INWARD' FOR UPDATE", (tenant, invoice_id)).fetchone()
+    if old is None:
+        raise HTTPException(404, "Bill not found")
+    tax = b.cgst_amt + b.igst_amt + b.sgst_amt
+    itc = "BLOCKED_17_5" if b.blocked_17_5 else "ELIGIBLE" if gstin and tax > 0 else "INELIGIBLE"
+    changed_gstin = gstin != (old[2] or "")
+    try:
+        conn.execute("UPDATE invoices_inward_outward SET counterparty_gstin=%s, taxable_value=%s, cgst_amt=%s, sgst_amt=%s,"
+                     " igst_amt=%s, itc_eligibility=%s, review_flags=%s::jsonb, dedup_hash=%s,"
+                     " gstr2b_match_status=CASE WHEN %s THEN NULL ELSE gstr2b_match_status END"   # a new GSTIN needs a new 2B match
+                     " WHERE tenant_id=%s AND invoice_id=%s",
+                     (gstin or None, b.taxable_value, b.cgst_amt, b.sgst_amt, b.igst_amt, itc,
+                      json.dumps(["ITC_BLOCKED_17_5"] if b.blocked_17_5 else []), dedup_hash(gstin, old[0], old[1]),
+                      changed_gstin, tenant, invoice_id))
+    except Exception as exc:
+        if type(exc).__name__ == "UniqueViolation":
+            raise HTTPException(409, "Another saved bill already has this supplier and invoice number.") from exc
+        raise
+    return {"invoice_no": old[0], "itc_eligibility": itc}
+
+
+def mount(app, need, pg, audit=None):
     readers = Depends(need("OWNER", "CA", "CLERK"))
 
     def store():
@@ -129,3 +169,17 @@ def mount(app, need, pg):
         with store().tx(c["tenant_id"]) as conn:
             items = rows(conn, c["tenant_id"])
         return {"csv": register_csv(items), "count": sum(1 for item in items if item["counterparty_gstin"])}
+
+    @app.post("/api/v1/bills/received/{invoice_id}/settle")
+    def settle_bill(invoice_id: str, b: Settle, c: dict = Depends(need("CA", "CLERK"))):
+        try:
+            invoice_id = str(uuid.UUID(invoice_id))
+        except ValueError:
+            raise HTTPException(404, "Bill not found")
+        with store().tx(c["tenant_id"]) as conn:
+            out = settle(conn, c["tenant_id"], invoice_id, b)
+        if audit is not None:
+            audit.append(c["tenant_id"], c["role"], "DRAFT_EDITED", kind="RECEIVED_BILL", invoice_no=out["invoice_no"],
+                         itc_eligibility=out["itc_eligibility"], taxable_value=str(b.taxable_value),
+                         tax=str(b.cgst_amt + b.sgst_amt + b.igst_amt))
+        return out
