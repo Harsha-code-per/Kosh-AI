@@ -17,6 +17,22 @@ const taxEntity: Rule = {
   label: ["Individual, sole proprietor or partnership excluding LLP", "व्यक्ति, एकल स्वामी या साझेदारी फर्म (एलएलपी छोड़कर)", "ವ್ಯಕ್ತಿ, ಏಕಮಾಲೀಕ ಅಥವಾ ಪಾಲುದಾರಿಕೆ ಸಂಸ್ಥೆ (ಎಲ್‌ಎಲ್‌ಪಿ ಹೊರತುಪಡಿಸಿ)"],
 };
 
+// Sourced 15 Dec 2026: CGTMSE covers micro and small enterprises in manufacturing or services, excluding agriculture
+// (cgtmse.in/Home/VS/95); the small-enterprise turnover ceiling is ₹100 crore from 1 Apr 2025 (udyamregistration.gov.in).
+const notAgri: Rule = {
+  field: "sector", op: "in", value: ["manufacturing", "services", "trading", "artisan", "street_vending"],
+  label: ["The activity is not agriculture", "काम खेती-बाड़ी का नहीं है", "ಚಟುವಟಿಕೆ ಕೃಷಿಯದ್ದಲ್ಲ"],
+};
+const microOrSmall: Rule = {
+  field: "annualTurnoverPaise", op: "lte", value: 100_00_00_000n * 100n,
+  label: ["Turnover is within ₹100 crore (micro or small enterprise)", "कारोबार ₹100 करोड़ तक है (सूक्ष्म या लघु उद्यम)", "ವಹಿವಾಟು ₹100 ಕೋಟಿಯೊಳಗಿದೆ (ಸೂಕ್ಷ್ಮ ಅಥವಾ ಸಣ್ಣ ಉದ್ಯಮ)"],
+};
+// standupmitra.in: loans only for a greenfield (first-time) enterprise.
+const greenfield: Rule = {
+  field: "yearsInBusiness", op: "lte", value: 0,
+  label: ["This is a new (first-time) enterprise", "यह नया (पहली बार का) उद्यम है", "ಇದು ಹೊಸ (ಮೊದಲ ಬಾರಿಯ) ಉದ್ಯಮ"],
+};
+
 export const CATALOG: Scheme[] = [
   {
     id: "udyam",
@@ -57,7 +73,7 @@ export const CATALOG: Scheme[] = [
     name: ["CGTMSE credit guarantee", "सीजीटीएमएसई ऋण गारंटी", "ಸಿಜಿಟಿಎಂಎಸ್‌ಇ ಸಾಲ ಖಾತರಿ"],
     kind: "loan",
     summary: ["A lender may seek guarantee cover for eligible micro or small enterprise credit.", "ऋणदाता पात्र सूक्ष्म या लघु उद्यम के ऋण पर गारंटी माँग सकता है।", "ಅರ್ಹ ಸೂಕ್ಷ್ಮ ಅಥವಾ ಸಣ್ಣ ಉದ್ಯಮದ ಸಾಲಕ್ಕೆ ಸಾಲದಾತರು ಖಾತರಿ ಕೋರಬಹುದು."],
-    rules: [loan, udyam],
+    rules: [loan, udyam, notAgri, microOrSmall],
     portalUrl: "https://www.cgtmse.in/",
     videos: [],
     steps: [
@@ -94,7 +110,7 @@ export const CATALOG: Scheme[] = [
     name: ["Stand-Up India", "स्टैंड-अप इंडिया", "ಸ್ಟ್ಯಾಂಡ್ ಅಪ್ ಇಂಡಿಯಾ"],
     kind: "loan",
     summary: ["Check availability for a new venture led by a woman or an SC/ST entrepreneur. Loans range from ₹10 lakh to ₹1 crore.", "महिला या अनुसूचित जाति या जनजाति के उद्यमी के नए उद्यम के लिए उपलब्धता जाँचें। ऋण ₹10 लाख से ₹1 करोड़ तक।", "ಮಹಿಳೆ ಅಥವಾ ಪರಿಶಿಷ್ಟ ಜಾತಿ ಅಥವಾ ಪಂಗಡದ ಉದ್ಯಮಿಯ ಹೊಸ ಉದ್ಯಮಕ್ಕೆ ಯೋಜನೆ ಲಭ್ಯವಿದೆಯೇ ನೋಡಿ. ಸಾಲ ₹10 ಲಕ್ಷದಿಂದ ₹1 ಕೋಟಿಯವರೆಗೆ."],
-    rules: [adult, loan, {
+    rules: [adult, loan, greenfield, {
       field: "ownerWoman", op: "truthy",
       label: ["The owner is a woman or from an SC/ST community", "मालिक महिला है या अनुसूचित जाति/जनजाति से है", "ಮಾಲೀಕರು ಮಹಿಳೆ ಅಥವಾ ಪರಿಶಿಷ್ಟ ಜಾತಿ/ಪಂಗಡದವರು"],
       or: { field: "ownerScSt", op: "truthy", label: ["SC/ST owner", "अनुसूचित जाति/जनजाति मालिक", "ಪರಿಶಿಷ್ಟ ಜಾತಿ/ಪಂಗಡದ ಮಾಲೀಕರು"] },
@@ -220,7 +236,7 @@ export const CATALOG: Scheme[] = [
     name: ["MSME ZED certification", "एमएसएमई ज़ेड प्रमाणन", "ಎಂಎಸ್‌ಎಂಇ ಜೆಡ್ ಪ್ರಮಾಣೀಕರಣ"],
     kind: "subsidy",
     summary: ["Check support for quality and environmental certification.", "गुणवत्ता और पर्यावरण प्रमाणन के लिए सहायता देखें।", "ಗುಣಮಟ್ಟ ಮತ್ತು ಪರಿಸರ ಪ್ರಮಾಣೀಕರಣಕ್ಕೆ ನೆರವು ಪರಿಶೀಲಿಸಿ."],
-    rules: [udyam, { field: "sector", op: "eq", value: "manufacturing", label: ["The business manufactures goods", "व्यवसाय वस्तुओं का निर्माण करता है", "ಉದ್ಯಮವು ಸರಕು ತಯಾರಿಸುತ್ತದೆ"] }],
+    rules: [udyam],
     portalUrl: "https://zed.msme.gov.in/",
     videos: [],
     steps: [
@@ -230,6 +246,6 @@ export const CATALOG: Scheme[] = [
     ],
     verified: false,
     lastVerified: null,
-    sourceNote: "AI-checked against zed.msme.gov.in on 2026-12-15; human confirmation pending. Manufacturing MSMEs with Udyam only. Levels Bronze, Silver, Gold with fees ₹10,000, ₹40,000, ₹90,000. Subsidy 80% micro, 60% small, 50% medium, plus 10% extra for women, SC/ST and special areas. Women-owned units reported free. Financial support was stated valid to 31 Mar 2026 and no extension was found, though the portal still takes registrations. Only a 2022 launch video exists on an official channel, so no video is attached.",
+    sourceNote: "Two readings, human confirmation pending. zed.msme.gov.in/eligibility (checked 15 Dec 2026) lists all Udyam-registered MSMEs; the Ministry guidelines (dcmsme.gov.in) put manufacturing MSMEs in phase 1 and services in phase 2. So the rule asks only for Udyam, and step 1 tells the owner to check sector coverage. Levels Bronze, Silver, Gold with fees ₹10,000, ₹40,000, ₹90,000; subsidy 80% micro, 60% small, 50% medium, plus extra for women-owned units.",
   },
 ];

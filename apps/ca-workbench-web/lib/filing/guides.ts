@@ -57,7 +57,11 @@ const itr4: Guide = {
     "अनुमानित आय वाले योग्य छोटे कारोबारी (44AD) या तय पेशों के लोग (44ADA)।", "ಅಂದಾಜು ಆದಾಯ ಬಳಸುವ ಅರ್ಹ ಸಣ್ಣ ವ್ಯಾಪಾರಿಗಳು (44AD) ಅಥವಾ ನಿರ್ದಿಷ್ಟ ವೃತ್ತಿಯವರು (44ADA)."],
   prerequisites: [login, eligibility, ["Bring books, AIS and 26AS. Confirm turnover ceilings, cash share, payment modes and receipt dates with a CA.",
     "बही, AIS और 26AS रखें। बिक्री सीमा, नकद हिस्सा, भुगतान के तरीके और तारीखें CA से जाँचें।",
-    "ಲೆಕ್ಕ, AIS ಮತ್ತು 26AS ಇಟ್ಟುಕೊಳ್ಳಿ. ಮಾರಾಟ ಮಿತಿ, ನಗದು ಪಾಲು, ಪಾವತಿ ವಿಧಾನ ಮತ್ತು ದಿನಾಂಕಗಳನ್ನು CA ಬಳಿ ವಿಚಾರಿಸಿ."]],
+    "ಲೆಕ್ಕ, AIS ಮತ್ತು 26AS ಇಟ್ಟುಕೊಳ್ಳಿ. ಮಾರಾಟ ಮಿತಿ, ನಗದು ಪಾಲು, ಪಾವತಿ ವಿಧಾನ ಮತ್ತು ದಿನಾಂಕಗಳನ್ನು CA ಬಳಿ ವಿಚಾರಿಸಿ."],
+    // incometax.gov.in "How to file ITR-4" manual (read 15 Dec 2026): business income opts out of the default new regime only via Form 10-IEA.
+    ["New regime is the default. To use the old regime with business income, file Form 10-IEA before the return due date and keep its acknowledgement number.",
+      "नई कर व्यवस्था अपने आप लागू है। कारोबार की आय पर पुरानी व्यवस्था चाहिए तो रिटर्न की आखिरी तारीख से पहले फॉर्म 10-IEA भरें और उसकी पावती संख्या रखें।",
+      "ಹೊಸ ತೆರಿಗೆ ಪದ್ಧತಿ ತಾನಾಗಿಯೇ ಅನ್ವಯಿಸುತ್ತದೆ. ವ್ಯಾಪಾರ ಆದಾಯಕ್ಕೆ ಹಳೆಯ ಪದ್ಧತಿ ಬೇಕಿದ್ದರೆ ರಿಟರ್ನ್ ಕೊನೆಯ ದಿನಾಂಕಕ್ಕೂ ಮೊದಲು ಫಾರ್ಮ್ 10-IEA ಸಲ್ಲಿಸಿ ಅದರ ಸ್ವೀಕೃತಿ ಸಂಖ್ಯೆ ಇಟ್ಟುಕೊಳ್ಳಿ."]],
   sourceNote: itrNote + "Check Schedule BP location, receipt buckets, rounding, higher declarations and financial particulars.",
   steps: [...startITR("ITR-4"),
     step(["Schedule BP > 44AD", "अनुसूची BP > 44AD", "ಅನುಸೂಚಿ BP > 44AD"], "Presumptive income under section 44AD",
