@@ -1,6 +1,6 @@
 # Business case
 
-Kosh AI is a prototype. Nothing below is traction or revenue. Prices are set from published costs (below); the pilot ([PILOT_PLAN.md](PILOT_PLAN.md)) checks the usage assumptions and whether CAs choose them. Competitor prices were checked on 2 Dec 2026 from vendor pages and review sites; several sources disagree, so the ranges are shown with the source, and they should be re-checked on the vendor's own page before they go on a slide.
+Kosh AI is a prototype. Nothing below is traction or revenue. Prices are set from published costs (below); the pilot ([PILOT_PLAN.md](PILOT_PLAN.md)) checks the usage assumptions and whether CAs choose them. Competitor prices were re-checked on 16 Dec 2026 on each vendor's own page; where a vendor publishes no price, the row says so and marks any listing figure *Unverified*.
 
 ## Who pays
 
@@ -66,14 +66,20 @@ We earn from CA subscriptions, and only from them. The owner never pays, there a
 
 ## Competitors
 
-| Product | What it does well | Published price (2 Dec 2026) | What it does not do that Kosh does |
+| Product | What it does well | Published price (vendor page, date) | What it does not do that Kosh does |
 |---|---|---|---|
 | **TallyPrime** | The books most CAs already use | Silver: ₹22,500 + GST one-time (includes one year of updates), or ₹750 a month rental ([Tally](https://tallysolutions.com/buy-tally)) | No phone bill capture by the owner, no multi-client exception queue. Kosh **posts into Tally** rather than replacing it. |
 | **Zoho Books** | Cloud accounting with GST | Standard about ₹749 to ₹899 per organisation per month billed yearly, before GST (sources differ: [Zoho India pricing](https://www.zoho.com/in/books/pricing/), [Patron Accounting](https://www.patronaccounting.com/tools/zoho-books-pricing-calculator)) | Per-business, not built around a CA's queue of many micro-clients. English-first. |
-| **ClearTax GST** | GST filing and 2B reconciliation at scale | Quote on request ([ProductGrowth](https://productgrowth.in/tools/payments/cleartax/), [Mysa](https://www.mysa.io/blogs/gst-reconciliation-software)) | Aimed at larger filers and firms; no owner-side capture in Hindi/Kannada; no notebook-to-books conversion. |
+| **ClearTax GST** | GST filing and 2B reconciliation at scale | No published price. Its old pricing page is gone (HTTP 410, checked 16 Dec 2026); listings say quote on request ([ProductGrowth](https://productgrowth.in/tools/payments/cleartax/)). *Unverified.* | Aimed at larger filers and firms; no owner-side capture in Hindi/Kannada; no notebook-to-books conversion. |
 | **Vyapar / myBillBook** | Billing and invoicing for small shops | Vyapar from about ₹399 to ₹3,399 a year depending on plan; myBillBook about ₹3,490 to ₹3,990 a year (sources differ: [Capterra](https://www.capterra.com/p/180579/Vyapar/pricing/), [myBillBook](https://mybillbook.in/s/mybillbook-vs-vyapar/)) | Sales-side billing; they do not check purchase bills against GSTR-2B or prepare work for a CA. |
 | **Khatabook** | Free credit ledger for shops | Free with paid extras ([comparison](https://accountune.com/vyapar-vs-accountune-vs-mybillbook)) | A ledger, not GST compliance. |
-| **CA-side GST tools** (e.g. GST Copilot, Suvit) | Reconciliation and automation for CA firms | GST Copilot Professional ₹1,499 a month flat ([Capterra](https://www.capterra.com/p/10042968/TaxCopilot/)); Suvit about ₹20,000 a year ([Mysa](https://www.mysa.io/blogs/gst-reconciliation-software)) | Start from data the CA already has; the owner is not in the loop, so missing bills stay missing. |
+| **GST Co-pilot** (gstcopilot.in) | Reconciliation, e-invoice and e-way bills for CA firms | **Vendor page, 16 Dec 2026** ([gstcopilot.in/pricing](https://gstcopilot.in/pricing)), all + 18% GST: Free (1 GSTIN, 3 recon runs a month); Starter ₹499 a month or ₹4,990 a year (15 client GSTINs); Professional ₹1,499 a month or ₹14,990 a year (50 GSTINs); Agency ₹3,999 a month or ₹39,990 a year (unlimited). | Starts from data the CA already has; the owner is not in the loop, so missing bills stay missing. |
+| **Vyapar TaxOne** (formerly Suvit) | Data entry automation, document collection, GST reconciliation for CAs | Price hidden behind sign-up on the vendor page ([taxone.vyapar.com/pricing](https://taxone.vyapar.com/pricing), 16 Dec 2026); 7-day free trial. Listings say about ₹10,000 a year ([Capterra](https://www.capterra.com/p/10031523/Suvit/)). *Unverified.* | Same: CA-side only; no owner app, no supplier follow-up. |
+| **AI Accountant** | AI bookkeeping on Tally and Zoho for CA firms | No published price: "Our pricing scales with your company" ([aiaccountant.com](https://www.aiaccountant.com/), 16 Dec 2026). *Quote only.* | Bookkeeping-first; no owner app in Hindi/Kannada, no supplier reply loop. |
+
+**Where Kosh sits.** The only CA tool with a verified public price is GST Co-pilot: ₹499 for 15 clients, ₹1,499 for 50. Kosh Practice is ₹999 for 30 clients, between the two, and Firm is ₹2,499 for 100. CA Starter is free up to 5 clients, as GST Co-pilot's free tier is for 1. So the price is in the range CAs already pay (the mentor's ₹2,000 to ₹3,000 included), and the owner side, which no competitor has, is free.
+
+Prices marked *Unverified* come from listings, not the vendor. Tally's buy page refuses automated reads (HTTP 403), so the TallyPrime figure above is from the 2 Dec check.
 
 ## What only Kosh does (the slide)
 
