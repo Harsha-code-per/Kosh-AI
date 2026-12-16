@@ -15,7 +15,7 @@ function batchStatus(batch: Batch): string {
   }
 }
 export function ApprovalPanel({ token }: { token: string }) {
-  const { drafts: { selected: batch }, selectBatch, updateBatch, batches } = useTally();
+  const { drafts: { selected: batch }, selectBatch, updateBatch, batches, owner } = useTally();
   const { data: history, loading, error, refresh } = batches;
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -89,7 +89,7 @@ export function ApprovalPanel({ token }: { token: string }) {
           {item.company} &middot; {item.summary.count} {item.summary.count === 1 ? "item" : "items"} &middot; {batchStatus(item)} &middot; {item.batch_id.slice(0, 8)}
         </button>
       </li>)}</ul>}
-      {history?.length === 0 && <p>No batches found. Stage entries or setup to begin.</p>}
+      {history?.length === 0 && <p>{owner ? "Nothing is waiting for you. Your CA's entries will appear here." : "No batches found. Stage entries or setup to begin."}</p>}
     </details>
   </div>;
 }

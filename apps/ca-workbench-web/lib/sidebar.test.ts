@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { NAV_GROUPS, groupOf, initials, isNavActive, readClosedGroups, readCollapsed, writeClosedGroups, writeCollapsed } from "./sidebar.ts";
+import { NAV_GROUPS, groupOf, initials, isFolded, navFor, isNavActive, readClosedGroups, readCollapsed, writeClosedGroups, writeCollapsed } from "./sidebar.ts";
 
 test("clients stays active on a client record and nothing claims the landing page", () => {
   assert.equal(isNavActive("/clients", "/clients"), true);
@@ -63,4 +63,14 @@ test("collapsed and folded-group preferences round-trip and survive broken stora
   assert.deepEqual(readClosedGroups(broken), []);
   assert.doesNotThrow(() => { writeCollapsed(broken, true); writeClosedGroups(broken, ["groupTally"]); });
   assert.equal(readCollapsed(undefined), false);
+});
+
+test("a one-page group never stays folded: an owner sees Approvals and Audit trail even after a CA folded Tally and Insights", () => {
+  const closed = ["groupTally", "groupInsights"] as const;
+  const owner = navFor("OWNER"), ca = navFor("CA");
+  for (const id of closed) {
+    assert.equal(owner.find(g => g.id === id)?.items.length, 1);
+    assert.equal(isFolded(owner.find(g => g.id === id)!, closed), false);
+    assert.equal(isFolded(ca.find(g => g.id === id)!, closed), true);
+  }
 });

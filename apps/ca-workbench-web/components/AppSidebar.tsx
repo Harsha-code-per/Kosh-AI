@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Fraunces, Instrument_Sans, Noto_Sans_Devanagari, Noto_Sans_Kannada } from "next/font/google";
 import { currentSession, endSession, type SessionUser } from "../lib/session";
-import { groupOf, navFor, initials, isNavActive, readClosedGroups, readCollapsed, writeClosedGroups, writeCollapsed, type GroupId, type NavId } from "../lib/sidebar";
+import { groupOf, isFolded, navFor, initials, isNavActive, readClosedGroups, readCollapsed, writeClosedGroups, writeCollapsed, type GroupId, type NavId } from "../lib/sidebar";
 import { useWorkbenchLanguage } from "../lib/assistantContext";
 import { roleOf } from "../lib/access";
 import { WORKBENCH } from "../lib/workbenchText";
@@ -150,7 +150,7 @@ export function AppSidebar({ collapsed, onCollapsed }: { collapsed: boolean; onC
         )}
       </div>
       {user && <nav className="side-nav" aria-label={t.navigation}>{nav.map(group => {
-        const folded = closed.includes(group.id);
+        const folded = isFolded(group, closed);
         const single = group.items.length === 1;
         const GroupGlyph = GROUP_ICONS[group.id];
         const flyoutOpen = slim && flyout?.id === group.id;

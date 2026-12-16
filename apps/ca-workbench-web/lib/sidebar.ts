@@ -49,6 +49,11 @@ export function writeCollapsed(storage: Pick<Storage, "setItem"> | undefined, co
   try { storage?.setItem(SIDEBAR_KEY, collapsed ? "collapsed" : "open"); } catch {}
 }
 
+/** A group with one page has no fold button, so a fold saved earlier (often by another role on this browser, where the group had more pages) must not hide it. */
+export function isFolded(group: { id: GroupId; items: readonly unknown[] }, closed: readonly GroupId[]): boolean {
+  return group.items.length > 1 && closed.includes(group.id);
+}
+
 /** Which groups the user has folded away. Default: none; the current page's group is always shown open. */
 export function readClosedGroups(storage: Pick<Storage, "getItem"> | undefined): GroupId[] {
   try {
