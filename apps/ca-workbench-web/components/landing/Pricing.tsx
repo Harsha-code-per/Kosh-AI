@@ -19,12 +19,14 @@ export function Pricing({ lang }: { lang: LandLang }) {
       </li>)}</ul>
       <p className="kw-plans-all">{t.allFeatures}</p>
       <div className="kw-calc">
+        <div className="kw-calc-main">
         <label htmlFor="kw-clients">{t.calcLabel}</label>
         <div className="kw-calc-row">
           <input id="kw-clients" type="range" min={1} max={200} value={clients} onChange={e => setClients(Number(e.target.value))} aria-valuetext={String(clients)} />
           <input type="number" min={1} max={2000} value={clients} aria-label={t.calcLabel} onChange={e => setClients(Math.max(1, Math.min(2000, Number(e.target.value) || 1)))} />
         </div>
         <p role="status" aria-live="polite">{plan.monthly ? t.calcResult(t.plans[plan.id].name, rupees(plan.monthly), rupees(Math.round(plan.monthly / clients))) : t.calcFree}</p>
+        </div>
         <div className="kw-cost">
           <h3>{t.costTitle}</h3>
           {money.price ? <>

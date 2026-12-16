@@ -44,7 +44,7 @@ export const PRICING_TEXT: Record<LandLang, {
     costLine: (cost, price, left) => `These clients cost us about ${cost} a month to run: WhatsApp messages, AI reading bills, photos kept for 6 years as the law asks, support and the payment fee. You pay ${price}. The ${left} left pays the people who build and run Kosh.`,
     costFree: cost => `These clients cost us about ${cost} a month to run. We pay it so you can try Kosh before you pay anything.`,
     legendCost: "Our running cost", legendLeft: "Left to build and run Kosh",
-    gsp: `Automatic 2B fetch is not included: through a GST Suvidha Provider it costs about ₹71 per client a month, more than the plan. Download 2B from the GST portal for free and drop it in, or add automatic fetch for ${rupees(GSP_ADDON)} per client a month.`,
+    gsp: `Automatic GSTR-2B fetch is an add-on at ${rupees(GSP_ADDON)} per client a month. Without it, download 2B free from the GST portal and drop it in.`,
     earn: "How Kosh earns: CA subscriptions only. Owners never pay, there are no ads, and we never sell taxpayer data.",
   },
   hi: {
@@ -63,7 +63,7 @@ export const PRICING_TEXT: Record<LandLang, {
     costLine: (cost, price, left) => `इन ग्राहकों को चलाने का हमारा खर्च लगभग ${cost} महीना है: WhatsApp संदेश, AI से बिल पढ़ना, कानून के अनुसार 6 साल तक फ़ोटो रखना, सहायता और भुगतान शुल्क। आप ${price} देते हैं। बचे ${left} से Kosh बनाने और चलाने वाले लोगों का खर्च चलता है।`,
     costFree: cost => `इन ग्राहकों को चलाने का हमारा खर्च लगभग ${cost} महीना है। यह हम उठाते हैं ताकि आप पैसे देने से पहले Kosh आज़मा सकें।`,
     legendCost: "हमारा चलाने का खर्च", legendLeft: "Kosh बनाने और चलाने के लिए बचा",
-    gsp: `2B अपने आप लाना शामिल नहीं है: GST सुविधा प्रदाता से इसका खर्च लगभग ₹71 प्रति ग्राहक महीना है, जो प्लान से ज़्यादा है। GST पोर्टल से 2B मुफ़्त डाउनलोड करके डालें, या ${rupees(GSP_ADDON)} प्रति ग्राहक महीना में अपने आप लाना जोड़ें।`,
+    gsp: `GSTR-2B अपने आप लाना ${rupees(GSP_ADDON)} प्रति ग्राहक महीना का ऐड-ऑन है। इसके बिना GST पोर्टल से 2B मुफ़्त डाउनलोड करके डालें।`,
     earn: "Kosh की कमाई: सिर्फ़ CA की सदस्यता से। मालिक कभी पैसे नहीं देते, कोई विज्ञापन नहीं, और हम करदाता का डेटा कभी नहीं बेचते।",
   },
   kn: {
@@ -82,7 +82,7 @@ export const PRICING_TEXT: Record<LandLang, {
     costLine: (cost, price, left) => `ಈ ಗ್ರಾಹಕರನ್ನು ನಡೆಸಲು ನಮಗೆ ತಿಂಗಳಿಗೆ ಸುಮಾರು ${cost} ಖರ್ಚು: WhatsApp ಸಂದೇಶಗಳು, AI ಮೂಲಕ ಬಿಲ್ ಓದುವುದು, ಕಾನೂನಿನಂತೆ 6 ವರ್ಷ ಫೋಟೋ ಇಡುವುದು, ಸಹಾಯ ಮತ್ತು ಪಾವತಿ ಶುಲ್ಕ. ನೀವು ${price} ಪಾವತಿಸುತ್ತೀರಿ. ಉಳಿದ ${left} Kosh ನಿರ್ಮಿಸಿ ನಡೆಸುವ ಜನರಿಗೆ ಹೋಗುತ್ತದೆ.`,
     costFree: cost => `ಈ ಗ್ರಾಹಕರನ್ನು ನಡೆಸಲು ನಮಗೆ ತಿಂಗಳಿಗೆ ಸುಮಾರು ${cost} ಖರ್ಚು. ನೀವು ಏನನ್ನೂ ಪಾವತಿಸುವ ಮೊದಲು Kosh ಪ್ರಯತ್ನಿಸಲು ಇದನ್ನು ನಾವು ಭರಿಸುತ್ತೇವೆ.`,
     legendCost: "ನಮ್ಮ ನಡೆಸುವ ಖರ್ಚು", legendLeft: "Kosh ನಿರ್ಮಿಸಿ ನಡೆಸಲು ಉಳಿದದ್ದು",
-    gsp: `2B ಸ್ವಯಂ ತರುವುದು ಸೇರಿಲ್ಲ: GST ಸುವಿಧಾ ಪೂರೈಕೆದಾರರ ಮೂಲಕ ಪ್ರತಿ ಗ್ರಾಹಕರಿಗೆ ತಿಂಗಳಿಗೆ ಸುಮಾರು ₹71 ಖರ್ಚು, ಯೋಜನೆಗಿಂತ ಹೆಚ್ಚು. GST ಪೋರ್ಟಲ್‌ನಿಂದ 2B ಉಚಿತವಾಗಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ ಹಾಕಿ, ಅಥವಾ ಪ್ರತಿ ಗ್ರಾಹಕರಿಗೆ ತಿಂಗಳಿಗೆ ${rupees(GSP_ADDON)} ಗೆ ಸ್ವಯಂ ತರುವುದನ್ನು ಸೇರಿಸಿ.`,
+    gsp: `GSTR-2B ಸ್ವಯಂ ತರುವುದು ಪ್ರತಿ ಗ್ರಾಹಕರಿಗೆ ತಿಂಗಳಿಗೆ ${rupees(GSP_ADDON)} ಆಡ್-ಆನ್. ಇಲ್ಲದಿದ್ದರೆ GST ಪೋರ್ಟಲ್‌ನಿಂದ 2B ಉಚಿತವಾಗಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ ಹಾಕಿ.`,
     earn: "Kosh ಗಳಿಕೆ: CA ಚಂದಾದಾರಿಕೆಯಿಂದ ಮಾತ್ರ. ಮಾಲೀಕರು ಎಂದಿಗೂ ಪಾವತಿಸುವುದಿಲ್ಲ, ಜಾಹೀರಾತು ಇಲ್ಲ, ಮತ್ತು ತೆರಿಗೆದಾರರ ಡೇಟಾವನ್ನು ನಾವು ಎಂದಿಗೂ ಮಾರುವುದಿಲ್ಲ.",
   },
 };

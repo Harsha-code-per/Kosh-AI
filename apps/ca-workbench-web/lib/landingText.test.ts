@@ -15,10 +15,11 @@ test("no string is empty and the flow has the 8 steps and 3 beats everywhere", (
     assert.equal(l.beats.length, 3);
     assert.equal(l.proof.length, 4);
     assert.equal(l.agents.length, 5);
+    for (const item of l.proof) assert.ok(item.title.length > 3 && item.body.length > 30);
     for (const v of strings(l)) assert.ok(v.trim().length > 0);
     for (const agent of l.agents) assert.ok(agent.title.length > 3 && agent.body.length > 30);
   }
 });
-test("the proof note says these are not pilot results", () => {
-  assert.match(LAND.en.proofNote, /Not pilot results/);
+test("the page speaks to customers, not to developers", () => {
+  for (const v of strings(LAND.en)) assert.doesNotMatch(v, /\btests?\b|sandbox build|pilot results|kB|Python|agents?\b/i);
 });

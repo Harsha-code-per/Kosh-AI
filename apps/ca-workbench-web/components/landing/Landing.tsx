@@ -9,11 +9,8 @@ import { beatAt, shouldLoadHeroFilm, type ConnectionHint } from "../../lib/heroF
 import { LAND, LAND_LANGS, type LandLang } from "../../lib/landingText";
 import "./landing.css";
 
-const REPO = "https://github.com/loktrishal-05/Kosh-AI";
 const FILM = "/media/hero-film.mp4";
 const POSTER = "/media/hero-poster.webp";
-/** Measured figures behind the proof row; their sources are spelled out in `proofNote`. */
-const PROOF = [1116, 3, 137, 3];
 
 function KMark() {
   return (
@@ -95,7 +92,7 @@ export function Landing() {
   const links = [
     { href: "#flow", label: t.navFlow },
     { href: "#product", label: t.navProduct },
-    { href: "#proof", label: t.navProof },
+    { href: "#security", label: t.navProof },
     { href: "#pricing", label: PRICING_TEXT[lang].nav },
   ];
   const languages = (
@@ -113,12 +110,11 @@ export function Landing() {
           <Link className="kw-brand" href="/" aria-label={t.homeLabel}><KMark /><span>Kosh AI</span></Link>
           <nav className="kw-links" aria-label={t.navLabel}>
             {links.map(l => <a key={l.href} href={l.href}>{l.label}</a>)}
-            <a href={REPO} rel="noopener noreferrer">{t.code}</a>
           </nav>
           <div className="kw-nav-r">
             {languages}
             <Link className="kw-btn kw-btn-quiet" href="/signin">{t.signIn}</Link>
-            <Link className="kw-btn kw-btn-primary" href="/signin">{t.demo}</Link>
+            <Link className="kw-btn kw-btn-primary" href="/signup">{t.start}</Link>
           </div>
           <button ref={menuButton} type="button" className="kw-menu-btn" aria-expanded={menuOpen} aria-controls="kw-menu" onClick={() => setMenuOpen(o => !o)}>
             <span className="kw-burger" aria-hidden="true" data-open={menuOpen || undefined}><i /><i /></span>{t.menu}
@@ -127,12 +123,11 @@ export function Landing() {
         <div id="kw-menu" className="kw-menu" hidden={!menuOpen}>
           <nav aria-label={t.navLabel}>
             {links.map(l => <a key={l.href} href={l.href} onClick={() => setMenuOpen(false)}>{l.label}</a>)}
-            <a href={REPO} rel="noopener noreferrer">{t.code}</a>
           </nav>
           {languages}
           <div className="kw-menu-cta">
             <Link className="kw-btn kw-btn-quiet" href="/signin">{t.signIn}</Link>
-            <Link className="kw-btn kw-btn-primary" href="/signin">{t.demo}</Link>
+            <Link className="kw-btn kw-btn-primary" href="/signup">{t.start}</Link>
           </div>
         </div>
       </header>
@@ -143,8 +138,8 @@ export function Landing() {
             <h1 id="kw-h1"><span>{t.h1a}</span> <em>{t.h1b}</em></h1>
             <p className="kw-lede">{t.lede}</p>
             <div className="kw-cta">
-              <Link className="kw-btn kw-btn-primary kw-btn-lg" href="/signin">{t.demo}</Link>
-              <a className="kw-btn kw-btn-quiet kw-btn-lg" href="#flow">{t.navFlow}</a>
+              <Link className="kw-btn kw-btn-primary kw-btn-lg" href="/signup">{t.start}</Link>
+              <Link className="kw-btn kw-btn-quiet kw-btn-lg" href="/signin">{t.demo}</Link>
             </div>
           </div>
           <figure className="kw-film">
@@ -210,11 +205,10 @@ export function Landing() {
           </div>
         </section>
 
-        <section id="proof" className="kw-proof" aria-labelledby="kw-proof-title">
+        <section id="security" className="kw-proof" aria-labelledby="kw-proof-title">
           <div className="kw-wrap">
             <h2 id="kw-proof-title">{t.proofTitle}</h2>
-            <dl>{PROOF.map((n, i) => <div key={i}><dt>{n.toLocaleString("en-IN")}</dt><dd>{t.proof[i]}</dd></div>)}</dl>
-            <p className="kw-note">{t.proofNote}</p>
+            <dl>{t.proof.map((p, i) => <div key={i}><dt>{p.title}</dt><dd>{p.body}</dd></div>)}</dl>
           </div>
         </section>
 
@@ -225,8 +219,8 @@ export function Landing() {
           <h2 id="kw-close-title">{t.closeTitle}</h2>
           <p>{t.closeBody}</p>
           <div className="kw-cta">
-            <Link className="kw-btn kw-btn-primary kw-btn-lg" href="/signin">{t.demo}</Link>
-            <a className="kw-btn kw-btn-quiet kw-btn-lg" href={REPO} rel="noopener noreferrer">{t.code}</a>
+            <Link className="kw-btn kw-btn-primary kw-btn-lg" href="/signup">{t.start}</Link>
+            <Link className="kw-btn kw-btn-quiet kw-btn-lg" href="/signin">{t.demo}</Link>
           </div>
         </section>
       </main>
@@ -235,7 +229,7 @@ export function Landing() {
         <div className="kw-wrap kw-foot-in">
           <span className="kw-brand kw-brand-sm"><KMark />Kosh AI</span>
           <span>{t.foot}</span>
-          <nav aria-label="Legal"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><a href={REPO} rel="noopener noreferrer">GitHub</a></nav>
+          <nav aria-label="Legal"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></nav>
         </div>
       </footer>
     </div>

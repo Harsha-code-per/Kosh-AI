@@ -110,8 +110,8 @@ body:has(.kw){background:#F4EEE1;color:#1D2421}
 .kw-proof{background:var(--ground);border-top:1px solid var(--line)}
 .kw-proof dl{margin:3rem 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem}
 .kw-proof dl>div{border-top:2px solid var(--ink);padding-top:1.125rem}
-.kw-proof dt{font-family:var(--f-display),serif;font-size:clamp(3rem,6vw,5.75rem);letter-spacing:-.04em;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
-.kw-proof dd{margin:0.625rem 0 0;color:var(--muted);font-size:1rem;max-width:22ch}
+.kw-proof dt{font-family:var(--f-display),serif;font-size:clamp(1.375rem,2vw,1.625rem);letter-spacing:-.02em;font-weight:600;line-height:1.2;text-wrap:balance}
+.kw-proof dd{margin:0.625rem 0 0;color:var(--muted);font-size:1rem;max-width:34ch}
 .kw-note{margin:2.5rem 0 0;color:var(--muted);font-size:0.875rem;max-width:80ch}
 
 /* closing: the stamp lands */
@@ -162,16 +162,18 @@ body:has(.kw){background:#F4EEE1;color:#1D2421}
 .kw-plan-price small{font-family:var(--f-text,inherit);font-size:0.9375rem;font-weight:400;letter-spacing:0;color:var(--muted)}
 .kw-plan p:last-child{margin:0;font-size:0.9375rem;color:var(--muted)}
 .kw-plans-all{margin:2rem 0 0;max-width:70ch}
-.kw-calc{margin:2.5rem 0 0;padding:1.5rem;border:1px solid var(--line);border-radius:0.75rem;max-width:40rem}
-.kw-calc label{font-weight:650;display:block}
+/* Calculator and "why this price" share one full-width row under a rule, like the plans above. */
+.kw-calc{margin:3rem 0 0;padding:1.5rem 0 0;border-top:2px solid var(--ink);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.kw-calc-main{padding-right:3rem}
+.kw-calc label{font-weight:650;display:block;font-size:1rem}
 .kw-calc-row{display:flex;gap:1rem;align-items:center;margin:0.75rem 0}
 .kw-calc-row input[type=range]{flex:1;min-height:2.75rem;accent-color:var(--accent)}
 .kw-calc-row input[type=number]{width:5.5rem;min-height:2.75rem;font-size:1.125rem;padding:0 0.5rem}
 .kw-calc p{margin:0;font-size:1.125rem;font-weight:600}
-@media (max-width:56.25em){.kw-plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:56.25em){.kw-plans{grid-template-columns:repeat(2,minmax(0,1fr))}.kw-calc{grid-template-columns:minmax(0,1fr)}.kw-calc-main{padding-right:0}.kw-cost{border-left:0;border-top:1px solid var(--line);padding:1.25rem 0 0;margin-top:1.5rem}}
 @media (max-width:30em){.kw-plans{grid-template-columns:minmax(0,1fr)}}
 /* Why this price: one bar, running cost then what is left; legend carries the words and figures. */
-.kw-cost{margin:1.5rem 0 0;padding:1.25rem 0 0;border-top:1px solid var(--line)}
+.kw-cost{margin:0;padding:0 0 0 3rem;border-left:1px solid var(--line)}
 .kw-cost h3{margin:0 0 0.75rem;font-size:1rem}
 .kw-calc .kw-cost p{font-size:0.9375rem;font-weight:400;margin:0.75rem 0 0;max-width:65ch}
 .kw-cost-bar{display:flex;gap:2px;height:0.875rem}
