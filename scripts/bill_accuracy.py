@@ -2,7 +2,7 @@
 
 Each photo in --dir goes through the same path as POST /api/v1/tally/invoice: `ClaudeLlm.extract_bill` (Claude, or a Groq/xAI
 model through the same prompts) and then `bill_to_draft`, which recomputes GST and checks the GSTIN checksum and the printed total.
-A hand-typed `truth.csv` (see docs/BILL_TEST_KIT.md) says what each bill really shows. The report gives:
+A hand-typed `truth.csv` says what each bill really shows. The report gives:
   * field accuracy  - per field, after light normalisation (case, spaces, commas, "Rs");
   * needs review    - bills the app sends back with a question or a warning flag (a person must look);
   * silent errors   - bills the app would accept WITHOUT any warning while a field that goes into the voucher is wrong.
@@ -302,7 +302,7 @@ def main(argv=None):
         print("self-test passed")
         return 0
     if not a.dir or not (a.dir / "truth.csv").is_file():
-        p.error("--dir must be a folder containing truth.csv (see docs/BILL_TEST_KIT.md)")
+        p.error("--dir must be a folder containing truth.csv")
     if a.limit is not None and a.limit < 1:
         p.error("--limit must be positive")
     if not 0 <= a.pause < float("inf"):

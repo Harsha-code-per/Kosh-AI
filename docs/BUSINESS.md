@@ -1,6 +1,6 @@
 # Business case
 
-Kosh AI is a prototype. Nothing below is traction or revenue. Prices are set from published costs (below); the pilot ([PILOT_PLAN.md](PILOT_PLAN.md)) checks the usage assumptions and whether CAs choose them. Competitor prices were re-checked on 16 Dec 2026 on each vendor's own page; where a vendor publishes no price, the row says so and marks any listing figure *Unverified*.
+Kosh AI is a prototype. Nothing below is traction or revenue. Prices are set from published costs (below); the pilot checks the usage assumptions and whether CAs choose them. Competitor prices were re-checked on 16 Dec 2026 on each vendor's own page; where a vendor publishes no price, the row says so and marks any listing figure *Unverified*.
 
 ## Who pays
 
@@ -62,7 +62,7 @@ CAs charge a small business about ₹500 to ₹2,500 a month for GSTR-1 and GSTR
 
 We earn from CA subscriptions, and only from them. The owner never pays, there are no ads, and we never sell taxpayer data. The CA pays because Kosh does the work that eats their month: chasing bills, matching 2B, catching notice-triggering gaps before filing. The owner gets it free because the owner is how the bills get in on time. Each plan keeps 39% to 56% after running costs, and that pays the people who build and run Kosh. At about 370 paying CAs, Kosh pays for itself.
 
-**Still assumptions, to be checked in the pilot:** the usage figures, the support load per CA, the storage rate, the payment gateway rate, the dollar rate, the team cost, and whether CAs choose these plans ([PILOT_PLAN.md](PILOT_PLAN.md), `price_choice`).
+**Still assumptions, to be checked in the pilot:** the usage figures, the support load per CA, the storage rate, the payment gateway rate, the dollar rate, the team cost, and whether CAs choose these plans.
 
 ## Market size
 

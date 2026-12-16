@@ -8,7 +8,7 @@ Paste each numbered heading and its body into one slide. Keep the source lines i
 
 The CA needs to find which client’s purchase is missing from GSTR-2B and follow up with the supplier. The shop owner needs to know what that gap means for their GST bill and what they need to approve.
 
-*Source · [Prototype submission](PROTOTYPE_SUBMISSION.md), 15 Dec 2026 evidence notes.*
+*Source · Prototype submission, 15 Dec 2026 evidence notes.*
 
 ## 2. The CA starts with the client queue
 
@@ -74,7 +74,7 @@ Prices exclude 18% GST. Optional automatic GSTR-2B fetch is priced at ₹99 per 
 
 Kosh’s model earns from CA subscriptions and the optional CA add-on. At the monthly Practice price with 30 clients, the price is about ₹33 per client. The pilot will test willingness to pay.
 
-*Source · [Kosh pricing and model](BUSINESS.md#pricing-and-why-it-is-not-a-guess), 16 Dec 2026. [Pilot plan](PILOT_PLAN.md), 14 Dec 2026 repo revision.*
+*Source · [Kosh pricing and model](BUSINESS.md#pricing-and-why-it-is-not-a-guess), 16 Dec 2026. Pilot plan, 14 Dec 2026 repo revision.*
 
 ## 8. Market size starts with the paying practice
 
@@ -94,4 +94,4 @@ India had 1.67 crore active GST taxpayers on 30 June 2026, 13.6 lakh of them com
 
 Measure CA review time, bill corrections and willingness to pay in the pilot. Measure bill-reading accuracy on consented shop bills.
 
-*Source · [Prototype evidence](PROTOTYPE_SUBMISSION.md#prototype-evidence), 15 Dec 2026 repo revision. [Pilot plan](PILOT_PLAN.md), 14 Dec 2026 repo revision.*
+*Source · Prototype evidence, 15 Dec 2026 repo revision. Pilot plan, 14 Dec 2026 repo revision.*

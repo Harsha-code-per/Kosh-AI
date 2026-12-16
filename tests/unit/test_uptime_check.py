@@ -80,7 +80,6 @@ def test_evaluate_results_and_cli_collect_all_failures(capsys):
         "https://web.example/": Probe("w", "https://web.example/", 200),
         "https://web.example/signin": Probe("s", "https://web.example/signin", 200),
         "https://web.example/signup": Probe("u", "https://web.example/signup", 200),
-        "https://web.example/deck/slides.html": Probe("d", "https://web.example/deck/slides.html", 200),
         "https://api.example/api/v1/books": Probe("b", "https://api.example/api/v1/books", 401),
     }
 
@@ -90,10 +89,10 @@ def test_evaluate_results_and_cli_collect_all_failures(capsys):
 
     rc_ok = uptime_check.main(["--api-url", "https://api.example", "--web-url", "https://web.example"], fetch_fn=fake_fetch)
     assert rc_ok == 0
-    assert "6/6 checks passed" in capsys.readouterr().out
+    assert "5/5 checks passed" in capsys.readouterr().out
 
     responses["https://api.example/api/v1/books"] = Probe("b", "https://api.example/api/v1/books", 200)
     rc_fail = uptime_check.main(["--api-url", "https://api.example", "--web-url", "https://web.example"], fetch_fn=fake_fetch)
     assert rc_fail == 1
     out_fail = capsys.readouterr().out
-    assert "5/6 checks passed" in out_fail and "expected HTTP 401 or 403, got 200" in out_fail
+    assert "4/5 checks passed" in out_fail and "expected HTTP 401 or 403, got 200" in out_fail

@@ -121,7 +121,7 @@ Every route (`/:path*`) sets:
 
 - `X-Content-Type-Options: nosniff`
 - `Referrer-Policy: strict-origin-when-cross-origin`
-- `X-Frame-Options: DENY` (the deck at `public/deck/slides.html` uses static screenshots only and does not embed the app)
+- `X-Frame-Options: DENY`
 - `Permissions-Policy: microphone=(self), camera=(), geolocation=(), payment=(), usb=()` (allows same-origin microphone access for Ask Kosh speech input while denying other hardware/sensor permissions)
 - `Strict-Transport-Security: max-age=63072000; includeSubDomains`
 - `Cross-Origin-Opener-Policy: same-origin`

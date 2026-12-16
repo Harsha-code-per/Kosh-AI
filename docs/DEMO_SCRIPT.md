@@ -8,7 +8,7 @@ Use [slides 1–3](DECK.md) to introduce both people and the reason the CA buys.
 
 - On a demo-enabled instance, open `/signin` in two browser profiles. Choose **Continue as CA** (`demo.ca`) in one and **Continue as business owner** (`demo.admin`) in the other. Both sign in to the shared demo tenant and can see the same staged batch. See [role permissions](AUTH.md).
 - Use the generated **Lakshmi Textiles** example on both sides. The client detail is `/clients/ca-002`. The owner home currently displays that sample business. The Tally batch is a separate tenant record. Match the company name in rehearsal so the handoff is easy to follow.
-- In the CA profile, choose **Connected** and enter **Lakshmi Textiles** under **Company name in Tally** at `/tally/setup`. At `/tally`, use **Have a supplier bill?** and **Read this bill** with a generated bill from the [bill test kit](BILL_TEST_KIT.md). For the text-entry backup, choose **Bought goods 50000 plus 18% GST from Gupta Traders** and click **Understand this**. In either flow, click **Add to my batch** once you have a balanced draft and leave it unstaged for the demo.
+- In the CA profile, choose **Connected** and enter **Lakshmi Textiles** under **Company name in Tally** at `/tally/setup`. At `/tally`, use **Have a supplier bill?** and **Read this bill** with a generated bill from the bill test kit. For the text-entry backup, choose **Bought goods 50000 plus 18% GST from Gupta Traders** and click **Understand this**. In either flow, click **Add to my batch** once you have a balanced draft and leave it unstaged for the demo.
 - Keep the [saved GSTR-3B OTP simulation](assets/storyline-3-human-gate.jpg) ready in a tab. The workbench has GST return figures and a filing guide, while OTP authorisation is an API sandbox flow. Use the capture for the filing beat.
 - Rehearse in English on the CA side and switch to **हिंदी** on the owner side at presentation time. For an offline fallback, keep the [client reconciliation](assets/workbench-client-2b.jpg), [Hindi owner home](../apps/ca-workbench-web/public/deck/owner-mobile-hi.png), and [Tally approvals](assets/tally-approvals.jpg) captures handy. Use route labels below if older captures differ.
 
@@ -45,7 +45,7 @@ Use the same sequence. Keep the owner’s OTP simulation as the last demo beat.
 | Why would a CA pay? | The CA can triage GST exceptions across clients, see the invoices behind a credit gap, prepare supplier follow-up and track the handoff to the owner for Tally approval. [Business case, 16 Dec 2026](BUSINESS.md#who-pays) |
 | What does it cost? | Owners are free. CA Starter is free up to 5 clients, Practice is ₹999/month up to 30, and Firm is ₹2,499/month up to 100, before GST. [Pricing and optional add-on, 16 Dec 2026](BUSINESS.md#pricing-and-why-it-is-not-a-guess) |
 | How does TaxOne compare? | TaxOne also has WhatsApp and Tally. In this demo, follow what the CA sees in the queue, what the owner sees in Hindi, and who makes each approval. [Competitor sources, 16 Dec 2026](BUSINESS.md#competitors) |
-| What has been measured? | The repo records generated and public-format bill checks. Shop-bill accuracy, CA review time and willingness to pay are pilot questions. [Prototype evidence, 15 Dec 2026 repo revision](PROTOTYPE_SUBMISSION.md#prototype-evidence) |
+| What has been measured? | The repo records generated and public-format bill checks. Shop-bill accuracy, CA review time and willingness to pay are pilot questions. Prototype evidence, 15 Dec 2026 repo revision |
 
 ## Route and rehearsal notes
 

@@ -54,7 +54,7 @@ The first live run found that the adapter sent the photo under the wrong form fi
 
 Field accuracy as read by the model: supplier name, GSTIN, invoice number, date, taxable value and printed total 100% each; rate 25%. The agent followed the prompt's "never compute" rule: on the 30 printed, thermal and hard bills that show only CGST and SGST it left the rate empty (or gave the CGST half) instead of adding them up. The first scoring sent those 20 empty-rate bills to review (50% accepted). `bill_to_draft` now fills an empty rate only when the printed total proves exactly **one** non-zero GST slab within Rs 1, and flags the draft `RATE_FROM_CGST_SGST` so the owner sees it; no total, a zero-GST total or a total matching no slab still asks a person (`test_a_missing_rate_is_taken_only_from_a_single_slab_the_printed_total_proves`). The same 40 readings were re-judged with `--rescore`, no new model calls. Each call took about 5 to 7 seconds; the smoke tests and this run together used about 5 of the 120 monthly Lyzr credits (119.97 to 115.02).
 
-These images are cleaner than phone photos of paper. Real shop bills: [bill test kit](BILL_TEST_KIT.md).
+These images are cleaner than phone photos of paper.
 
 ## Public sample invoices on Lyzr (10 Dec 2026, Lyzr Studio agent, Claude Sonnet 5.5)
 
@@ -80,7 +80,7 @@ Why each bill went to review:
 
 ## Bill-photo baseline (2 Dec 2026, Groq `qwen/qwen3.8-27b`, synthetic photos)
 
-`scripts/bill_accuracy.py` on 40 rendered bill images from `scripts/make_sample_bills.py` (seed 2026: 10 printed, 10 thermal, 10 handwritten, 10 hard). Each photo goes through the production path: `extract_bill`, then `bill_to_draft`. The bills are synthetic and cleaner than phone photos of paper, so treat this as a baseline, not a real-world accuracy claim. Real pilot bills: see [the bill test kit](BILL_TEST_KIT.md).
+`scripts/bill_accuracy.py` on 40 rendered bill images from `scripts/make_sample_bills.py` (seed 2026: 10 printed, 10 thermal, 10 handwritten, 10 hard). Each photo goes through the production path: `extract_bill`, then `bill_to_draft`. The bills are synthetic and cleaner than phone photos of paper, so treat this as a baseline, not a real-world accuracy claim.
 
 **Run 1 (before the fix).** All fields right 22.5%, needs review 80.0%, **silent errors 0.0%**, request errors 0.
 

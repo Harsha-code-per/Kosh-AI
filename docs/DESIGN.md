@@ -1,6 +1,6 @@
 # Kosh AI: design direction
 
-Status: **approved and built.** The light re-theme covers the landing page only; the workbench keeps its current theme until you ask for more. Quality report: `docs/LANDING_QA.md`. The hero film is a rendered animation (option B), swappable for real footage later.
+Status: **approved and built.** The light re-theme covers the landing page only; the workbench keeps its current theme until you ask for more. The hero film is a rendered animation (option B), swappable for real footage later.
 
 ## 0. Brief, as I filled it in
 

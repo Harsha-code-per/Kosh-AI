@@ -1,6 +1,0 @@
-.venv
-.git
-tests
-docs
-*.pdf
-__pycache__
