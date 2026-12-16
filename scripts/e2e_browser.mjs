@@ -21,7 +21,7 @@ import {
 const USAGE = `Usage: node scripts/e2e_browser.mjs [options]
 
 Options:
-  --base-url <url>     Workbench URL (env: BASE_URL, default: https://taxsetu-workbench.vercel.app)
+  --base-url <url>     Workbench URL (env: BASE_URL, default: https://kosh-ai-app.vercel.app)
   --api-url <url>      API URL (env: API_URL, default: https://taxsetu-ai.vercel.app)
   --chrome-path <path> Chrome/Chromium executable path (env: CHROME_PATH)
   --report <path>      Output JSON report path (env: E2E_REPORT_PATH, default: e2e-report.json)
@@ -664,7 +664,7 @@ async function scenarioDemoSignIn(ctx) {
   return seen.join("; ");
 }
 
-/** Signed out, as CA and as owner: each reaches only its own pages, and public pages have no sidebar. */
+/** Public navigation, role-only routes and role-specific controls on shared pages. */
 async function scenarioRoleGuards(ctx) {
   await ctx.setViewport("desktop");
   await ctx.navigate(`${ctx.baseUrl}/signin`);
@@ -681,6 +681,12 @@ async function scenarioRoleGuards(ctx) {
     await ctx.waitFor(`location.pathname === "/signin"`, 20_000, `${route} signed out redirects to /signin`);
   }
   let checked = 0;
+  const sharedPages = [
+    ["/compliance/calendar", "Compliance deadline calendar", "My GST due dates", "#late-fee-heading"],
+    ["/compliance/notices", "GST notice assistant", "My GST notices", "#notice-text"],
+    ["/tally/approvals", "Tally approvals", "Bills waiting for you", "#review-title"],
+    ["/audit", "Audit trail", "My business activity", "button", "Verify chain now"],
+  ];
   for (const [role, other] of [["CA", "OWNER"], ["OWNER", "CA"]]) {
     await ensureSignedIn(ctx, role);
     for (const route of ONLY[other]) {
@@ -688,8 +694,17 @@ async function scenarioRoleGuards(ctx) {
       await ctx.waitFor(`location.pathname === ${JSON.stringify(ROLES[role].home)}`, 20_000, `${role} opening ${route} is sent to ${ROLES[role].home}`);
       checked += 1;
     }
+    for (const [route, caHeading, ownerHeading, staffControl, label] of sharedPages) {
+      await ctx.navigate(`${ctx.baseUrl}${route}`);
+      const heading = await waitForMainHeading(ctx);
+      assert(heading === (role === "CA" ? caHeading : ownerHeading), `${role} saw "${heading}" on ${route}`);
+      const hasStaffControl = `Array.from(document.querySelectorAll(${JSON.stringify(`main ${staffControl}`)}))
+        .some(element => ${label ? `element.textContent.trim() === ${JSON.stringify(label)}` : "true"})`;
+      if (role === "CA") await ctx.waitFor(hasStaffControl, 15_000, `staff control on ${route}`);
+      else assert(!(await ctx.evalJs(hasStaffControl)), `Owner saw a staff-only control on ${route}`);
+    }
   }
-  return `${PUBLIC_PAGES.length} public pages and /pricing without sidebar; signed-out redirects; ${checked} wrong-role pages sent home`;
+  return `${PUBLIC_PAGES.length} public pages and /pricing without sidebar; signed-out redirects; ${checked} wrong-role pages sent home; 4 shared pages checked per role`;
 }
 
 async function scenarioNavigation(ctx) {
@@ -1111,7 +1126,7 @@ async function scenarioApiChecks({ baseUrl, apiUrl, signal }) {
     details.push("demo login skipped (disabled)");
   }
 
-  // 3. Unauthenticated GET /api/v1/books -> 401 or 403
+  // 3. Refusal also verifies the deployed workbench's API rewrite reaches the calendar route.
   const reqSignal = (ms = 25_000) =>
     signal ? AbortSignal.any([signal, AbortSignal.timeout(ms)]) : AbortSignal.timeout(ms);
   const unauth = await fetch(`${apiUrl}/api/v1/books`, { signal: reqSignal() });
@@ -1120,6 +1135,12 @@ async function scenarioApiChecks({ baseUrl, apiUrl, signal }) {
     `GET /api/v1/books without auth expected 401 or 403, got ${unauth.status}`,
   );
   details.push(`unauth books ${unauth.status}`);
+  const calendar = await fetch(`${baseUrl}/api/v1/compliance/calendar`, { signal: reqSignal() });
+  assert(
+    calendar.status === 401 || calendar.status === 403,
+    `GET /api/v1/compliance/calendar through the workbench expected 401 or 403, got ${calendar.status}`,
+  );
+  details.push(`unauth calendar ${calendar.status}`);
 
   // 4. Workbench home x-content-type-options: nosniff
   const home = await fetch(`${baseUrl}/`, { redirect: "follow", signal: reqSignal() });

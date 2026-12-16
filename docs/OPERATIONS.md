@@ -55,6 +55,8 @@ python scripts/migrate.py
 
 Or dispatch `.github/workflows/migrate.yml` in GitHub Actions with `baseline` left blank and `dry_run` unchecked.
 
+Apply [`0015_supplier_reply_audit.sql`](../infra/migrations/0015_supplier_reply_audit.sql) before enabling the supplier reply flow on Postgres. It extends the audit action constraint while preserving existing actions. If the migration times out waiting for the audit table lock, rerun it when the gateway is quieter.
+
 ### Adding a new migration
 
 1. Add a file under [`infra/migrations/`](../infra/migrations/) with the next numeric prefix so lexical order matches execution order (for example, `0009_<short_description>.sql` after `0008_users.sql`).
@@ -162,7 +164,7 @@ node scripts/e2e_browser.mjs
 
 Environment variables (also available as CLI flags `--base-url`, `--api-url`, `--chrome-path`, and `--report`):
 
-- `BASE_URL`: workbench URL (default `https://taxsetu-workbench.vercel.app`)
+- `BASE_URL`: workbench URL (default `https://kosh-ai-app.vercel.app`)
 - `API_URL`: FastAPI gateway URL (default `https://taxsetu-ai.vercel.app`)
 - `CHROME_PATH`: optional path to Chrome or Chromium; when unset, the script checks standard Windows, macOS, and Linux locations and adds `--no-sandbox` on Linux
 - `E2E_REPORT_PATH`: output path for the JSON report (default `e2e-report.json` in the current directory)
@@ -170,15 +172,15 @@ Environment variables (also available as CLI flags `--base-url`, `--api-url`, `-
 ### What it covers
 
 1. Public routes (`/`, `/signin`, `/privacy`, `/terms`) render visible `h1` headings with no disallowed console errors.
-2. Demo admin sign-in reaches `/`, renders 24 `nav.side-nav a.side-link` entries in `#app-sidebar`, and displays `Demo Admin`.
-3. Clicking through all 24 sidebar destinations updates `main h1` and keeps `aria-current="page"` on the matching link while recording per-route navigation timings.
+2. Demo sign-in opens `/clients` for the CA and `/owner` for the business owner, with 26 and 13 sidebar links respectively.
+3. Every CA sidebar destination updates `main h1` and keeps `aria-current="page"` on the matching link. Role checks cover public pages, cross-role redirects, and the role-specific controls on deadlines, notices, Tally approvals, and audit.
 4. `/import` loads the bundled sample files, runs reconciliation to `/reconcile`, verifies the sample counts (`33` exact, `1` near match, `2` differences, `4` missing in 2B, `3` only in GSTR-2B), and confirms `Download results CSV` is present.
 5. Ask Kosh on `/compliance/calendar` answers the first suggested chip with a `Figures used` line and closes on `Escape`.
 6. `/owner` switches between Hindi (Devanagari), Kannada (affecting both the heading and sidebar labels), and back to English.
-7. At a `411×891` mobile viewport, `.mobilebar-menu` opens `#app-sidebar[data-open="true"]`, `Escape` closes it, and all 24 routes stay free of horizontal overflow (`scrollWidth <= innerWidth + 1`).
+7. At a `411×891` mobile viewport, the sidebar opens and closes with Escape. All 26 CA and 13 owner routes fit the viewport, and saved CA sidebar settings leave all owner drawer links visible.
 8. `/audit` shows `Chain status` as `Verified` before and after clicking `Verify chain now`.
-9. Unbrowsered Node `fetch` checks verify `GET /health` (`ok: true`, `store: "postgres"`, `bypass_rls: false`), demo login when enabled, `401`/`403` refusal on unauthenticated `GET /api/v1/books`, and `x-content-type-options: nosniff` on the workbench home response.
+9. Node `fetch` checks verify the gateway health response, demo login when enabled, and `401`/`403` refusal for unauthenticated requests to Books and to the calendar through the workbench proxy. A calendar `404` indicates that the gateway serving the workbench lacks the route. The workbench home must send `x-content-type-options: nosniff`.
 
 ### What skipping means
 
-When `GET ${API_URL}/api/v1/auth/demo-info` returns `enabled: false` (for example, once `TAXSETU_DEMO_LOGIN` is turned off in a real deployment), scenarios 2–8 and the demo login check in scenario 9 are recorded as `SKIPPED` instead of failing. The suite still runs scenarios 1 and 9 and exits `0` only if all non-skipped checks pass. Each scenario is capped at 90 seconds and writes its timing, status, detail, and any disallowed console errors to `e2e-report.json`.
+The hosted run skips signed-in scenarios when `GET ${API_URL}/api/v1/auth/demo-info` returns `enabled: false`. Public pages and API health still run. On pushes and pull requests, the workbench job builds against a local gateway, verifies both demo accounts are enabled, and exercises the signed-in paths with disposable data. Each scenario is capped at 90 seconds and records its timing, outcome and console errors.

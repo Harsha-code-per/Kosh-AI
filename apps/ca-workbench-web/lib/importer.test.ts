@@ -163,6 +163,7 @@ test("fixed sample response maps by supplier and invoice, with engine counts, ch
       status: i === 0 ? "FUZZY" : i < 3 ? "MISMATCH" : i >= 36 ? "MISSING_2B" : "EXACT",
       matched: byNo.get(i === 0 ? "SYN-001X" : item.inv_no) ?? null, reason: i === 1 ? "Tax differs" : undefined,
       itc_ineligible: item.inv_no === "SYN-004" ? true : undefined,
+      supplier_reply: item.inv_no === "SYN-037" ? { answer: "FILED", by: null } : undefined,
     })).reverse(),
     eligible_itc: "17766.00", deferred_itc: 3942, ineligible_itc: "252.00",
     unmatched_2b: ["ONLY-1", "ONLY-2", "ONLY-3"].map(invNo => byNo.get(invNo)!),
@@ -181,6 +182,10 @@ test("fixed sample response maps by supplier and invoice, with engine counts, ch
   assert.deepEqual(result.suppliers.map(supplier => supplier.atRiskPaise), [111600, 108000, 90000, 84600]);
   const vendor = result.toVendors().find(vendor => vendor.gstin === gstin)!;
   assert.deepEqual([vendor.invoiceCount, vendor.score, vendor.tier], [10, 76, "Watch"]);
+  const followedUp = vendor.affectedClients.flatMap(client => client.invoices)
+    .find(invoice => invoice.register.invoiceNumber === "SYN-037");
+  assert.deepEqual(followedUp?.supplierReply, { answer: "FILED", by: null });
+  assert.equal(followedUp?.status, "MISSING_2B");
   assert.match(vendorReminder(vendor, "en"), /SYN-037/);
   const old = mapReconResponse({ rows: response.rows.map(({ gstin, inv_no, status }) => ({ gstin, inv_no, status })),
     eligible_itc: "18018", deferred_itc: "3942" }, plan);

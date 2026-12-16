@@ -19,6 +19,16 @@ const LEVEL: Record<Level, string> = { ok: "✓ Clear", warn: "! Fix before fili
 
 export function ClientDetail({ client }: { client: Client }) {
   const { lang } = useWorkbenchLanguage();
+  const t = WORKBENCH[lang];
+  if (currentSession()?.user?.demo !== true) return <section className="panel empty" lang={lang}>
+    <h1>{t.emptyClients}</h1>
+    <Link className="button-link primary" href="/clients">{t.clients}</Link>
+  </section>;
+  return <DemoClientDetail client={client} />;
+}
+
+function DemoClientDetail({ client }: { client: Client }) {
+  const { lang } = useWorkbenchLanguage();
   const t = WORKBENCH.en;
   const [message, setMessage] = useState("");
   const [verification, setVerification] = useState<Awaited<ReturnType<typeof verifyReconciliation>>>();

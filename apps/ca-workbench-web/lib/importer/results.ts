@@ -1,5 +1,6 @@
 import type { Invoice, InvoiceStatus, RegisterValues } from "../mock.ts";
 import type { ReconRow } from "../reconApi.ts";
+import type { SupplierAnswer } from "../supplierReply.ts";
 import { aggregateVendors } from "../vendors.ts";
 import type { ReconPlan } from "./plan.ts";
 import { amountPaise, gstinOf, invoiceKey, type ImportInvoice, type NoteKind, type TaxHeads } from "./shared.ts";
@@ -8,7 +9,7 @@ type Amount = string | number;
 type RemoteMatch = { inv_no: string; pos: string; taxable: Amount; tax: Amount; igst?: Amount; cgst?: Amount; sgst?: Amount; amends?: string };
 export const claims = ["ELIGIBLE", "LATE", "DEFERRED", "BLOCKED_17_5", "REGISTER_SAYS_NO", "TIME_LIMIT", "OTHER_STATE", "NOT_AVAILABLE", "REVERSE_CHARGE"] as const;
 export type Claim = typeof claims[number];
-type RemoteRow = ReconRow & { kind?: NoteKind; matched?: RemoteMatch | null; reason?: string; claim?: string; itc_ineligible?: boolean };
+type RemoteRow = ReconRow & { kind?: NoteKind; matched?: RemoteMatch | null; reason?: string; claim?: string; itc_ineligible?: boolean; supplier_reply?: SupplierAnswer };
 export type ReconResponse = {
   rows: RemoteRow[]; carried?: RemoteRow[];
   late_itc?: Amount; blocked_itc?: Amount; ineligible_itc?: Amount; rcm_payable?: Amount; rcm_itc?: Amount;
@@ -18,7 +19,14 @@ export type ReconResponse = {
   amendments?: { gstin: string; inv_no: string; amends: string; kind: "INV" | NoteKind; replaced: boolean }[];
   counts?: { purchases: number; gstr2b: number; exact: number; fuzzy: number; mismatch: number; missing_2b: number; unmatched_2b: number };
 };
-type ResultRow = { source: ImportInvoice; name: string; status: InvoiceStatus; reason?: string; claim?: Claim; matched?: RegisterValues; matchedPos?: string; matchedHeads?: TaxHeads; itcIneligible: boolean };
+type ResultRow = { source: ImportInvoice; name: string; status: InvoiceStatus; reason?: string; claim?: Claim; matched?: RegisterValues; matchedPos?: string; matchedHeads?: TaxHeads; itcIneligible: boolean; supplierReply?: SupplierAnswer };
+
+function readSupplierReply(value: SupplierAnswer | undefined): SupplierAnswer | undefined {
+  if (value?.answer === "FILED" || value?.answer === "NOT_OURS") return { answer: value.answer, by: null };
+  if (value?.answer === "WILL_FILE" && typeof value.by === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.by)) {
+    return { answer: value.answer, by: value.by };
+  }
+}
 
 function readValues(record: RemoteMatch): RegisterValues | undefined {
   const taxablePaise = amountPaise(record?.taxable);
@@ -63,6 +71,7 @@ export function mapReconResponse(response: ReconResponse, plan: Pick<ReconPlan, 
     from.delete(key);
     if (counted && !source.kind) counts[remote.status]++;
     return { source, status: remote.status, name: source.name || names.get(gstinOf(source.gstin)) || source.gstin,
+      supplierReply: readSupplierReply(remote.supplier_reply),
       reason: typeof remote.reason === "string" ? remote.reason : undefined, claim: readClaim(remote.claim), itcIneligible: remote.itc_ineligible === true,
       matched: remote.matched ? readValues(remote.matched) : undefined, matchedPos: remote.matched?.pos,
       matchedHeads: remote.matched ? readHeads(remote.matched) : undefined };
@@ -99,6 +108,7 @@ export function mapReconResponse(response: ReconResponse, plan: Pick<ReconPlan, 
     const { source, name, status, matched } = row;
     return {
     id: source.row, vendor: name, vendorGstin: gstinOf(source.gstin), date: source.date ?? "", status, itcIneligible: !isChase(row) && (row.itcIneligible || waits(status)),      // not credit the supplier puts at risk
+    supplierReply: row.supplierReply,
     register: { invoiceNumber: source.invNo, taxablePaise: source.taxablePaise, taxPaise: source.taxPaise },
     gstr2b: matched ?? null, rule37: false, rcm: false, cashShortfall: false };
   }) }]);

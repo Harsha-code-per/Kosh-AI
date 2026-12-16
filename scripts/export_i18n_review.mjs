@@ -13,6 +13,8 @@ import { NOTICE_TEXT } from "../apps/ca-workbench-web/lib/noticeText.ts";
 import { CASH } from "../apps/ca-workbench-web/lib/cashText.ts";
 import { IMPORT_TEXT } from "../apps/ca-workbench-web/lib/importText.ts";
 import { WORKSPACE_TEXT } from "../apps/ca-workbench-web/lib/workspaceText.ts";
+import { EWB } from "../apps/ca-workbench-web/lib/ewbText.ts";
+import { SHARED_PAGE_TEXT } from "../apps/ca-workbench-web/lib/sharedPageText.ts";
 
 const languages = ["en", "hi", "kn"];
 const labels = (choices, lang) => choices.find(({ code }) => code === lang)?.label;
@@ -34,6 +36,8 @@ const catalogs = {
   "importText.ts": IMPORT_TEXT,
   "workspaceText.ts": WORKSPACE_TEXT,
   "auditText.ts": AUDIT_TEXT,
+  "ewbText.ts": EWB,
+  "sharedPageText.ts": SHARED_PAGE_TEXT,
 };
 
 // Owner formatters interpolate their arguments directly. Pass named markers to show the templates.
@@ -76,7 +80,7 @@ export const reviewTables = Object.entries(catalogs).map(([file, catalog]) => {
 
 const placeholders = value => (value.match(/\{[\w]+\}/g) ?? []).sort().join(", ");
 const expectedScripts = { hi: /[\p{Script=Devanagari}&&\p{Letter}]/v, kn: /[\p{Script=Kannada}&&\p{Letter}]/v };
-const productName = /^(?:Kosh AI|TaxSetu|Tally|TallyPrime)$/i;
+const commonName = /^(?:Kosh AI|TaxSetu|Tally|TallyPrime|CA)$/i;
 const numberOrUnit = /^(?:[+−-]?₹?\s*\p{Nd}+(?:[.,]\p{Nd}+)*\s*)?(?:%|×|₹|B|kB|KB|MB|GB|TB|ms|s|min|h|kg|g|km|m|cm|mm|INR)?$/u;
 
 export function mechanicalIssues(tables = reviewTables) {
@@ -95,7 +99,7 @@ export function mechanicalIssues(tables = reviewTables) {
           issues.push(`${location} has placeholder(s) ${placeholders(value) || "(none)"}, expected ${placeholders(row.en) || "(none)"}.`);
         }
         const text = value.trim();
-        if (!expectedScripts[lang].test(text) && !productName.test(text) && !numberOrUnit.test(text)) {
+        if (!expectedScripts[lang].test(text) && !commonName.test(text) && !numberOrUnit.test(text)) {
           issues.push(`${location} contains no ${lang === "hi" ? "Devanagari" : "Kannada"} letters.`);
         }
       }

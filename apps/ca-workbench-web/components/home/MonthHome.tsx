@@ -9,6 +9,7 @@ import { ACTION_LABEL, creditAtRisk, lakh, MONTH, nextStep, STAGE_LABEL, STAGES,
 import { heldBack } from "../../lib/gst/prefile";
 import { formatMoney } from "../../lib/money";
 import { byPriority } from "../../lib/priority";
+import { currentSession } from "../../lib/session";
 import { WORKBENCH } from "../../lib/workbenchText";
 import { ViewState } from "../app/ViewState";
 import "./month.css";
@@ -16,12 +17,21 @@ import "./month.css";
 const DONE: Record<Action, string> = { remind: "Reminded today", chase: "Suppliers reminded", send: "Sent for approval", resend: "Reminded again", open: "" };
 
 export function MonthHome({ initialClients }: { initialClients: Client[] }) {
-  return <ViewState><MonthContent initialClients={initialClients} /></ViewState>;
+  return <ViewState><ClientQueue initialClients={initialClients} /></ViewState>;
+}
+
+function ClientQueue({ initialClients }: { initialClients: Client[] }) {
+  const { lang } = useWorkbenchLanguage();
+  if (currentSession()?.user?.demo === true && initialClients.length) return <MonthContent initialClients={initialClients} />;
+  return <section className="panel empty" lang={lang}>
+    <h1>{WORKBENCH[lang].emptyClients}</h1>
+    <Link className="button-link primary" href="/import">{IMPORT_TEXT[lang].importTitle}</Link>
+  </section>;
 }
 
 /** The CA's home: where the month stands, what to do today, and every client's next step. Demo buttons change this screen only. */
 function MonthContent({ initialClients }: { initialClients: Client[] }) {
-  const { lang } = useWorkbenchLanguage(), t = WORKBENCH.en;
+  const { lang } = useWorkbenchLanguage();
   const [clients, setClients] = useState(initialClients);
   const [done, setDone] = useState<Record<string, string>>({});
   const [stage, setStage] = useState<Stage | null>(null), [only, setOnly] = useState<Set<string> | null>(null);
@@ -52,7 +62,6 @@ function MonthContent({ initialClients }: { initialClients: Client[] }) {
   }
   function pickStage(next: Stage | null) { setStage(current => current === next ? null : next); setOnly(null); setLimit(20); }
 
-  if (!clients.length) return <section className="panel empty"><h1>{t.emptyClients}</h1><Link className="button-link primary" href="/books">{t.openBooks}</Link></section>;
   const daysTo3b = 20 - MONTH.today;
   return <div className="month">
     {held && <section className="panel prefile-hold" role="alert" aria-labelledby="hold-title">

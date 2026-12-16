@@ -1,8 +1,11 @@
+import type { SupplierAnswer } from "./supplierReply.ts";
+
 export type InvoiceStatus = "EXACT" | "FUZZY" | "MISMATCH" | "MISSING_2B";
 export type RegisterValues = { invoiceNumber: string; taxablePaise: number; taxPaise: number };
 export type Invoice = {
   id: string; vendor: string; vendorGstin: string; date: string; status: InvoiceStatus;
   itcIneligible?: boolean;
+  supplierReply?: SupplierAnswer;
   register: RegisterValues; gstr2b: RegisterValues | null;
   rule37: boolean; rcm: boolean; cashShortfall: boolean;
 };

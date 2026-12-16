@@ -38,11 +38,25 @@ On 10 December 2026 an AI-assisted read of every row corrected these meaning err
 
 | key | English | Hindi | Kannada | Reviewer verdict (OK / change) | Suggested wording |
 | --- | --- | --- | --- | --- | --- |
+| bills | Your CA is waiting for {n} bills from you. Send a photo of each bill. | आपका CA आपसे {n} बिल का इंतज़ार कर रहा है। हर बिल की फ़ोटो भेजें। | ನಿಮ್ಮ CA ನಿಮ್ಮಿಂದ {n} ಬಿಲ್‌ಗಳಿಗಾಗಿ ಕಾಯುತ್ತಿದ್ದಾರೆ. ಪ್ರತಿ ಬಿಲ್‌ನ ಫೋಟೋ ಕಳುಹಿಸಿ. | | |
+| sales | Tax on your sales | आपकी बिक्री पर टैक्स | ನಿಮ್ಮ ಮಾರಾಟದ ಮೇಲಿನ ತೆರಿಗೆ | | |
+| credit | Minus credit from your supplier bills | घटाएँ: सप्लायर बिलों से क्रेडिट | ಕಳೆಯಿರಿ: ಪೂರೈಕೆದಾರರ ಬಿಲ್‌ಗಳ ಕ್ರೆಡಿಟ್ | | |
+| toPay | Tax to pay | भरने वाला टैक्स | ಪಾವತಿಸಬೇಕಾದ ತೆರಿಗೆ | | |
+| waiting | You could pay {a} less once your suppliers file or correct their bills. | सप्लायर अपने बिल भर दें या सुधार दें तो आपको {a} कम भरना पड़ सकता है। | ನಿಮ್ಮ ಪೂರೈಕೆದಾರರು ಬಿಲ್‌ಗಳನ್ನು ಸಲ್ಲಿಸಿದರೆ ಅಥವಾ ಸರಿಪಡಿಸಿದರೆ ನೀವು {a} ಕಡಿಮೆ ಪಾವತಿಸಬಹುದು. | | |
+| stepsTitle | Where your return is | आपका रिटर्न कहाँ है | ನಿಮ್ಮ ರಿಟರ್ನ್ ಎಲ್ಲಿದೆ | | |
+| steps.0 | Your bills | आपके बिल | ನಿಮ್ಮ ಬಿಲ್‌ಗಳು | | |
+| steps.1 | CA checks | CA जाँच | CA ಪರಿಶೀಲನೆ | | |
+| steps.2 | You approve | आपकी मंज़ूरी | ನಿಮ್ಮ ಅನುಮೋದನೆ | | |
+| steps.3 | Filed | भरा गया | ಸಲ್ಲಿಸಲಾಗಿದೆ | | |
+| suppliersTitle | Suppliers who have not filed yet | जिन सप्लायरों ने अभी रिटर्न नहीं भरा | ಇನ್ನೂ ರಿಟರ್ನ್ ಸಲ್ಲಿಸದ ಪೂರೈಕೆದಾರರು | | |
+| remind | Remind these suppliers | इन सप्लायरों को याद दिलाएँ | ಈ ಪೂರೈಕೆದಾರರಿಗೆ ನೆನಪಿಸಿ | | |
+| reminded | Reminder noted. Demo: no message was sent. | याद दिलाना दर्ज हुआ। डेमो: कोई संदेश नहीं भेजा गया। | ನೆನಪಿನೋಲೆ ದಾಖಲಾಗಿದೆ. ಡೆಮೋ: ಯಾವುದೇ ಸಂದೇಶ ಕಳುಹಿಸಿಲ್ಲ. | | |
+| supplierSees | See what your supplier sees | देखें सप्लायर को क्या दिखता है | ಪೂರೈಕೆದಾರರಿಗೆ ಏನು ಕಾಣುತ್ತದೆ ನೋಡಿ | | |
 | title | Your GST status | आपका GST हाल | ನಿಮ್ಮ GST ಸ್ಥಿತಿ | | |
 | due | Your GST return is due in {n} days ({d}). | आपका GST रिटर्न {n} दिन में भरना है ({d})। | ನಿಮ್ಮ GST ರಿಟರ್ನ್ ಅನ್ನು {n} ದಿನಗಳಲ್ಲಿ ಸಲ್ಲಿಸಬೇಕು ({d}). | | |
 | late | Your GST return was due on {d}, {n} days ago. Ask your CA to file it soon to limit the late fee. | आपका GST रिटर्न {d} को, यानी {n} दिन पहले भरना था। लेट फ़ीस कम रखने के लिए अपने CA से जल्दी भरवाएँ। | ನಿಮ್ಮ GST ರಿಟರ್ನ್ ಅನ್ನು {d} ರಂದು, ಅಂದರೆ {n} ದಿನಗಳ ಹಿಂದೆ ಸಲ್ಲಿಸಬೇಕಿತ್ತು. ವಿಳಂಬ ಶುಲ್ಕ ಕಡಿಮೆ ಮಾಡಲು ನಿಮ್ಮ CA ಅವರ ಮೂಲಕ ಬೇಗ ಸಲ್ಲಿಸಿ. | | |
 | ok | All good. There is nothing you need to do. | सब ठीक है। आपकी ओर से कुछ करना बाकी नहीं। | ಎಲ್ಲವೂ ಸರಿಯಾಗಿದೆ. ನೀವು ಏನೂ ಮಾಡಬೇಕಿಲ್ಲ. | | |
-| missing | {n} supplier bills are not in the government record. We have reminded the suppliers. Until they file, you may lose input credit. | {n} सप्लायर के बिल सरकारी रिकॉर्ड में नहीं दिख रहे। हमने सप्लायर को याद दिलाया है। जब तक वे रिटर्न नहीं भरते, आपका इनपुट क्रेडिट रुक सकता है। | {n} ಪೂರೈಕೆದಾರರ ಬಿಲ್‌ಗಳು ಸರ್ಕಾರದ ದಾಖಲೆಯಲ್ಲಿ ಕಾಣಿಸುತ್ತಿಲ್ಲ. ನಾವು ಪೂರೈಕೆದಾರರಿಗೆ ನೆನಪಿಸಿದ್ದೇವೆ. ಅವರು ರಿಟರ್ನ್ ಸಲ್ಲಿಸುವವರೆಗೆ ನಿಮ್ಮ ಇನ್‌ಪುಟ್ ಕ್ರೆಡಿಟ್ ತಡೆಯಾಗಬಹುದು. | | |
+| missing | {n} supplier bills are not in the government record. Until those suppliers file, you may lose input credit. | {n} सप्लायर के बिल सरकारी रिकॉर्ड में नहीं दिख रहे। जब तक वे रिटर्न नहीं भरते, आपका इनपुट क्रेडिट रुक सकता है। | {n} ಪೂರೈಕೆದಾರರ ಬಿಲ್‌ಗಳು ಸರ್ಕಾರದ ದಾಖಲೆಯಲ್ಲಿ ಕಾಣಿಸುತ್ತಿಲ್ಲ. ಅವರು ರಿಟರ್ನ್ ಸಲ್ಲಿಸುವವರೆಗೆ ನಿಮ್ಮ ಇನ್‌ಪುಟ್ ಕ್ರೆಡಿಟ್ ತಡೆಯಾಗಬಹುದು. | | |
 | mismatch | {n} bills have a different amount or number. Your CA will check them. | {n} बिलों में रकम या नंबर मेल नहीं खा रहा। आपका CA इन्हें जाँचेगा। | {n} ಬಿಲ್‌ಗಳಲ್ಲಿ ಮೊತ್ತ ಅಥವಾ ಸಂಖ್ಯೆ ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ. ನಿಮ್ಮ CA ಅವುಗಳನ್ನು ಪರಿಶೀಲಿಸುತ್ತಾರೆ. | | |
 | cash | Only {p}% of the tax can be paid from your cash ledger. Add money before the last date. | टैक्स का सिर्फ़ {p}% नकद खाते से चुकाया जा सकता है। आख़िरी तारीख़ से पहले खाते में पैसे जमा करें। | ತೆರಿಗೆಯ {p}% ಮಾತ್ರ ನಗದು ಖಾತೆಯಿಂದ ಪಾವತಿಸಲು ಸಾಧ್ಯ. ಕೊನೆಯ ದಿನಾಂಕದ ಮೊದಲು ಖಾತೆಗೆ ಹಣ ಹಾಕಿ. | | |
 | pay | Tax to pay this month: {a} | इस महीने भरने वाला टैक्स: {a} | ಈ ತಿಂಗಳು ಪಾವತಿಸಬೇಕಾದ ತೆರಿಗೆ: {a} | | |
@@ -182,9 +196,12 @@ On 10 December 2026 an AI-assisted read of every row corrected these meaning err
 | showPassword | Show password | पासवर्ड दिखाएँ | ಪಾಸ್‌ವರ್ಡ್ ತೋರಿಸಿ | | |
 | signingIn | Signing you in… | साइन इन हो रहा है… | ಸೈನ್ ಇನ್ ಆಗುತ್ತಿದೆ… | | |
 | signInFailed | Could not sign in. Please try again. | साइन इन नहीं हुआ। फिर कोशिश करें। | ಸೈನ್ ಇನ್ ಆಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. | | |
-| demoButton | Demo admin: sign in with one click | डेमो एडमिन: एक क्लिक में साइन इन | ಡೆಮೊ ಅಡ್ಮಿನ್: ಒಂದೇ ಕ್ಲಿಕ್‌ನಲ್ಲಿ ಸೈನ್ ಇನ್ | | |
-| demoHint | Evaluating Kosh AI? This fills in the demo administrator’s details and signs you in. No account is needed. | Kosh AI देख रहे हैं? डेमो की जानकारी भरकर साइन इन होगा। खाते की ज़रूरत नहीं है। | Kosh AI ನೋಡುತ್ತಿದ್ದೀರಾ? ಡೆಮೊ ವಿವರಗಳನ್ನು ತುಂಬಿ ಸೈನ್ ಇನ್ ಮಾಡುತ್ತದೆ. ಖಾತೆ ಬೇಕಿಲ್ಲ. | | |
-| demoChecking | Demo admin: checking the server… | डेमो: सर्वर जाँच रहे हैं… | ಡೆಮೊ: ಸರ್ವರ್ ಪರಿಶೀಲನೆ… | | |
+| demoCA | Continue as CA | सीए के रूप में आगे बढ़ें | ಸಿಎ ಆಗಿ ಮುಂದುವರಿಯಿರಿ | | |
+| demoCAHint | Every client's bills, 2B gaps and work waiting for the owner. | हर ग्राहक के बिल, 2B के अंतर और मालिक की मंज़ूरी के लिए रुका काम। | ಪ್ರತಿ ಗ್ರಾಹಕರ ಬಿಲ್‌ಗಳು, 2B ವ್ಯತ್ಯಾಸಗಳು ಮತ್ತು ಮಾಲೀಕರ ಅನುಮೋದನೆಗೆ ಕಾಯುತ್ತಿರುವ ಕೆಲಸ. | | |
+| demoOwner | Continue as business owner | व्यवसाय मालिक के रूप में आगे बढ़ें | ವ್ಯಾಪಾರ ಮಾಲೀಕರಾಗಿ ಮುಂದುವರಿಯಿರಿ | | |
+| demoOwnerHint | What is due, bills to approve and credit at risk, in your language. | क्या बकाया है, मंज़ूरी के लिए बिल और जोखिम वाला क्रेडिट, आपकी भाषा में। | ಬಾಕಿ ಇರುವುದು, ಅನುಮೋದನೆಗೆ ಬಿಲ್‌ಗಳು ಮತ್ತು ಅಪಾಯದಲ್ಲಿರುವ ಕ್ರೆಡಿಟ್, ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ. | | |
+| demoHint | Demo accounts. No sign-up needed. | डेमो खाते। साइन अप की ज़रूरत नहीं। | ಡೆಮೊ ಖಾತೆಗಳು. ಸೈನ್ ಅಪ್ ಬೇಕಿಲ್ಲ. | | |
+| demoChecking | Checking the demo accounts… | डेमो खाते जाँचे जा रहे हैं… | ಡೆಮೊ ಖಾತೆಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ… | | |
 | demoUnavailable | Could not reach the server to set up the demo sign-in. | डेमो के लिए सर्वर से संपर्क नहीं हुआ। | ಡೆಮೊಗಾಗಿ ಸರ್ವರ್ ಸಂಪರ್ಕ ಸಿಗಲಿಲ್ಲ. | | |
 | retry | Try again | फिर कोशिश करें | ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ | | |
 | demoOff | The one-click demo is switched off on this server. Use your username and password. | इस सर्वर पर डेमो बंद है। यूज़रनेम और पासवर्ड डालें। | ಈ ಸರ್ವರ್‌ನಲ್ಲಿ ಡೆಮೊ ಇಲ್ಲ. ಹೆಸರು ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ಬಳಸಿ. | | |
@@ -227,11 +244,41 @@ On 10 December 2026 an AI-assisted read of every row corrected these meaning err
 | alreadyMember | Already have access? | प्रवेश पहले से है? | ಈಗಾಗಲೇ ಪ್ರವೇಶವಿದೆಯೇ? | | |
 | emailSubject | Kosh AI access request | Kosh AI प्रवेश अनुरोध | Kosh AI ಪ್ರವೇಶ ವಿನಂತಿ | | |
 | consentSummary | I agree to be contacted about this access request. | इस प्रवेश अनुरोध के बारे में संपर्क करने की सहमति है। | ಈ ಪ್ರವೇಶ ವಿನಂತಿಯ ಬಗ್ಗೆ ಸಂಪರ್ಕಿಸಲು ಒಪ್ಪಿಗೆ ಇದೆ. | | |
+| mfaTitle | Enter your sign-in code | साइन-इन कोड डालें | ಸೈನ್-ಇನ್ ಕೋಡ್ ನಮೂದಿಸಿ | | |
+| mfaBody | Open your authenticator app and type the 6-digit code for Kosh AI. | अपना ऑथेंटिकेटर ऐप खोलें और Kosh AI का 6 अंकों का कोड लिखें। | ನಿಮ್ಮ ಆಥೆಂಟಿಕೇಟರ್ ಆ್ಯಪ್ ತೆರೆದು Kosh AI ನ 6 ಅಂಕಿಯ ಕೋಡ್ ಬರೆಯಿರಿ. | | |
+| mfaCode | 6-digit code | 6 अंकों का कोड | 6 ಅಂಕಿಯ ಕೋಡ್ | | |
+| mfaVerify | Verify and sign in | जाँचें और साइन इन करें | ಪರಿಶೀಲಿಸಿ ಸೈನ್ ಇನ್ ಮಾಡಿ | | |
+| mfaVerifying | Checking the code… | कोड जाँच रहे हैं… | ಕೋಡ್ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ… | | |
+| mfaUseRecovery | Lost your phone? Use a recovery code | फ़ोन खो गया? रिकवरी कोड डालें | ಫೋನ್ ಕಳೆದುಹೋಯಿತೇ? ರಿಕವರಿ ಕೋಡ್ ಬಳಸಿ | | |
+| mfaUseApp | Use the code from my app instead | ऐप वाला कोड डालें | ಆ್ಯಪ್‌ನ ಕೋಡ್ ಬಳಸಿ | | |
+| mfaRecovery | Recovery code | रिकवरी कोड | ರಿಕವರಿ ಕೋಡ್ | | |
+| mfaBack | Start again | फिर से शुरू करें | ಮತ್ತೆ ಆರಂಭಿಸಿ | | |
+| secTitle | Two-step sign-in | दो-चरण साइन इन | ಎರಡು ಹಂತದ ಸೈನ್ ಇನ್ | | |
+| secBody | After your password, Kosh AI also asks for a code from an authenticator app on your phone (Google Authenticator, Microsoft Authenticator or similar). | पासवर्ड के बाद Kosh AI आपके फ़ोन के ऑथेंटिकेटर ऐप (Google Authenticator, Microsoft Authenticator आदि) का कोड भी माँगता है। | ಪಾಸ್‌ವರ್ಡ್ ನಂತರ Kosh AI ನಿಮ್ಮ ಫೋನ್‌ನ ಆಥೆಂಟಿಕೇಟರ್ ಆ್ಯಪ್‌ನ (Google Authenticator, Microsoft Authenticator ಇತ್ಯಾದಿ) ಕೋಡ್ ಕೂಡ ಕೇಳುತ್ತದೆ. | | |
+| secOn | Two-step sign-in is on. | दो-चरण साइन इन चालू है। | ಎರಡು ಹಂತದ ಸೈನ್ ಇನ್ ಚಾಲೂ ಇದೆ. | | |
+| secOff | Two-step sign-in is off. | दो-चरण साइन इन बंद है। | ಎರಡು ಹಂತದ ಸೈನ್ ಇನ್ ಬಂದ್ ಆಗಿದೆ. | | |
+| secRequired | Your administrator requires two-step sign-in. Set it up to continue. | आपके एडमिन ने दो-चरण साइन इन ज़रूरी किया है। आगे बढ़ने के लिए इसे चालू करें। | ನಿಮ್ಮ ನಿರ್ವಾಹಕರು ಎರಡು ಹಂತದ ಸೈನ್ ಇನ್ ಕಡ್ಡಾಯ ಮಾಡಿದ್ದಾರೆ. ಮುಂದುವರಿಯಲು ಇದನ್ನು ಚಾಲೂ ಮಾಡಿ. | | |
+| secStart | Set up two-step sign-in | दो-चरण साइन इन चालू करें | ಎರಡು ಹಂತದ ಸೈನ್ ಇನ್ ಚಾಲೂ ಮಾಡಿ | | |
+| secKeyHelp | In your app, add an account and enter this setup key (or open the link on your phone): | ऐप में नया खाता जोड़ें और यह सेटअप कुंजी डालें (या फ़ोन पर लिंक खोलें): | ಆ್ಯಪ್‌ನಲ್ಲಿ ಹೊಸ ಖಾತೆ ಸೇರಿಸಿ ಈ ಸೆಟಪ್ ಕೀ ನಮೂದಿಸಿ (ಅಥವಾ ಫೋನ್‌ನಲ್ಲಿ ಲಿಂಕ್ ತೆರೆಯಿರಿ): | | |
+| secOpenApp | Open in authenticator app | ऑथेंटिकेटर ऐप में खोलें | ಆಥೆಂಟಿಕೇಟರ್ ಆ್ಯಪ್‌ನಲ್ಲಿ ತೆರೆಯಿರಿ | | |
+| secConfirmHelp | Then type the 6-digit code the app shows. | फिर ऐप में दिख रहा 6 अंकों का कोड लिखें। | ನಂತರ ಆ್ಯಪ್ ತೋರಿಸುವ 6 ಅಂಕಿಯ ಕೋಡ್ ಬರೆಯಿರಿ. | | |
+| secConfirm | Turn on | चालू करें | ಚಾಲೂ ಮಾಡಿ | | |
+| secCodesTitle | Save your recovery codes now | रिकवरी कोड अभी सँभालकर रखें | ರಿಕವರಿ ಕೋಡ್‌ಗಳನ್ನು ಈಗಲೇ ಉಳಿಸಿ | | |
+| secCodesBody | Each code works once if you lose your phone. They will not be shown again. Keep them somewhere safe, not on the same phone. | फ़ोन खोने पर हर कोड एक बार काम करेगा। ये दोबारा नहीं दिखेंगे। इन्हें उसी फ़ोन पर नहीं, किसी सुरक्षित जगह रखें। | ಫೋನ್ ಕಳೆದುಹೋದರೆ ಪ್ರತಿ ಕೋಡ್ ಒಮ್ಮೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ. ಇವು ಮತ್ತೆ ಕಾಣಿಸುವುದಿಲ್ಲ. ಅದೇ ಫೋನ್‌ನಲ್ಲಿ ಅಲ್ಲ, ಸುರಕ್ಷಿತ ಜಾಗದಲ್ಲಿ ಇಡಿ. | | |
+| secCopy | Copy codes | कोड कॉपी करें | ಕೋಡ್ ನಕಲಿಸಿ | | |
+| secCopied | Copied | कॉपी हो गया | ನಕಲಾಗಿದೆ | | |
+| secDone | I have saved them | मैंने सँभाल लिए | ನಾನು ಉಳಿಸಿದ್ದೇನೆ | | |
+| secDisableHelp | To turn it off, type a current code from your app. | बंद करने के लिए ऐप का मौजूदा कोड लिखें। | ಬಂದ್ ಮಾಡಲು ಆ್ಯಪ್‌ನ ಈಗಿನ ಕೋಡ್ ಬರೆಯಿರಿ. | | |
+| secDisable | Turn off | बंद करें | ಬಂದ್ ಮಾಡಿ | | |
+| secLeft | {n} recovery codes left. | {n} रिकवरी कोड बाकी हैं। | {n} ರಿಕವರಿ ಕೋಡ್‌ಗಳು ಉಳಿದಿವೆ. | | |
+| secDemo | Two-step sign-in is for personal accounts. The shared demo account cannot use it. | दो-चरण साइन इन निजी खातों के लिए है। साझा डेमो खाते में यह नहीं है। | ಎರಡು ಹಂತದ ಸೈನ್ ಇನ್ ವೈಯಕ್ತಿಕ ಖಾತೆಗಳಿಗೆ ಮಾತ್ರ. ಹಂಚಿದ ಡೆಮೊ ಖಾತೆಗೆ ಇಲ್ಲ. | | |
+| secUnavailable | Could not load your security settings. | सुरक्षा सेटिंग नहीं खुलीं। | ಸುರಕ್ಷತಾ ಸೆಟ್ಟಿಂಗ್ ತೆರೆಯಲಾಗಲಿಲ್ಲ. | | |
 
 ## `workbenchText.ts`
 
 | key | English | Hindi | Kannada | Reviewer verdict (OK / change) | Suggested wording |
 | --- | --- | --- | --- | --- | --- |
+| gstRuleUpdates | GST rule updates | GST नियमों में बदलाव | GST ನಿಯಮಗಳ ಬದಲಾವಣೆಗಳು | | |
 | generatedDemoClients | This client list uses generated demo data. | इस ग्राहक सूची में बनाए गए डेमो रिकॉर्ड हैं। | ಈ ಗ್ರಾಹಕರ ಪಟ್ಟಿಯಲ್ಲಿ ರಚಿಸಿದ ಡೆಮೊ ದಾಖಲೆಗಳಿವೆ. | | |
 | generatedDemoData | Generated demo data | बनाया गया डेमो डेटा | ರಚಿಸಿದ ಡೆಮೊ ಡೇಟಾ | | |
 | verifyWithServer | Verify with server | सर्वर से जाँचें | ಸರ್ವರ್ ಮೂಲಕ ಪರಿಶೀಲಿಸಿ | | |
@@ -271,6 +318,9 @@ On 10 December 2026 an AI-assisted read of every row corrected these meaning err
 | loanReadiness | Loan readiness | ऋण तैयारी | ಸಾಲ ಸಿದ್ಧತೆ | | |
 | schemes | Government schemes | सरकारी योजनाएँ | ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು | | |
 | filingGuide | Filing guide | रिटर्न भरने की गाइड | ರಿಟರ್ನ್ ಸಲ್ಲಿಕೆ ಮಾರ್ಗದರ್ಶಿ | | |
+| gstCredit | GST credit tracker | GST क्रेडिट हिसाब | GST ಕ್ರೆಡಿಟ್ ಲೆಕ್ಕ | | |
+| gstTrade | Import and export GST | आयात-निर्यात GST | ಆಮದು-ರಫ್ತು GST | | |
+| ewb | E-way bill | ई-वे बिल | ಇ-ವೇ ಬಿಲ್ | | |
 | deadlines | Deadlines | अंतिम तिथियाँ | ಕೊನೆಯ ದಿನಾಂಕಗಳು | | |
 | msmePayments | MSME payments | MSME भुगतान | MSME ಪಾವತಿಗಳು | | |
 | vendorRisk | Vendor risk | आपूर्तिकर्ता जोखिम | ಪೂರೈಕೆದಾರ ಅಪಾಯ | | |
@@ -290,12 +340,16 @@ On 10 December 2026 an AI-assisted read of every row corrected these meaning err
 | importData | Import data | डेटा आयात | ಡೇಟಾ ಆಮದು | | |
 | gstr2bMatch | GSTR-2B match | GSTR-2B मिलान | GSTR-2B ಹೊಂದಾಣಿಕೆ | | |
 | signOut | Sign out | साइन आउट | ಸೈನ್ ಔಟ್ | | |
+| installApp | Install app | ऐप इंस्टॉल करें | ಆ್ಯಪ್ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ | | |
+| deniedPage | That page belongs to the other role's view, so you are on your own home page. | वह पेज दूसरी भूमिका के लिए है, इसलिए आपको आपके होम पेज पर लाया गया है। | ಆ ಪುಟ ಇನ್ನೊಂದು ಪಾತ್ರಕ್ಕೆ ಸೇರಿದೆ, ಆದ್ದರಿಂದ ನಿಮ್ಮನ್ನು ನಿಮ್ಮ ಮುಖಪುಟಕ್ಕೆ ಕರೆತರಲಾಗಿದೆ. | | |
 | demoTag | demo | डेमो | ಡೆಮೊ | | |
 | noticeSandbox | Sandbox data. This console cannot file returns. | सैंडबॉक्स डेटा। यह कंसोल रिटर्न दाखिल नहीं कर सकता। | ಸ್ಯಾಂಡ್‌ಬಾಕ್ಸ್ ಡೇಟಾ. ಈ ಕನ್ಸೋಲ್ ರಿಟರ್ನ್ ಸಲ್ಲಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. | | |
 | noticeBooks | Nothing is filed or sent automatically. Choose when to save your books. | कुछ भी अपने-आप दाखिल या भेजा नहीं जाता। अपनी बही कब सहेजनी है, यह आप तय करें। | ಯಾವುದೂ ತಾನಾಗಿ ಸಲ್ಲಿಕೆಯಾಗುವುದಿಲ್ಲ ಅಥವಾ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ. ನಿಮ್ಮ ಲೆಕ್ಕಪುಸ್ತಕಗಳನ್ನು ಯಾವಾಗ ಉಳಿಸಬೇಕೆಂದು ನೀವು ಆರಿಸಿ. | | |
 | noticeTally | Nothing reaches your Tally until you approve it. Kosh AI cannot file returns. | आपकी मंज़ूरी के बिना कुछ भी आपके Tally तक नहीं पहुँचता। Kosh AI रिटर्न दाखिल नहीं कर सकता। | ನಿಮ್ಮ ಅನುಮೋದನೆ ಇಲ್ಲದೆ ಯಾವುದೂ ನಿಮ್ಮ Tally ಗೆ ತಲುಪುವುದಿಲ್ಲ. Kosh AI ರಿಟರ್ನ್ ಸಲ್ಲಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. | | |
 | brandNote | CA Workbench | सीए वर्कबेंच | ಸಿಎ ವರ್ಕ್‌ಬೆಂಚ್ | | |
+| brandNoteOwner | For your business | आपके व्यवसाय के लिए | ನಿಮ್ಮ ವ್ಯಾಪಾರಕ್ಕಾಗಿ | | |
 | client | Client record | ग्राहक रिकॉर्ड | ಗ್ರಾಹಕರ ದಾಖಲೆ | | |
+| security | Sign-in security | साइन-इन सुरक्षा | ಸೈನ್-ಇನ್ ಸುರಕ್ಷತೆ | | |
 | commands | Commands | कमांड | ಆದೇಶಗಳು | | |
 | commandTitle | Go to a workspace | कार्यस्थल खोलें | ಕಾರ್ಯಸ್ಥಳ ತೆರೆಯಿರಿ | | |
 | commandSearch | Search pages or clients | पन्ने या ग्राहक खोजें | ಪುಟ ಅಥವಾ ಗ್ರಾಹಕರನ್ನು ಹುಡುಕಿ | | |
@@ -307,6 +361,20 @@ On 10 December 2026 an AI-assisted read of every row corrected these meaning err
 | dataTable | View data table | आँकड़ों की तालिका देखें | ದತ್ತಾಂಶ ಕೋಷ್ಟಕ ನೋಡಿ | | |
 | item | Item | मद | ವಿಷಯ | | |
 | value | Value | मान | ಮೌಲ್ಯ | | |
+| chartReconStatus | Invoices by GSTR-2B match result | GSTR-2B मिलान के नतीजे के अनुसार बिल | GSTR-2B ಹೊಂದಾಣಿಕೆ ಫಲಿತಾಂಶದ ಪ್ರಕಾರ ಬಿಲ್‌ಗಳು | | |
+| chartTopRisk | Suppliers with the most tax credit at risk | सबसे ज़्यादा टैक्स क्रेडिट जोखिम वाले आपूर्तिकर्ता | ಹೆಚ್ಚು ತೆರಿಗೆ ಕ್ರೆಡಿಟ್ ಅಪಾಯದ ಪೂರೈಕೆದಾರರು | | |
+| chartTiers | Suppliers by risk tier | जोखिम स्तर के अनुसार आपूर्तिकर्ता | ಅಪಾಯ ಮಟ್ಟದ ಪ್ರಕಾರ ಪೂರೈಕೆದಾರರು | | |
+| chartMsmeStatus | Supplier invoices by payment status | भुगतान की स्थिति के अनुसार आपूर्तिकर्ता बिल | ಪಾವತಿ ಸ್ಥಿತಿಯ ಪ್ರಕಾರ ಪೂರೈಕೆದಾರರ ಬಿಲ್‌ಗಳು | | |
+| chartMsmeRisk | Deduction at risk by supplier | आपूर्तिकर्ता के अनुसार जोखिम में कटौती | ಪೂರೈಕೆದಾರರ ಪ್ರಕಾರ ಅಪಾಯದಲ್ಲಿರುವ ಕಡಿತ | | |
+| chartDeadlines | Client filings due, next six months | अगले छह महीनों में ग्राहकों की देय फाइलिंग | ಮುಂದಿನ ಆರು ತಿಂಗಳಲ್ಲಿ ಗ್ರಾಹಕರ ಬಾಕಿ ಫೈಲಿಂಗ್ | | |
+| chartDiscount | Where the invoice value goes | इनवॉइस का मूल्य कहाँ जाता है | ಇನ್‌ವಾಯ್ಸ್ ಮೌಲ್ಯ ಎಲ್ಲಿಗೆ ಹೋಗುತ್ತದೆ | | |
+| chartAudit | Recorded actions by type | प्रकार के अनुसार दर्ज कार्य | ಪ್ರಕಾರದ ಪ್ರಕಾರ ದಾಖಲಾದ ಕ್ರಿಯೆಗಳು | | |
+| chartLoan | Loan readiness score | लोन तैयारी स्कोर | ಸಾಲ ಸಿದ್ಧತೆ ಅಂಕ | | |
+| unitRupees | ₹ | ₹ | ₹ | | |
+| unitSuppliers | Suppliers | आपूर्तिकर्ता | ಪೂರೈಕೆದಾರರು | | |
+| unitFilings | Client filings | ग्राहक फाइलिंग | ಗ್ರಾಹಕ ಫೈಲಿಂಗ್ | | |
+| unitEvents | Entries | प्रविष्टियाँ | ನಮೂದುಗಳು | | |
+| unitPoints | Points | अंक | ಅಂಕಗಳು | | |
 | loading | Preparing your workspace | कार्यस्थल तैयार हो रहा है | ಕಾರ್ಯಸ್ಥಳ ಸಿದ್ಧವಾಗುತ್ತಿದೆ | | |
 | error | This view could not be prepared. Your records have not changed. | यह नज़ारा तैयार नहीं हुआ। आपके रिकॉर्ड नहीं बदले हैं। | ಈ ನೋಟವನ್ನು ಸಿದ್ಧಪಡಿಸಲಾಗಲಿಲ್ಲ. ನಿಮ್ಮ ದಾಖಲೆಗಳು ಬದಲಾಗಿಲ್ಲ. | | |
 | retry | Try again | फिर कोशिश करें | ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ | | |
@@ -335,7 +403,7 @@ On 10 December 2026 an AI-assisted read of every row corrected these meaning err
 | ownerEyebrow | FOR THE SHOP OWNER | दुकान मालिक के लिए | ಅಂಗಡಿ ಮಾಲೀಕರಿಗಾಗಿ | | |
 | language | Language | भाषा | ಭಾಷೆ | | |
 | business | Demo business | डेमो व्यवसाय | ಡೆಮೋ ವ್ಯಾಪಾರ | | |
-| emptyOwner | No business is available to explain yet. | अभी समझाने के लिए कोई व्यवसाय नहीं है। | ವಿವರಿಸಲು ಇನ್ನೂ ವ್ಯಾಪಾರ ಲಭ್ಯವಿಲ್ಲ. | | |
+| emptyOwner | Your workspace does not have a GST summary yet. | आपके कार्यक्षेत्र में अभी GST का सारांश नहीं है। | ನಿಮ್ಮ ಕಾರ್ಯಕ್ಷೇತ್ರದಲ್ಲಿ ಇನ್ನೂ GST ಸಾರಾಂಶ ಲಭ್ಯವಿಲ್ಲ. | | |
 | speechError | Reading aloud stopped. Try again or read the card. | पढ़ना रुक गया। फिर कोशिश करें या कार्ड पढ़ें। | ಓದುವುದು ನಿಂತಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಕಾರ್ಡ್ ಓದಿ. | | |
 | speechUnavailable | Reading aloud needs a phone or browser that supports speech. The text is the same. | सुनने के लिए बोलने की सुविधा वाला फ़ोन या ब्राउज़र चाहिए। लिखी बात वही है। | ಕೇಳಲು ಮಾತಿನ ಸೌಲಭ್ಯವಿರುವ ಫೋನ್ ಅಥವಾ ಬ್ರೌಸರ್ ಬೇಕು. ಪಠ್ಯ ಅದೇ ಆಗಿದೆ. | | |
 | ownerNote | Hindi and Kannada wording is a first draft pending review by a native speaker. Sandbox data. | हिंदी और कन्नड़ का मसौदा मूल वक्ता की समीक्षा की प्रतीक्षा में है। सैंडबॉक्स डेटा। | ಹಿಂದಿ ಮತ್ತು ಕನ್ನಡದ ಮೊದಲ ಕರಡು ಮೂಲಭಾಷಿಕರ ಪರಿಶೀಲನೆಗಾಗಿ ಕಾಯುತ್ತಿದೆ. ಸ್ಯಾಂಡ್‌ಬಾಕ್ಸ್ ದತ್ತಾಂಶ. | | |
@@ -402,6 +470,7 @@ On 10 December 2026 an AI-assisted read of every row corrected these meaning err
 | labels.missing\_2b | Invoices missing in 2B | 2B में गायब बिल | 2B ನಲ್ಲಿ ಕಾಣದ ಬಿಲ್‌ಗಳು | | |
 | labels.eligible\_itc | Eligible ITC | योग्य ITC | ಅರ್ಹ ITC | | |
 | labels.deferred\_itc | Deferred ITC | रुका हुआ ITC | ಮುಂದೂಡಿದ ITC | | |
+| labels.ineligible\_itc | Ineligible ITC | अपात्र ITC | ಅನರ್ಹ ITC | | |
 | labels.visible\_clients | Visible clients | दिख रहे ग्राहक | ಕಾಣಿಸುವ ಗ್ರಾಹಕರು | | |
 | labels.ready\_clients | Clients ready to file | रिटर्न भरने के लिए तैयार ग्राहक | ರಿಟರ್ನ್ ಸಲ್ಲಿಸಲು ಸಿದ್ಧವಿರುವ ಗ್ರಾಹಕರು | | |
 | labels.trial\_balance | Trial balance balanced | ट्रायल बैलेंस का मिलान | ಟ್ರಯಲ್ ಬ್ಯಾಲೆನ್ಸ್ ಹೊಂದಾಣಿಕೆ | | |
@@ -432,7 +501,8 @@ On 10 December 2026 an AI-assisted read of every row corrected these meaning err
 | monthly | Monthly | मासिक | ಮಾಸಿಕ | | |
 | form | Form | फ़ॉर्म | ನಮೂನೆ | | |
 | allForms | All forms | सभी फ़ॉर्म | ಎಲ್ಲ ನಮೂನೆಗಳು | | |
-| advanceTax | Advance tax | अग्रिम कर | ಮುಂಗಡ ತೆರಿಗೆ | | |
+| advanceTax | Advance tax (Income Tax) | अग्रिम कर (आयकर) | ಮುಂಗಡ ತೆರಿಗೆ (ಆದಾಯ ತೆರಿಗೆ) | | |
+| tds | TDS (Income Tax) | TDS (आयकर) | TDS (ಆದಾಯ ತೆರಿಗೆ) | | |
 | agenda | Deadline agenda | अंतिम तारीखों की सूची | ಗಡುವುಗಳ ಪಟ್ಟಿ | | |
 | week | Due this week | इस सप्ताह देय | ಈ ವಾರದ ಗಡುವು | | |
 | overdue | Overdue | समय सीमा पार | ಗಡುವು ಮೀರಿದೆ | | |
@@ -560,6 +630,9 @@ On 10 December 2026 an AI-assisted read of every row corrected these meaning err
 | FUZZY | Near match | करीबी मिलान | ಸುಮಾರು ಹೊಂದಿಕೆ | | |
 | MISMATCH | Mismatch | बेमेल | ಹೊಂದಿಕೆಯಾಗಿಲ್ಲ | | |
 | MISSING\_2B | Missing in 2B | 2B में गायब | 2B ಯಲ್ಲಿ ಕಾಣೆಯಾಗಿದೆ | | |
+| supplierFiled | Supplier says they filed it. The 2B match still needs checking. | आपूर्तिकर्ता का कहना है कि बिल दाखिल हो गया है। 2B का मिलान अभी जाँचना है। | ಬಿಲ್ ಸಲ್ಲಿಸಲಾಗಿದೆ ಎಂದು ಪೂರೈಕೆದಾರರು ಹೇಳಿದ್ದಾರೆ. 2B ಹೊಂದಾಣಿಕೆಯನ್ನು ಇನ್ನೂ ಪರಿಶೀಲಿಸಬೇಕು. | | |
+| supplierWillFile | Supplier says they will file or correct it by {date}. | आपूर्तिकर्ता का कहना है कि वे {date} तक बिल दाखिल करेंगे या सुधारेंगे। | ಪೂರೈಕೆದಾರರು {date} ರೊಳಗೆ ಬಿಲ್ ಸಲ್ಲಿಸುವುದಾಗಿ ಅಥವಾ ಸರಿಪಡಿಸುವುದಾಗಿ ತಿಳಿಸಿದ್ದಾರೆ. | | |
+| supplierDisputed | Supplier says this invoice is not theirs. | आपूर्तिकर्ता का कहना है कि यह उनका बिल नहीं है। | ಈ ಬಿಲ್ ತಮ್ಮದಲ್ಲ ಎಂದು ಪೂರೈಕೆದಾರರು ಹೇಳಿದ್ದಾರೆ. | | |
 | actions | Actions | कार्रवाई | ಕ್ರಮಗಳು | | |
 | chase | Chase | याद दिलाएँ | ನೆನಪಿಸಿ | | |
 | details | Affected clients and invoices | प्रभावित ग्राहक और बिल | ಬಾಧಿತ ಗ್ರಾಹಕರು ಮತ್ತು ಬಿಲ್‌ಗಳು | | |
@@ -714,7 +787,7 @@ On 10 December 2026 an AI-assisted read of every row corrected these meaning err
 | acceptance | Invoice or acceptance date | इनवॉइस या स्वीकृति की तारीख | ಇನ್‌ವಾಯ್ಸ್ ಅಥವಾ ಸ್ವೀಕೃತಿ ದಿನಾಂಕ | | |
 | creditDays | Written credit days (0 if none) | लिखित उधार अवधि के दिन (न हो तो 0) | ಲಿಖಿತ ಸಾಲದ ಅವಧಿಯ ದಿನಗಳು (ಇಲ್ಲದಿದ್ದರೆ 0) | | |
 | micro | Eligible micro/small supplier | पात्र सूक्ष्म/लघु आपूर्तिकर्ता | ಅರ್ಹ ಸೂಕ್ಷ್ಮ/ಸಣ್ಣ ಪೂರೈಕೆದಾರ | | |
-| legalDate | Section 43B(h) due date | धारा 43B(h) की देय तारीख | ಸೆಕ್ಷನ್ 43B(h) ಗಡುವು | | |
+| legalDate | Income Tax Act 43B(h) due date | आयकर अधिनियम धारा 43B(h) की देय तारीख | ಆದಾಯ ತೆರಿಗೆ ಕಾಯ್ದೆ ಸೆಕ್ಷನ್ 43B(h) ಗಡುವು | | |
 | addReceipt | Add receivable | प्राप्ति जोड़ें | ಬರಬೇಕಾದ ಮೊತ್ತ ಸೇರಿಸಿ | | |
 | addBill | Add supplier bill | आपूर्तिकर्ता बिल जोड़ें | ಪೂರೈಕೆದಾರರ ಬಿಲ್ ಸೇರಿಸಿ | | |
 | remove | Remove | हटाएँ | ತೆಗೆದುಹಾಕಿ | | |
@@ -729,7 +802,7 @@ On 10 December 2026 an AI-assisted read of every row corrected these meaning err
 | gap | Remaining gap to buffer | नकदी भंडार तक बाकी कमी | ಮೀಸಲು ತಲುಪಲು ಉಳಿದ ಕೊರತೆ | | |
 | raised | Cash raised | जुटाई गई नकदी | ಸಂಗ್ರಹಿಸಿದ ನಗದು | | |
 | cost | Total cost | कुल लागत | ಒಟ್ಟು ವೆಚ್ಚ | | |
-| risk | Projected late MSME payments · Section 43B(h) | अनुमानित विलंबित MSME भुगतान · धारा 43B(h) | ವಿಳಂಬವಾಗಬಹುದಾದ MSME ಪಾವತಿಗಳು · ಸೆಕ್ಷನ್ 43B(h) | | |
+| risk | Projected late MSME payments · Income Tax Act 43B(h) | अनुमानित विलंबित MSME भुगतान · आयकर अधिनियम धारा 43B(h) | ವಿಳಂಬವಾಗಬಹುದಾದ MSME ಪಾವತಿಗಳು · ಆದಾಯ ತೆರಿಗೆ ಕಾಯ್ದೆ ಸೆಕ್ಷನ್ 43B(h) | | |
 | noLate | No late payments projected | किसी भुगतान में देरी का अनुमान नहीं | ವಿಳಂಬ ಪಾವತಿಯ ಅಂದಾಜಿಲ್ಲ | | |
 | unpaid | Unpaid by forecast end | पूर्वानुमान के अंत तक बकाया | ಮುನ್ಸೂಚನೆಯ ಅಂತ್ಯಕ್ಕೆ ಬಾಕಿ | | |
 | paid | Projected payment | अनुमानित भुगतान | ನಿರೀಕ್ಷಿತ ಪಾವತಿ | | |
@@ -799,6 +872,51 @@ On 10 December 2026 an AI-assisted read of every row corrected these meaning err
 | sgst | SGST / UTGST | SGST / UTGST (राज्य जीएसटी) | SGST / UTGST (ರಾಜ್ಯ ಜಿಎಸ್‌ಟಿ) | | |
 | igst | IGST | IGST (एकीकृत जीएसटी) | IGST (ಸಂಯೋಜಿತ ಜಿಎಸ್‌ಟಿ) | | |
 | totalTax | Total tax | कुल कर | ಒಟ್ಟು ತೆರಿಗೆ | | |
+| hsn | HSN / SAC | HSN / SAC कोड | HSN / SAC ಕೋಡ್ | | |
+| ledger | Ledger or description | लेजर या विवरण | ಲೆಡ್ಜರ್ ಅಥವಾ ವಿವರಣೆ | | |
+| reverseCharge | Reverse charge (yes / no) | रिवर्स चार्ज (yes / no) | ರಿವರ್ಸ್ ಚಾರ್ಜ್ (yes / no) | | |
+| itcEligible | ITC eligible (yes / no) | ITC पात्र (yes / no) | ITC ಅರ್ಹ (yes / no) | | |
+| claimTitle | What you can claim | आप क्या क्लेम कर सकते हैं | ನೀವು ಏನು ಕ್ಲೇಮ್ ಮಾಡಬಹುದು | | |
+| claimGroup | Credit | क्रेडिट | ಕ್ರೆಡಿಟ್ | | |
+| notInRegister | Not in your register, so not counted. If the bill is yours, add it and match again. | यह आपके रजिस्टर में नहीं है, इसलिए नहीं गिना गया। बिल आपका है तो उसे जोड़कर फिर मिलान करें। | ಇದು ನಿಮ್ಮ ರಿಜಿಸ್ಟರ್‌ನಲ್ಲಿ ಇಲ್ಲ, ಆದ್ದರಿಂದ ಲೆಕ್ಕಕ್ಕೆ ತೆಗೆದುಕೊಂಡಿಲ್ಲ. ಬಿಲ್ ನಿಮ್ಮದಾದರೆ ಅದನ್ನು ಸೇರಿಸಿ ಮತ್ತೆ ಹೋಲಿಸಿ. | | |
+| carriedTitle | Bills from earlier months | पिछले महीनों के बिल | ಹಿಂದಿನ ತಿಂಗಳ ಬಿಲ್‌ಗಳು | | |
+| carriedHelp | These bills were missing from an earlier month's GSTR-2B. They were checked again in this one. | ये बिल किसी पिछले महीने की GSTR-2B में नहीं थे। इन्हें इस महीने की फ़ाइल में फिर जाँचा गया। | ಈ ಬಿಲ್‌ಗಳು ಹಿಂದಿನ ತಿಂಗಳ GSTR-2B ಯಲ್ಲಿ ಇರಲಿಲ್ಲ. ಈ ತಿಂಗಳ ಫೈಲ್‌ನಲ್ಲಿ ಮತ್ತೆ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. | | |
+| carriedNote | {n} bills that were missing from an earlier GSTR-2B will be checked again in this one. | पिछली GSTR-2B में न मिले {n} बिल इस बार फिर जाँचे जाएँगे। | ಹಿಂದಿನ GSTR-2B ಯಲ್ಲಿ ಇಲ್ಲದ {n} ಬಿಲ್‌ಗಳನ್ನು ಈ ಬಾರಿ ಮತ್ತೆ ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ. | | |
+| split\_eligible | Claim now | अभी क्लेम करें | ಈಗ ಕ್ಲೇಮ್ ಮಾಡಿ | | |
+| why\_eligible | Matches GSTR-2B, after credit notes. | GSTR-2B से मेल खाता है, क्रेडिट नोट घटाने के बाद। | GSTR-2B ಗೆ ಹೊಂದುತ್ತದೆ, ಕ್ರೆಡಿಟ್ ನೋಟ್ ಕಳೆದ ನಂತರ. | | |
+| split\_late | Arrived late, claim now | देर से आया, अभी क्लेम करें | ತಡವಾಗಿ ಬಂದಿದೆ, ಈಗ ಕ್ಲೇಮ್ ಮಾಡಿ | | |
+| why\_late | Part of the amount above. Missing from an earlier month's GSTR-2B, reported now. | ऊपर की रकम का हिस्सा। पिछले महीने की GSTR-2B में नहीं था, अब दिखा है। | ಮೇಲಿನ ಮೊತ್ತದ ಭಾಗ. ಹಿಂದಿನ ತಿಂಗಳ GSTR-2B ಯಲ್ಲಿ ಇರಲಿಲ್ಲ, ಈಗ ಬಂದಿದೆ. | | |
+| split\_deferred | Wait for the supplier | आपूर्तिकर्ता का इंतज़ार करें | ಪೂರೈಕೆದಾರರಿಗಾಗಿ ಕಾಯಿರಿ | | |
+| why\_deferred | Missing from GSTR-2B, or the figures differ. | GSTR-2B में नहीं है, या रकम अलग है। | GSTR-2B ಯಲ್ಲಿ ಇಲ್ಲ, ಅಥವಾ ಮೊತ್ತ ಬೇರೆಯಾಗಿದೆ. | | |
+| split\_blocked | Blocked | रोका गया क्रेडिट | ತಡೆಹಿಡಿದ ಕ್ರೆಡಿಟ್ | | |
+| why\_blocked | Section 17(5), or your register says it cannot be claimed. Treat the tax as a cost. | धारा 17(5), या आपके रजिस्टर के अनुसार क्लेम नहीं हो सकता। इस कर को खर्च मानें। | ಸೆಕ್ಷನ್ 17(5), ಅಥವಾ ನಿಮ್ಮ ರಿಜಿಸ್ಟರ್ ಪ್ರಕಾರ ಕ್ಲೇಮ್ ಮಾಡಲಾಗದು. ಈ ತೆರಿಗೆಯನ್ನು ವೆಚ್ಚವೆಂದು ಪರಿಗಣಿಸಿ. | | |
+| split\_unavailable | Not available | उपलब्ध नहीं | ಲಭ್ಯವಿಲ್ಲ | | |
+| why\_unavailable | GSTR-2B marks this credit as not available. | GSTR-2B में यह क्रेडिट उपलब्ध नहीं बताया गया है। | GSTR-2B ಈ ಕ್ರೆಡಿಟ್ ಲಭ್ಯವಿಲ್ಲ ಎಂದು ಗುರುತಿಸಿದೆ. | | |
+| split\_rcmPayable | Reverse charge to pay | रिवर्स चार्ज का देय कर | ಪಾವತಿಸಬೇಕಾದ ರಿವರ್ಸ್ ಚಾರ್ಜ್ | | |
+| why\_rcmPayable | You owe this tax, not the supplier. Pay it in cash with your return. | यह कर आपूर्तिकर्ता नहीं, आप देंगे। इसे रिटर्न के साथ नकद भरें। | ಈ ತೆರಿಗೆಯನ್ನು ಪೂರೈಕೆದಾರರಲ್ಲ, ನೀವು ಪಾವತಿಸಬೇಕು. ರಿಟರ್ನ್ ಜೊತೆಗೆ ನಗದಾಗಿ ಪಾವತಿಸಿ. | | |
+| split\_rcmCredit | Reverse charge credit | रिवर्स चार्ज का क्रेडिट | ರಿವರ್ಸ್ ಚಾರ್ಜ್ ಕ್ರೆಡಿಟ್ | | |
+| why\_rcmCredit | Claim this in the same return, once the tax above is paid. | ऊपर का कर भरने के बाद इसे उसी रिटर्न में क्लेम करें। | ಮೇಲಿನ ತೆರಿಗೆ ಪಾವತಿಸಿದ ನಂತರ ಅದೇ ರಿಟರ್ನ್‌ನಲ್ಲಿ ಕ್ಲೇಮ್ ಮಾಡಿ. | | |
+| claim\_LATE | The supplier reported it now. Claim it this month. | आपूर्तिकर्ता ने इसे अब दिखाया है। इसी महीने क्लेम करें। | ಪೂರೈಕೆದಾರರು ಇದನ್ನು ಈಗ ತೋರಿಸಿದ್ದಾರೆ. ಈ ತಿಂಗಳೇ ಕ್ಲೇಮ್ ಮಾಡಿ. | | |
+| claim\_BLOCKED\_17\_5 | Blocked credit under section 17(5) | धारा 17(5) के तहत रोका गया क्रेडिट | ಸೆಕ್ಷನ್ 17(5) ಅಡಿಯಲ್ಲಿ ತಡೆಹಿಡಿದ ಕ್ರೆಡಿಟ್ | | |
+| claim\_REGISTER\_SAYS\_NO | Your register says this credit cannot be claimed | आपके रजिस्टर के अनुसार यह क्रेडिट क्लेम नहीं हो सकता | ನಿಮ್ಮ ರಿಜಿಸ್ಟರ್ ಪ್ರಕಾರ ಈ ಕ್ರೆಡಿಟ್ ಕ್ಲೇಮ್ ಮಾಡಲಾಗದು | | |
+| claim\_TIME\_LIMIT | GSTR-2B: not available, the time limit has passed | GSTR-2B: उपलब्ध नहीं, समय सीमा निकल चुकी है | GSTR-2B: ಲಭ್ಯವಿಲ್ಲ, ಕಾಲಮಿತಿ ಮುಗಿದಿದೆ | | |
+| claim\_OTHER\_STATE | GSTR-2B: not available, the place of supply is in another state | GSTR-2B: उपलब्ध नहीं, आपूर्ति का स्थान दूसरे राज्य में है | GSTR-2B: ಲಭ್ಯವಿಲ್ಲ, ಪೂರೈಕೆ ಸ್ಥಳ ಬೇರೆ ರಾಜ್ಯದಲ್ಲಿದೆ | | |
+| claim\_NOT\_AVAILABLE | GSTR-2B: marked not available | GSTR-2B: उपलब्ध नहीं बताया गया | GSTR-2B: ಲಭ್ಯವಿಲ್ಲ ಎಂದು ಗುರುತಿಸಿದೆ | | |
+| claim\_REVERSE\_CHARGE | Reverse charge: pay the tax in cash, then claim it in the same return | रिवर्स चार्ज: कर नकद भरें, फिर उसी रिटर्न में क्लेम करें | ರಿವರ್ಸ್ ಚಾರ್ಜ್: ತೆರಿಗೆಯನ್ನು ನಗದಾಗಿ ಪಾವತಿಸಿ, ನಂತರ ಅದೇ ರಿಟರ್ನ್‌ನಲ್ಲಿ ಕ್ಲೇಮ್ ಮಾಡಿ | | |
+| notesTitle | Notes and amendments | नोट और संशोधन | ನೋಟ್‌ಗಳು ಮತ್ತು ತಿದ್ದುಪಡಿಗಳು | | |
+| notesHelp | Credit notes in GSTR-2B reduce your credit. Debit notes add to it once they match. An amended invoice replaces the original before matching. | GSTR-2B के क्रेडिट नोट आपका क्रेडिट घटाते हैं। डेबिट नोट मिलान होने पर क्रेडिट बढ़ाते हैं। संशोधित बिल मिलान से पहले मूल बिल की जगह ले लेता है। | GSTR-2B ಯ ಕ್ರೆಡಿಟ್ ನೋಟ್‌ಗಳು ನಿಮ್ಮ ಕ್ರೆಡಿಟ್ ಕಡಿಮೆ ಮಾಡುತ್ತವೆ. ಡೆಬಿಟ್ ನೋಟ್‌ಗಳು ಹೊಂದಿಕೆಯಾದ ನಂತರ ಕ್ರೆಡಿಟ್ ಹೆಚ್ಚಿಸುತ್ತವೆ. ತಿದ್ದಿದ ಬಿಲ್ ಹೋಲಿಕೆಗೆ ಮೊದಲು ಮೂಲ ಬಿಲ್‌ನ ಸ್ಥಾನ ಪಡೆಯುತ್ತದೆ. | | |
+| noteType | Note type | नोट का प्रकार | ನೋಟ್ ಪ್ರಕಾರ | | |
+| noteNumber | Number | संख्या | ಸಂಖ್ಯೆ | | |
+| noteEffect | Effect on credit | क्रेडिट पर असर | ಕ್ರೆಡಿಟ್ ಮೇಲಿನ ಪರಿಣಾಮ | | |
+| note\_C | Credit note | क्रेडिट नोट | ಕ್ರೆಡಿಟ್ ನೋಟ್ | | |
+| note\_D | Debit note | डेबिट नोट | ಡೆಬಿಟ್ ನೋಟ್ | | |
+| note\_AMEND | Amendment | संशोधन | ತಿದ್ದುಪಡಿ | | |
+| afterCreditNotes | Includes credit notes | क्रेडिट नोट शामिल | ಕ್ರೆಡಿಟ್ ನೋಟ್ ಸೇರಿ | | |
+| downloadNotes | Download notes CSV | नोट की CSV डाउनलोड करें | ನೋಟ್‌ಗಳ CSV ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ | | |
+| creditOnly2b | The supplier reported this credit note but it is not in your register. It is already deducted. | आपूर्तिकर्ता ने यह क्रेडिट नोट दिखाया है, पर यह आपके रजिस्टर में नहीं है। इसे पहले ही घटा दिया गया है। | ಪೂರೈಕೆದಾರರು ಈ ಕ್ರೆಡಿಟ್ ನೋಟ್ ತೋರಿಸಿದ್ದಾರೆ, ಆದರೆ ಅದು ನಿಮ್ಮ ರಿಜಿಸ್ಟರ್‌ನಲ್ಲಿ ಇಲ್ಲ. ಅದನ್ನು ಈಗಾಗಲೇ ಕಳೆಯಲಾಗಿದೆ. | | |
+| debitOnly2b | In GSTR-2B but not in your register, so it is not counted. | यह GSTR-2B में है पर आपके रजिस्टर में नहीं, इसलिए इसे नहीं गिना गया। | ಇದು GSTR-2B ಯಲ್ಲಿದೆ, ಆದರೆ ನಿಮ್ಮ ರಿಜಿಸ್ಟರ್‌ನಲ್ಲಿ ಇಲ್ಲ. ಆದ್ದರಿಂದ ಲೆಕ್ಕಕ್ಕೆ ತೆಗೆದುಕೊಂಡಿಲ್ಲ. | | |
+| amendReplaced | Replaces {number}. The corrected record was used for matching. | {number} की जगह लेता है। मिलान में सुधारा हुआ रिकॉर्ड इस्तेमाल हुआ। | {number} ಸ್ಥಾನ ಪಡೆಯುತ್ತದೆ. ಹೋಲಿಕೆಗೆ ಸರಿಪಡಿಸಿದ ದಾಖಲೆಯನ್ನು ಬಳಸಲಾಗಿದೆ. | | |
+| amendEarlier | Amends {number}, which is not in this month's GSTR-2B. If you already claimed it, only the difference can change your credit. | {number} का संशोधन, जो इस महीने की GSTR-2B में नहीं है। अगर आपने उसका क्रेडिट पहले ले लिया है, तो केवल अंतर से आपका क्रेडिट बदलेगा। | {number} ರ ತಿದ್ದುಪಡಿ. ಮೂಲ ಬಿಲ್ ಈ ತಿಂಗಳ GSTR-2B ಯಲ್ಲಿ ಇಲ್ಲ. ಅದರ ಕ್ರೆಡಿಟ್ ಈಗಾಗಲೇ ಪಡೆದಿದ್ದರೆ, ವ್ಯತ್ಯಾಸ ಮಾತ್ರ ನಿಮ್ಮ ಕ್ರೆಡಿಟ್ ಬದಲಿಸುತ್ತದೆ. | | |
 | pos | Place of supply | आपूर्ति का स्थान | ಪೂರೈಕೆ ಸ್ಥಳ | | |
 | run | Run reconciliation | मिलान चलाएँ | ಹೊಂದಾಣಿಕೆ ಪ್ರಾರಂಭಿಸಿ | | |
 | signIn | Sign in to reconcile. You can use the demo button on the sign-in page. | मिलान के लिए साइन इन करें। साइन-इन पेज का डेमो बटन भी इस्तेमाल कर सकते हैं। | ಹೊಂದಾಣಿಕೆಗಾಗಿ ಸೈನ್ ಇನ್ ಮಾಡಿ. ಸೈನ್-ಇನ್ ಪುಟದ ಡೆಮೊ ಬಟನ್ ಬಳಸಬಹುದು. | | |
@@ -840,6 +958,7 @@ On 10 December 2026 an AI-assisted read of every row corrected these meaning err
 | only2b | Only in GSTR-2B | केवल GSTR-2B में | GSTR-2B ಯಲ್ಲಿ ಮಾತ್ರ | | |
 | eligible | ITC eligible | पात्र ITC | ಅರ್ಹ ITC | | |
 | deferred | ITC deferred | स्थगित ITC | ಮುಂದೂಡಿದ ITC | | |
+| ineligible | Ineligible ITC | अपात्र ITC | ಅನರ್ಹ ITC | | |
 | memoryOnly | These results are held in memory and will be lost on refresh. | नतीजे मेमोरी में हैं और रिफ़्रेश पर मिट जाएँगे। | ಫಲಿತಾಂಶಗಳು ಮೆಮೊರಿಯಲ್ಲಿವೆ ಮತ್ತು ರಿಫ್ರೆಶ್ ಮಾಡಿದರೆ ಕಳೆದುಹೋಗುತ್ತವೆ. | | |
 | itcNote | The match totals come from the reconciliation API. Review invoices marked ITC not available separately before claiming credit. | मिलान के कुल API से आते हैं। क्रेडिट लेने से पहले ITC उपलब्ध नहीं वाले बिल अलग से जाँचें। | ಹೊಂದಾಣಿಕೆಯ ಒಟ್ಟುಗಳು API ಯಿಂದ ಬರುತ್ತವೆ. ಕ್ರೆಡಿಟ್ ಪಡೆಯುವ ಮೊದಲು ITC ಲಭ್ಯವಿಲ್ಲದ ಬಿಲ್‌ಗಳನ್ನು ಪ್ರತ್ಯೇಕವಾಗಿ ಪರಿಶೀಲಿಸಿ. | | |
 | askPrivacy | If you ask Kosh about this run, it receives the totals and top supplier shown here. | इस मिलान के बारे में Kosh से पूछने पर उसे यहाँ दिखाए गए कुल और शीर्ष आपूर्तिकर्ता की जानकारी मिलेगी। | ಈ ಫಲಿತಾಂಶದ ಬಗ್ಗೆ Kosh ಅನ್ನು ಕೇಳಿದರೆ, ಇಲ್ಲಿನ ಒಟ್ಟುಗಳು ಮತ್ತು ಅಗ್ರ ಪೂರೈಕೆದಾರರ ಮಾಹಿತಿ ಅದಕ್ಕೆ ಸಿಗುತ್ತದೆ. | | |
@@ -925,3 +1044,102 @@ On 10 December 2026 an AI-assisted read of every row corrected these meaning err
 | noMatch | No events match your filters. | इन फ़िल्टर से कोई इवेंट नहीं मिला। | ಈ ಫಿಲ್ಟರ್‌ಗಳಿಗೆ ಯಾವುದೇ ಘಟನೆ ಹೊಂದಿಕೆಯಾಗಿಲ್ಲ. | | |
 | more | Show more | और दिखाएँ | ಇನ್ನಷ್ಟು ತೋರಿಸಿ | | |
 | signInLink | Sign in | साइन इन करें | ಸೈನ್ ಇನ್ | | |
+
+## `ewbText.ts`
+
+| key | English | Hindi | Kannada | Reviewer verdict (OK / change) | Suggested wording |
+| --- | --- | --- | --- | --- | --- |
+| consignment | Check one consignment | एक खेप की जाँच करें | ಒಂದು ಸರಕು ಸಾಗಣೆಯನ್ನು ಪರಿಶೀಲಿಸಿ | | |
+| simulation | Simulated generation only. Nothing is sent to any government system. | यह केवल अभ्यास के लिए है। किसी सरकारी सिस्टम को कुछ भी नहीं भेजा जाता। | ಇದು ಅಭ್ಯಾಸಕ್ಕಾಗಿ ಮಾತ್ರ. ಯಾವುದೇ ಸರ್ಕಾರಿ ವ್ಯವಸ್ಥೆಗೆ ಏನನ್ನೂ ಕಳುಹಿಸುವುದಿಲ್ಲ. | | |
+| saleBill | Use the sale bill for the GSTIN and total value, and the transport details for the distance and vehicle number. | बिक्री बिल से GSTIN और कुल मूल्य लें। दूरी और वाहन नंबर के लिए परिवहन की जानकारी देखें। | ಮಾರಾಟದ ಬಿಲ್‌ನಿಂದ GSTIN ಮತ್ತು ಒಟ್ಟು ಮೌಲ್ಯವನ್ನು ತೆಗೆದುಕೊಳ್ಳಿ. ದೂರ ಮತ್ತು ವಾಹನ ಸಂಖ್ಯೆಗೆ ಸಾಗಣೆ ವಿವರಗಳನ್ನು ನೋಡಿ. | | |
+| value | Total consignment value (₹) | खेप का कुल मूल्य (₹) | ಸರಕಿನ ಒಟ್ಟು ಮೌಲ್ಯ (₹) | | |
+| movement | Movement | माल की आवाजाही | ಸಾಗಣೆ | | |
+| interstate | Between states | दो राज्यों के बीच | ರಾಜ್ಯಗಳ ನಡುವೆ | | |
+| intrastate | Within one state | एक ही राज्य के भीतर | ಒಂದೇ ರಾಜ್ಯದೊಳಗೆ | | |
+| interstateCheck | The interstate value threshold is ₹50,000. | दो राज्यों के बीच माल भेजने के लिए मूल्य की सीमा ₹50,000 है। | ರಾಜ್ಯಗಳ ನಡುವಿನ ಸಾಗಣೆಗೆ ಮೌಲ್ಯದ ಮಿತಿ ₹50,000. | | |
+| stateCheck | For movement within one state, this result uses the default ₹50,000 threshold. Check the state's own threshold before dispatch. | राज्य के भीतर आवाजाही के लिए यह जाँच ₹50,000 की सामान्य सीमा पर आधारित है। माल भेजने से पहले राज्य की अपनी सीमा जाँचें। | ರಾಜ್ಯದೊಳಗಿನ ಸಾಗಣೆಗೆ ಈ ಪರಿಶೀಲನೆಯು ಸಾಮಾನ್ಯವಾದ ₹50,000 ಮಿತಿಯನ್ನು ಬಳಸುತ್ತದೆ. ಸರಕು ಕಳುಹಿಸುವ ಮೊದಲು ರಾಜ್ಯದ ಸ್ವಂತ ಮಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ. | | |
+| check | Check if needed | ज़रूरत की जाँच करें | ಬಿಲ್ ಬೇಕೇ ಎಂದು ಪರಿಶೀಲಿಸಿ | | |
+| required | An e-way bill is needed under this value check. | इस मूल्य की जाँच के अनुसार ई-वे बिल चाहिए। | ಈ ಮೌಲ್ಯದ ಪರಿಶೀಲನೆಯ ಪ್ರಕಾರ ಇ-ವೇ ಬಿಲ್ ಬೇಕು. | | |
+| notRequired | The value does not trigger an e-way bill under this check. | इस जाँच के अनुसार खेप के मूल्य पर ई-वे बिल की ज़रूरत नहीं है। | ಈ ಪರಿಶೀಲನೆಯ ಪ್ರಕಾರ ಸರಕಿನ ಮೌಲ್ಯಕ್ಕೆ ಇ-ವೇ ಬಿಲ್ ಬೇಕಾಗಿಲ್ಲ. | | |
+| gstin | Supplier GSTIN | आपूर्तिकर्ता का GSTIN | ಪೂರೈಕೆದಾರರ GSTIN | | |
+| vehicle | Vehicle number | वाहन नंबर | ವಾಹನ ಸಂಖ್ಯೆ | | |
+| distance | Distance (km) | दूरी (किमी) | ದೂರ (ಕಿ.ಮೀ.) | | |
+| generate | Generate simulated draft | अभ्यास का मसौदा बनाएँ | ಅಭ್ಯಾಸದ ಕರಡು ರಚಿಸಿ | | |
+| staged | Simulated draft ready | अभ्यास का मसौदा तैयार है | ಅಭ್ಯಾಸದ ಕರಡು ಸಿದ್ಧವಾಗಿದೆ | | |
+| validUntil | Simulated validity ends (India time) | अभ्यास में वैधता समाप्ति (भारतीय समय) | ಅಭ್ಯಾಸದಲ್ಲಿ ಮಾನ್ಯತೆ ಮುಗಿಯುವ ಸಮಯ (ಭಾರತೀಯ ಸಮಯ) | | |
+| draftWarning | This is a simulated draft. It contains no government e-way bill number. | यह अभ्यास का मसौदा है। इसमें कोई सरकारी ई-वे बिल नंबर नहीं है। | ಇದು ಅಭ್ಯಾಸದ ಕರಡು. ಇದರಲ್ಲಿ ಸರ್ಕಾರಿ ಇ-ವೇ ಬಿಲ್ ಸಂಖ್ಯೆ ಇಲ್ಲ. | | |
+| driverPhone | Driver’s WhatsApp number | ड्राइवर का WhatsApp नंबर | ಚಾಲಕರ WhatsApp ಸಂಖ್ಯೆ | | |
+| driverLanguage | Driver’s language | ड्राइवर की भाषा | ಚಾಲಕರ ಭಾಷೆ | | |
+| openWhatsApp | Open WhatsApp | WhatsApp खोलें | WhatsApp ತೆರೆಯಿರಿ | | |
+| shareNote | Review and send the message in WhatsApp. The workbench does not save the number. The driver needs no workbench login. | WhatsApp में संदेश की जाँच करें और भेजें। वर्कबेंच नंबर सेव नहीं करता। ड्राइवर को वर्कबेंच में लॉग इन करने की ज़रूरत नहीं है। | WhatsApp ನಲ್ಲಿ ಸಂದೇಶವನ್ನು ಪರಿಶೀಲಿಸಿ ಕಳುಹಿಸಿ. ವರ್ಕ್‌ಬೆಂಚ್ ಸಂಖ್ಯೆಯನ್ನು ಉಳಿಸುವುದಿಲ್ಲ. ಚಾಲಕರು ವರ್ಕ್‌ಬೆಂಚ್‌ಗೆ ಲಾಗಿನ್ ಮಾಡುವ ಅಗತ್ಯವಿಲ್ಲ. | | |
+| invalidPhone | Enter a 10-digit Indian mobile number or an international number with + and country code. | 10 अंकों का भारतीय मोबाइल नंबर डालें या + और देश कोड के साथ अंतरराष्ट्रीय नंबर डालें। | 10 ಅಂಕೆಯ ಭಾರತೀಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನು ಅಥವಾ + ಮತ್ತು ದೇಶದ ಕೋಡ್‌ನೊಂದಿಗೆ ಅಂತರರಾಷ್ಟ್ರೀಯ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ. | | |
+| ifHeld | If the consignment is held, say: | अगर माल रोका जाए, तो कहें: | ಸರಕನ್ನು ತಡೆದರೆ ಹೀಗೆ ಹೇಳಿ: | | |
+| held | Goods held? Prepare a MOV-07 reply | माल रोका गया है? MOV-07 का जवाब तैयार करें | ಸರಕು ತಡೆದಿದ್ದಾರೆಯೇ? MOV-07 ಉತ್ತರ ಸಿದ್ಧಪಡಿಸಿ | | |
+| defect | Issue raised by the officer | अधिकारी ने कौन सी समस्या बताई? | ಅಧಿಕಾರಿಯು ತಿಳಿಸಿದ ಸಮಸ್ಯೆ | | |
+| VEHICLE\_TYPO | Vehicle number typo | वाहन नंबर लिखने में गलती | ವಾಹನ ಸಂಖ್ಯೆ ನಮೂದಿಸುವಲ್ಲಿ ತಪ್ಪು | | |
+| PIN\_ERROR\_VALID\_ADDRESS | PIN code error with correct address | पता सही है, पिन कोड गलत है | ವಿಳಾಸ ಸರಿ, ಪಿನ್ ಕೋಡ್ ತಪ್ಪಾಗಿದೆ | | |
+| HSN\_DIGITS\_SAME\_RATE | HSN digits wrong, tax rate correct | HSN के अंक गलत हैं, कर दर सही है | HSN ಅಂಕೆಗಳು ತಪ್ಪಾಗಿವೆ, ತೆರಿಗೆ ದರ ಸರಿಯಾಗಿದೆ | | |
+| EXPIRED\_VALIDITY | E-way bill expired | ई-वे बिल की वैधता खत्म हुई | ಇ-ವೇ ಬಿಲ್‌ನ ಮಾನ್ಯತೆ ಮುಗಿದಿದೆ | | |
+| OTHER | Other issue | अन्य समस्या | ಇತರ ಸಮಸ್ಯೆ | | |
+| declared | Vehicle number on the e-way bill | ई-वे बिल पर दर्ज वाहन नंबर | ಇ-ವೇ ಬಿಲ್‌ನಲ್ಲಿ ನಮೂದಿಸಿದ ವಾಹನ ಸಂಖ್ಯೆ | | |
+| actual | Actual vehicle number | वाहन का असली नंबर | ವಾಹನದ ನಿಜವಾದ ಸಂಖ್ಯೆ | | |
+| invoice | I have a valid tax invoice for these goods | मेरे पास इस माल का वैध कर चालान है | ಈ ಸರಕಿಗೆ ನನ್ನ ಬಳಿ ಮಾನ್ಯ ತೆರಿಗೆ ಇನ್‌ವಾಯ್ಸ್ ಇದೆ | | |
+| tax | Tax payable on the goods (₹) | माल पर देय कर (₹) | ಸರಕಿನ ಮೇಲೆ ಪಾವತಿಸಬೇಕಾದ ತೆರಿಗೆ (₹) | | |
+| defend | Prepare reply | जवाब तैयार करें | ಉತ್ತರ ಸಿದ್ಧಪಡಿಸಿ | | |
+| show | Show the matching tax invoice and actual e-way bill if available, along with any evidence of the issue. | उपलब्ध होने पर संबंधित कर चालान, असली ई-वे बिल और समस्या से जुड़े सबूत दिखाएँ। | ಲಭ್ಯವಿದ್ದರೆ ಸಂಬಂಧಿತ ತೆರಿಗೆ ಇನ್‌ವಾಯ್ಸ್, ಅಸಲಿ ಇ-ವೇ ಬಿಲ್ ಮತ್ತು ಸಮಸ್ಯೆಗೆ ಸಂಬಂಧಿಸಿದ ಪುರಾವೆಗಳನ್ನು ತೋರಿಸಿ. | | |
+| sayRelief | Please consider the documented error under CBIC Circular 64/38/2018-GST. | कृपया दर्ज त्रुटि पर CBIC परिपत्र 64/38/2018-GST के तहत विचार करें। | ದಾಖಲಿಸಿದ ತಪ್ಪನ್ನು CBIC ಸುತ್ತೋಲೆ 64/38/2018-GST ಅಡಿಯಲ್ಲಿ ಪರಿಗಣಿಸಿ. | | |
+| sayReview | Please record the issue in the notice and allow me to respond with the available documents. | कृपया समस्या को नोटिस में दर्ज करें और मुझे उपलब्ध दस्तावेज़ों के साथ जवाब देने दें। | ದಯವಿಟ್ಟು ಸಮಸ್ಯೆಯನ್ನು ನೋಟಿಸ್‌ನಲ್ಲಿ ದಾಖಲಿಸಿ ಮತ್ತು ಲಭ್ಯ ದಾಖಲೆಗಳೊಂದಿಗೆ ಉತ್ತರಿಸಲು ಅವಕಾಶ ನೀಡಿ. | | |
+| estimate | Estimated penalty | अनुमानित जुर्माना | ಅಂದಾಜು ದಂಡ | | |
+| draft | MOV-07 draft (English) | MOV-07 जवाब का मसौदा (अंग्रेज़ी) | MOV-07 ಉತ್ತರದ ಕರಡು (ಇಂಗ್ಲಿಷ್) | | |
+| working | Checking… | जाँच हो रही है… | ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ… | | |
+| invalid | Check the details entered, including the GSTIN if supplied, and try again. | भरी गई जानकारी और GSTIN, यदि भरा है, जाँचकर फिर कोशिश करें। | ನಮೂದಿಸಿದ ವಿವರಗಳನ್ನು ಮತ್ತು GSTIN ಇದ್ದರೆ ಅದನ್ನೂ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. | | |
+| signIn | Sign in again to continue. | आगे बढ़ने के लिए फिर साइन इन करें। | ಮುಂದುವರಿಯಲು ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಿ. | | |
+| unavailable | The e-way bill service is unavailable. Try again. | ई-वे बिल सेवा उपलब्ध नहीं है। फिर कोशिश करें। | ಇ-ವೇ ಬಿಲ್ ಸೇವೆ ಲಭ್ಯವಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. | | |
+
+## `sharedPageText.ts`
+
+| key | English | Hindi | Kannada | Reviewer verdict (OK / change) | Suggested wording |
+| --- | --- | --- | --- | --- | --- |
+| loading | Loading… | लोड हो रहा है… | ಲೋಡ್ ಆಗುತ್ತಿದೆ… | | |
+| failed | Could not load the records. | रिकॉर्ड लोड नहीं हो सके। | ದಾಖಲೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ. | | |
+| retry | Refresh | फिर से लोड करें | ಮತ್ತೆ ಲೋಡ್ ಮಾಡಿ | | |
+| scope | This view covers the signed-in workspace. Firm-wide client linking is pending. | यह दृश्य मौजूदा कार्यक्षेत्र तक सीमित है। फर्म के ग्राहकों को जोड़ने की सुविधा अभी उपलब्ध नहीं है। | ಈ ನೋಟವು ಪ್ರಸ್ತುತ ಕಾರ್ಯಕ್ಷೇತ್ರಕ್ಕೆ ಸೀಮಿತವಾಗಿದೆ. ಸಂಸ್ಥೆಯ ಗ್ರಾಹಕರನ್ನು ಲಿಂಕ್ ಮಾಡುವ ಸೌಲಭ್ಯ ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ. | | |
+| calendar | My GST due dates | मेरी GST की नियत तारीखें | ನನ್ನ GST ಗಡುವುಗಳು | | |
+| registration | GST registration | GST पंजीकरण | GST ನೋಂದಣಿ | | |
+| calendarNote | Standard dates for your saved GST registrations. Check the GST portal for extensions and filing status. | आपके सहेजे गए GST पंजीकरणों की सामान्य तारीखें। बदली हुई तारीखें और रिटर्न की स्थिति GST पोर्टल पर देखें। | ನಿಮ್ಮ ಉಳಿಸಿದ GST ನೋಂದಣಿಗಳ ಸಾಮಾನ್ಯ ಗಡುವುಗಳು. ವಿಸ್ತರಣೆಗಳು ಮತ್ತು ಸಲ್ಲಿಕೆಯ ಸ್ಥಿತಿಗೆ GST ಪೋರ್ಟಲ್ ನೋಡಿ. | | |
+| noRegistrations | There are no saved GST registrations in this workspace. | इस कार्यक्षेत्र में कोई GST पंजीकरण सहेजा नहीं गया है। | ಈ ಕಾರ್ಯಕ್ಷೇತ್ರದಲ್ಲಿ ಯಾವುದೇ GST ನೋಂದಣಿ ಉಳಿಸಲಾಗಿಲ್ಲ. | | |
+| notices | My GST notices | मेरे GST नोटिस | ನನ್ನ GST ನೋಟಿಸ್‌ಗಳು | | |
+| noNotices | Your CA has not shared any tracked notices yet. | आपके CA ने अभी कोई दर्ज नोटिस साझा नहीं किया है। | ನಿಮ್ಮ CA ಇನ್ನೂ ಯಾವುದೇ ದಾಖಲಿಸಿದ ನೋಟಿಸ್ ಹಂಚಿಕೊಂಡಿಲ್ಲ. | | |
+| caProgress | What your CA is doing | आपके CA की कार्रवाई | ನಿಮ್ಮ CA ಮಾಡುತ್ತಿರುವ ಕೆಲಸ | | |
+| progress.tracked | Notice recorded. No further update has been shared. | नोटिस दर्ज है। आगे की जानकारी अभी साझा नहीं हुई है। | ನೋಟಿಸ್ ದಾಖಲಿಸಲಾಗಿದೆ. ಮುಂದಿನ ಮಾಹಿತಿ ಇನ್ನೂ ಹಂಚಿಕೆಯಾಗಿಲ್ಲ. | | |
+| progress.reviewing | Your CA is reviewing the notice. | आपके CA नोटिस की समीक्षा कर रहे हैं। | ನಿಮ್ಮ CA ನೋಟಿಸ್ ಪರಿಶೀಲಿಸುತ್ತಿದ್ದಾರೆ. | | |
+| progress.drafting | Your CA is preparing a reply. | आपके CA जवाब तैयार कर रहे हैं। | ನಿಮ್ಮ CA ಉತ್ತರವನ್ನು ಸಿದ್ಧಪಡಿಸುತ್ತಿದ್ದಾರೆ. | | |
+| progress.replied | Your CA has reported that the reply was sent. | आपके CA ने बताया है कि जवाब भेज दिया गया है। | ಉತ್ತರವನ್ನು ಕಳುಹಿಸಲಾಗಿದೆ ಎಂದು ನಿಮ್ಮ CA ತಿಳಿಸಿದ್ದಾರೆ. | | |
+| ownerBills | Bills waiting for you | आपकी मंज़ूरी के लिए बिल | ನಿಮ್ಮ ಒಪ್ಪಿಗೆಗೆ ಕಾಯುತ್ತಿರುವ ಬಿಲ್‌ಗಳು | | |
+| ownerBillsLead | Your CA sends book entries here. Nothing reaches your Tally until you approve it. | आपके CA बही की एंट्री यहाँ भेजते हैं। आपकी मंज़ूरी के बिना कुछ भी आपके Tally में नहीं जाता। | ನಿಮ್ಮ CA ಲೆಕ್ಕದ ನಮೂದುಗಳನ್ನು ಇಲ್ಲಿ ಕಳುಹಿಸುತ್ತಾರೆ. ನೀವು ಒಪ್ಪುವವರೆಗೆ ಏನೂ ನಿಮ್ಮ Tally ಗೆ ಹೋಗುವುದಿಲ್ಲ. | | |
+| ownerBillsPhoto | Have a bill in hand? Approve it from a photo | हाथ में बिल है? फ़ोटो से मंज़ूरी दें | ಕೈಯಲ್ಲಿ ಬಿಲ್ ಇದೆಯೇ? ಫೋಟೋದಿಂದ ಒಪ್ಪಿಗೆ ನೀಡಿ | | |
+| tally | Tally approvals | Tally की मंज़ूरियाँ | Tally ಅನುಮೋದನೆಗಳು | | |
+| noBatches | There are no staged batches for your business. | आपके व्यवसाय के लिए कोई बैच तैयार नहीं है। | ನಿಮ್ಮ ವ್ಯವಹಾರಕ್ಕೆ ಯಾವುದೇ ಬ್ಯಾಚ್ ಸಿದ್ಧವಾಗಿಲ್ಲ. | | |
+| hash | Content hash | सामग्री का हैश | ವಿಷಯದ ಹ್ಯಾಶ್ | | |
+| approve | Approve | मंज़ूर करें | ಅನುಮೋದಿಸಿ | | |
+| reject | Reject | अस्वीकार करें | ತಿರಸ್ಕರಿಸಿ | | |
+| decisionFailed | Could not save your decision. Refresh and try again. | आपका निर्णय सहेजा नहीं जा सका। फिर से लोड करके कोशिश करें। | ನಿಮ್ಮ ನಿರ್ಧಾರವನ್ನು ಉಳಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಲೋಡ್ ಮಾಡಿ ಪ್ರಯತ್ನಿಸಿ. | | |
+| setup | Tally setup | Tally सेटअप | Tally ಸೆಟಪ್ | | |
+| entries | Book entries | खाते की प्रविष्टियाँ | ಲೆಕ್ಕದ ನಮೂದುಗಳು | | |
+| batch.PENDING\_APPROVAL | Awaiting your decision | आपके निर्णय का इंतज़ार है | ನಿಮ್ಮ ನಿರ್ಧಾರಕ್ಕಾಗಿ ಕಾಯುತ್ತಿದೆ | | |
+| batch.APPROVED | Approved | मंज़ूर | ಅನುಮೋದಿಸಲಾಗಿದೆ | | |
+| batch.POSTED | Posted to Tally | Tally में दर्ज | Tally ಗೆ ದಾಖಲಿಸಲಾಗಿದೆ | | |
+| batch.FAILED | Posting failed | दर्ज नहीं हो सका | ದಾಖಲಿಸಲು ವಿಫಲವಾಗಿದೆ | | |
+| batch.REJECTED | Rejected | अस्वीकृत | ತಿರಸ್ಕರಿಸಲಾಗಿದೆ | | |
+| audit | My business activity | मेरे व्यवसाय की गतिविधि | ನನ್ನ ವ್ಯವಹಾರದ ಚಟುವಟಿಕೆ | | |
+| activity | Workspace activity | कार्यक्षेत्र की गतिविधि | ಕಾರ್ಯಕ್ಷೇತ್ರದ ಚಟುವಟಿಕೆ | | |
+| noActivity | There is no recorded activity yet. | अभी कोई गतिविधि दर्ज नहीं है। | ಇನ್ನೂ ಯಾವುದೇ ಚಟುವಟಿಕೆ ದಾಖಲಾಗಿಲ್ಲ. | | |
+| actor.OWNER | Owner | मालिक | ಮಾಲೀಕರು | | |
+| actor.CA | CA | CA | CA | | |
+| actor.CLERK | Clerk | लिपिक | ಗುಮಾಸ್ತ | | |
+| actor.EMPLOYEE | Employee | कर्मचारी | ಉದ್ಯೋಗಿ | | |
+| actor.ADMIN | Administrator | प्रशासक | ನಿರ್ವಾಹಕರು | | |
+| actor.AGENT | Assistant | सहायक | ಸಹಾಯಕ | | |
+| actor.BRIDGE | Tally bridge | Tally ब्रिज | Tally ಬ್ರಿಡ್ಜ್ | | |
+| actor.SUPPLIER | Supplier | आपूर्तिकर्ता | ಪೂರೈಕೆದಾರ | | |
+| actor.CA\_OR\_OWNER | CA or owner | CA या मालिक | CA ಅಥವಾ ಮಾಲೀಕರು | | |

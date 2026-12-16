@@ -3,7 +3,8 @@ import type { Lang } from "./ownerText.ts";
 /** The supplier's side of a reminder: one signed link, one invoice, one answer. No login. The API refuses a changed or expired link. */
 export type Answer = "FILED" | "WILL_FILE" | "NOT_OURS";
 export type ReplyInvoice = { supplier_gstin: string; invoice_no: string; invoice_date: string; taxable: string; tax: string; period: string; buyer_name: string };
-export type ReplyView = ReplyInvoice & { answer: { answer: Answer; by: string | null } | null };
+export type SupplierAnswer = { answer: Answer; by: string | null };
+export type ReplyView = ReplyInvoice & { answer: SupplierAnswer | null };
 export type ReplyError = "expired" | "invalid" | "tooMany" | "date" | "unavailable";
 
 const errorOf = (status: number): ReplyError => status === 410 ? "expired" : status === 404 ? "invalid" : status === 429 ? "tooMany" : status === 422 ? "date" : "unavailable";

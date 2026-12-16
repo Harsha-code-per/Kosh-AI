@@ -19,8 +19,26 @@ import "./owner/owner-home.css";
 /** The shop owner's page: big type, one idea per card, three languages, spoken aloud on request. The tax is shown as a sum they can follow, not a chart to decode. */
 export function OwnerView() {
   const { lang, setLang } = useWorkbenchLanguage();
-  return <ViewState lang={lang}><OwnerContent lang={lang} setLang={setLang} /></ViewState>;
+  return <ViewState lang={lang}><OwnerWorkspace lang={lang} setLang={setLang} /></ViewState>;
 }
+
+function OwnerWorkspace({ lang, setLang }: { lang: Lang; setLang: (lang: Lang) => void }) {
+  if (currentSession()?.user?.demo === true) return <OwnerContent lang={lang} setLang={setLang} />;
+  const t = WORKBENCH[lang];
+  return <section className="owner" lang={lang}>
+    <h1>{ownerTitle(lang)}</h1>
+    <div className="owner-card">
+      <p>{t.emptyOwner}</p>
+      <nav className="owner-workspace-links" aria-label={ownerTitle(lang)}>
+        <Link className="button-link primary" href="/tally/approvals">{t.approvals}</Link>
+        <Link className="button-link" href="/owner/approve">{OWNER_APPROVAL[lang].openApprove}</Link>
+        <Link className="button-link" href="/compliance/calendar">{t.deadlines}</Link>
+        <Link className="button-link" href="/compliance/notices">{t.notices}</Link>
+      </nav>
+    </div>
+  </section>;
+}
+
 function OwnerContent({ lang, setLang }: { lang: Lang; setLang: (lang: Lang) => void }) {
   const t = WORKBENCH[lang], utterance = useRef<SpeechSynthesisUtterance | null>(null);
   const [today] = useState(() => new Date(`${DEMO_DAY}T00:00:00`)), [reminded, setReminded] = useState(false);
@@ -41,7 +59,6 @@ function OwnerContent({ lang, setLang }: { lang: Lang; setLang: (lang: Lang) => 
       setSpeaking(id); window.speechSynthesis.speak(u);
     } catch { setSpeaking(""); setFailed({ id, text }); }
   }
-  if (!c) return <section className="owner panel empty" lang={lang}><h1>{ownerTitle(lang)}</h1><p>{t.emptyOwner}</p><Link className="button-link primary" href="/clients">{t.clients}</Link></section>;
   const cards = ownerCards(c, lang, today), o = OWNER[lang], approveText = OWNER_APPROVAL[lang];
   const card = (id: string) => cards.find(k => k.id === id), tax = ownerTax(c), step = ownerStep(c);
   const listenButton = (id: string, text: string) => canSpeak && <button type="button" className="owner-listen" aria-pressed={speaking === id} onClick={() => listen(id, text)}>{LISTEN[lang][speaking === id ? 1 : 0]}</button>;
@@ -56,7 +73,7 @@ function OwnerContent({ lang, setLang }: { lang: Lang; setLang: (lang: Lang) => 
   const suppliers = Object.entries(c.invoices.filter(i => i.status === "MISSING_2B").reduce<Record<string, number>>((all, i) => ({ ...all, [i.vendor]: (all[i.vendor] ?? 0) + i.register.taxPaise }), {}));
   const pay = `${card("pay")!.text}. ${tax.waiting ? o.waiting(formatMoney(tax.waiting)) : ""}`;
   const bar = (paise: number) => `${paise / Math.max(1, tax.sales) * 100}%`;
-  const alerts = ownerGstAlerts(currentSession()?.user?.demo ? c : undefined, lang);
+  const alerts = ownerGstAlerts(c, lang);
   return <section className="owner" lang={lang}>
     <p className="eyebrow">{t.ownerEyebrow}</p>
     <h1>{ownerTitle(lang)}</h1>

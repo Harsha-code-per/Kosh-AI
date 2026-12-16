@@ -1,5 +1,6 @@
 /* Owner home: the tax as a sum (sales tax, minus credit, equals to pay) and where the return is. Large type, thumb-sized buttons. */
 .owner-business { font-size: 1.25rem; font-weight: 650; margin: 0.25rem 0 0; }
+.owner-workspace-links { display: flex; flex-wrap: wrap; gap: 0.625rem; }
 .owner h2, .owner h3 { font-size: 1.125rem; margin: 0 0 0.75rem; }
 .owner h3 { font-size: 1rem; margin-top: 0.5rem; }
 .owner-pay { border-left-color: var(--accent); }

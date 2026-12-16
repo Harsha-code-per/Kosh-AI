@@ -1,6 +1,7 @@
 import type { Client, Invoice, InvoiceStatus } from "./mock.ts";
 import { VENDOR_TEXT } from "./vendorText.ts";
 import type { Lang } from "./ownerText.ts";
+import type { SupplierAnswer } from "./supplierReply.ts";
 
 export const vendorTiers = ["Reliable", "Watch", "High risk"] as const;
 export type VendorTier = typeof vendorTiers[number];
@@ -18,6 +19,15 @@ export type Vendor = {
 };
 
 const isAtRisk = (status: InvoiceStatus) => status === "MISSING_2B" || status === "MISMATCH";
+
+export function vendorReplyText(reply: SupplierAnswer, lang: Lang): string {
+  const t = VENDOR_TEXT[lang];
+  switch (reply.answer) {
+    case "FILED": return t.supplierFiled;
+    case "WILL_FILE": return t.supplierWillFile.replace("{date}", reply.by ?? "");
+    case "NOT_OURS": return t.supplierDisputed;
+  }
+}
 
 export function aggregateVendors(clients: readonly Pick<Client, "id" | "businessName" | "invoices">[]): Vendor[] {
   const vendors = new Map<string, { vendor: Vendor; exactValue: number; missingValue: number }>();

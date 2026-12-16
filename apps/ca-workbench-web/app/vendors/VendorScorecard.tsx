@@ -9,13 +9,15 @@ import { readDataSource, saveDataSource, useImportRun } from "../../lib/importer
 import { IMPORT_TEXT } from "../../lib/importText";
 import { clients } from "../../lib/mock";
 import { decimalPaise, formatMoney } from "../../lib/money";
+import { currentSession } from "../../lib/session";
 import { VENDOR_TEXT } from "../../lib/vendorText";
-import { aggregateVendors, vendorReminder, vendorTiers, type Vendor } from "../../lib/vendors";
+import { aggregateVendors, vendorReminder, vendorReplyText, vendorTiers, type Vendor } from "../../lib/vendors";
 import styles from "./vendors.module.css";
 import { HorizontalBarChart, StackedBarChart, type Tone } from "../../components/app/charts";
 import { WORKBENCH } from "../../lib/workbenchText";
 
 const demoVendors = aggregateVendors(clients);
+const noVendors: Vendor[] = [];
 const tierTone: Record<Vendor["tier"], Tone> = { Reliable: "good", Watch: "watch", "High risk": "risk" };
 const tierChips = { Reliable: ["success", "✓"], Watch: ["neutral", "◉"], "High risk": ["warning", "!"] };
 
@@ -24,13 +26,14 @@ export function VendorScorecard() {
   const t = VENDOR_TEXT[lang], w = WORKBENCH[lang];
   const source = IMPORT_TEXT[lang];
   const { result, workspace } = useImportRun();
+  const demo = currentSession()?.user?.demo === true;
   const [mine, setMine] = useState(false);
   useEffect(() => setMine(readDataSource()), []);
   useEffect(() => {
     if (workspace.restored) { setMine(true); saveDataSource(true); }
   }, [workspace.restored]);
-  const usingMine = !!result && mine;
-  const vendors = usingMine ? result.toVendors() : demoVendors;
+  const usingMine = !demo || (!!result && mine);
+  const vendors = usingMine ? result?.toVendors() ?? noVendors : demoVendors;
   const itcAtRisk = vendors.reduce((sum, vendor) => sum + vendor.atRiskPaise, 0);
   const highRisk = vendors.filter(vendor => vendor.tier === "High risk").length;
   const clientsAffected = new Set(vendors.flatMap(vendor => vendor.affectedClients.map(client => client.id))).size;
@@ -45,7 +48,7 @@ export function VendorScorecard() {
   const visible = vendors.filter(vendor => (!tier || vendor.tier === tier) &&
     `${vendor.name} ${vendor.gstin}`.toLowerCase().includes(search.trim().toLowerCase()));
   const reminder = draft ? vendorReminder(draft, lang) : "";
-  useAssistantFacts(useMemo<AssistantFacts>(() => ({
+  useAssistantFacts(useMemo<AssistantFacts | null>(() => usingMine && !result ? null : ({
     topic: `${VENDOR_TEXT.en.title} (${usingMine ? IMPORT_TEXT.en.uploaded : VENDOR_TEXT.en.demo})`,
     items: [
       { key: "vendors_tracked", label: VENDOR_TEXT.en.tracked, value: vendors.length, unit: "count" },
@@ -57,7 +60,7 @@ export function VendorScorecard() {
         value: decimalPaise(vendor.atRiskPaise), unit: "INR",
       })),
     ],
-  }), [vendors, itcAtRisk, highRisk, clientsAffected, usingMine]));
+  }), [vendors, itcAtRisk, highRisk, clientsAffected, usingMine, result]));
 
   async function copyReminder() {
     try {
@@ -69,19 +72,26 @@ export function VendorScorecard() {
     }
   }
 
+  if (usingMine && !result) return <section className="panel empty" lang={lang}>
+    <h1>{t.title}</h1>
+    <p>{source.emptyResults}</p>
+    <Link className="button-link primary" href="/import">{source.importTitle}</Link>
+    <SaveToAccount {...{ lang, workspace }} />
+  </section>;
+
   return <div lang={lang}>
     <section className="page-heading">
       <div><p className="eyebrow no-print">{usingMine ? source.uploaded : t.demo}</p><h1>{t.title}</h1>
         <PrintMetadata source={usingMine ? source.uploaded : t.demo} /><p className="muted">{t.description}</p></div>
       <div className="export-heading-actions no-print">
-        {result && <label>{source.dataSource}<select value={mine ? "mine" : "demo"} onChange={event => {
+        {demo && result && <label>{source.dataSource}<select value={mine ? "mine" : "demo"} onChange={event => {
           const next = event.target.value === "mine";
           setMine(next); saveDataSource(next); setOpen(null); setDraft(null); setCopyState(null); setLimit(25);
         }}><option value="demo">{source.demo}</option><option value="mine">{source.mine}</option></select></label>}
         <PrintButton />
       </div>
     </section>
-    {(mine || !result || workspace.conflict) && <SaveToAccount {...{ lang, workspace }} />}
+    {(usingMine || !result || workspace.conflict) && <SaveToAccount {...{ lang, workspace }} />}
     <section className="summary" aria-label={t.title}>
       {[[t.tracked, vendors.length], [t.atRisk, formatMoney(itcAtRisk)], [t.highRisk, highRisk], [t.clients, clientsAffected]].map(([label, value], i) =>
         <div className={`tile tile-${i}`} key={label}><span>{label}</span><strong className={i === 1 ? "amount" : undefined}>{value}</strong></div>)}
@@ -135,6 +145,7 @@ export function VendorScorecard() {
                 {usingMine ? <span>{client.name}</span> : <Link className="client-link" href={`/clients/${client.id}`}>{client.name}</Link>}
                 <ul>{client.invoices.map(invoice => <li key={invoice.id}>
                   <span className="mono">{invoice.register.invoiceNumber}</span> · {t[invoice.status]} · {formatMoney(invoice.register.taxPaise)}
+                  {invoice.supplierReply && <small>{vendorReplyText(invoice.supplierReply, lang)}</small>}
                 </li>)}</ul>
               </li>)}</ul></>}
             </td></tr>}

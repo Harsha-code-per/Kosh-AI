@@ -158,6 +158,52 @@ def test_api_runs_end_to_end_on_postgres(pg, monkeypatch):
     assert log["valid"] and [e["action"] for e in log["events"]] == ["RETSAVE", "OTP_ISSUED", "RETFILE_HITL"]
 
 
+def test_calendar_returns_only_the_signed_in_workspaces_registrations(pg, monkeypatch):
+    monkeypatch.setenv("DATABASE_URL_APP", APP)
+    first, second = new_tenant(pg), new_tenant(pg)
+    registrations = [
+        (first, f"29{uuid.uuid4().hex[:13].upper()}", "29", "MONTHLY"),
+        (second, f"33{uuid.uuid4().hex[:13].upper()}", "33", "QRMP"),
+    ]
+    for tenant, gstin, state, frequency in registrations:
+        with pg.tx(tenant) as conn:
+            conn.execute(
+                "INSERT INTO gst_registrations (tenant_id, gstin, state_code, filing_frequency) VALUES (%s, %s, %s, %s)",
+                (tenant, gstin, state, frequency),
+            )
+
+    client = TestClient(create_app(SECRET, b"wa"))
+    for tenant, gstin, state, frequency in registrations:
+        for role in ("OWNER", "CA", "CLERK"):
+            token = auth.encode({"role": role, "tenant_id": tenant}, SECRET)
+            response = client.get("/api/v1/compliance/calendar", headers={"Authorization": f"Bearer {token}"})
+            assert response.status_code == 200
+            assert response.json() == {
+                "registrations": [{"gstin": gstin, "state_code": state, "filing_frequency": frequency}]
+            }
+
+
+def test_supplier_link_and_reply_are_audited_on_postgres(pg, monkeypatch):
+    monkeypatch.setenv("DATABASE_URL_APP", APP)
+    tenant = new_tenant(pg)
+    token = auth.encode({"role": "CA", "tenant_id": tenant}, SECRET)
+    client = TestClient(create_app(SECRET, b"wa"))
+    headers = {"Authorization": f"Bearer {token}"}
+    link = client.post("/api/v1/supplier-replies/links", headers=headers, json={
+        "supplier_gstin": "29ABCDE1234F1Z5", "invoice_no": "INV-42", "invoice_date": "2026-10-04",
+        "taxable": "1000.00", "tax": "180.00", "period": "102026", "buyer_name": "Test business",
+    })
+    assert link.status_code == 200
+    path = f"/api/v1/supplier-replies/{link.json()['token']}"
+    assert client.post(path, json={"answer": "FILED"}).status_code == 200
+    assert client.get(path).json()["answer"] == {"answer": "FILED", "by": None}
+    log = client.get("/api/v1/audit", headers=headers).json()
+    assert log["valid"]
+    assert [(event["action"], event["actor_role"]) for event in log["events"]] == [
+        ("SUPPLIER_LINK_CREATED", "CA"), ("SUPPLIER_REPLIED", "SUPPLIER"),
+    ]
+
+
 def test_unknown_tenant_gets_a_clear_404_not_a_500(pg, monkeypatch):
     """A valid token for a tenant with no tenants row used to hit the foreign key and return a bare 500."""
     monkeypatch.setenv("DATABASE_URL_APP", APP)
