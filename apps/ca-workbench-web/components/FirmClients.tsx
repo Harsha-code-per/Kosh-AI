@@ -64,9 +64,9 @@ export function FirmClientHeader() {
   const { role, directory, demo } = useContext(DirectoryContext);
   const path = usePathname(), router = useRouter();
   if (role !== "CA" && role !== "OWNER") return null;
-  const options = demo
-    ? clients.map(client => ({ id: client.id, name: client.businessName }))
-    : directory ? activeClients(directory).map(link => ({ id: link.client_tenant_id, name: link.legal_name ?? link.client_tenant_id })) : [];
+  const linked = directory ? activeClients(directory).map(link => ({ id: link.client_tenant_id, name: link.legal_name ?? link.client_tenant_id })) : [];
+  // The demo keeps its sample queue and also lists any client link the demo firm has accepted.
+  const options = demo ? [...clients.map(client => ({ id: client.id, name: client.businessName })), ...linked] : linked;
   const id = path.split("/")[2];
   return <header className="firm-client-header no-print">
     {role === "CA" && options.length > 0 && <label>Switch client
@@ -96,9 +96,11 @@ export function FirmClientRecord({ id }: { id: string }) {
   const { token, role, directory, demo } = useContext(DirectoryContext);
   const [result, setResult] = useState<{ token: string; profile?: Profile; error?: string }>();
   const { profile, error } = result?.token === token ? result ?? {} : {};
+  // Demo users open sample clients from the sample queue and accepted links from the server.
+  const sample = demo ? clients.find(item => item.id === id) : undefined;
 
   useEffect(() => {
-    if (!token || role !== "CA" || demo || directory?.store !== "postgres") return;
+    if (!token || role !== "CA" || sample || directory?.store !== "postgres") return;
     let controller: AbortController;
     const load = () => {
       controller?.abort();
@@ -114,12 +116,10 @@ export function FirmClientRecord({ id }: { id: string }) {
     load();
     window.addEventListener("focus", load);
     return () => { controller.abort(); window.removeEventListener("focus", load); };
-  }, [id, token, role, directory?.store, demo]);
+  }, [id, token, role, directory?.store, sample]);
 
-  if (demo) {
-    const client = clients.find(item => item.id === id);
-    return client ? <ClientDetail client={client} /> : <p role="status">Client unavailable.</p>;
-  }
+  if (sample) return <ClientDetail client={sample} />;
+  if (demo && directory?.store !== "postgres") return <p role="status">Client unavailable.</p>;
   if (directory === null || error) return <p role="status">{error || "Client links are unavailable."} <Link href="/clients">Back to clients</Link></p>;
   if (!profile) return <p role="status">Loading client…</p>;
   if (!profile.client) return <p role="status">Client unavailable.</p>;

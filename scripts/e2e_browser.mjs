@@ -521,6 +521,16 @@ function createPageContext(cdp, { baseUrl, apiUrl, signal }) {
     );
   }
 
+  async function setField(selector, value) {
+    await waitFor(`document.querySelector(${JSON.stringify(selector)})?.matches(":enabled")`, 15_000, selector);
+    await callJs((selector, value) => {
+      const field = document.querySelector(selector);
+      // Use the native setter so React sees the change to a controlled field.
+      Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field), "value").set.call(field, value);
+      field.dispatchEvent(new Event(field instanceof HTMLSelectElement ? "change" : "input", { bubbles: true }));
+    }, selector, value);
+  }
+
   async function pressEscape() {
     await cdp.send(
       "Input.dispatchKeyEvent",
@@ -556,6 +566,7 @@ function createPageContext(cdp, { baseUrl, apiUrl, signal }) {
     navigate,
     setViewport,
     clickButtonContaining,
+    setField,
     pressEscape,
   };
 }
@@ -587,9 +598,7 @@ async function signedInRole(ctx) {
 async function ensureSignedIn(ctx, role = "CA") {
   const want = ROLES[role];
   if ((await signedInRole(ctx)) !== role) {
-    await ctx.navigate(`${ctx.baseUrl}/signin`);
-    await ctx.evalJs(() => { try { sessionStorage.clear(); } catch { /* storage blocked */ } });
-    await ctx.navigate(`${ctx.baseUrl}/signin`);
+    await openSignIn(ctx);
     await ctx.clickButtonContaining(want.button, { timeoutMs: 25_000 });
     await ctx.waitFor(`location.pathname === ${JSON.stringify(want.home)}`, 30_000, `location.pathname === '${want.home}' after sign-in`);
   } else {
@@ -603,6 +612,21 @@ async function ensureSignedIn(ctx, role = "CA") {
     })()`,
     20_000,
     `${want.links} sidebar links and the ${want.user} user card`,
+  );
+}
+
+async function openSignIn(ctx) {
+  // Clear the current session on a public route before /signin can redirect it home.
+  await ctx.navigate(`${ctx.baseUrl}/privacy`);
+  await ctx.evalJs(() => sessionStorage.clear());
+  await ctx.navigate(`${ctx.baseUrl}/signin`);
+}
+
+function waitForText(ctx, selector, text) {
+  return ctx.waitFor(
+    `document.querySelector(${JSON.stringify(selector)})?.innerText.includes(${JSON.stringify(text)})`,
+    15_000,
+    `${JSON.stringify(text)} in ${selector}`,
   );
 }
 
@@ -1088,6 +1112,163 @@ async function scenarioAudit(ctx) {
   return "Chain status Verified before and after Verify chain now";
 }
 
+async function scenarioFirmClientLink(ctx) {
+  const clientId = "00000000-0000-4000-8000-0000000000a2";
+  const settings = `${ctx.baseUrl}/account/client-links`;
+  const record = `${ctx.baseUrl}/clients/${clientId}`;
+  const switcher = ".firm-client-header select";
+  const option = `${switcher} option[value="${clientId}"]`;
+  const status = "main .live-status";
+
+  await ctx.setViewport("desktop");
+  await ensureSignedIn(ctx);
+  await ctx.navigate(settings);
+  await waitForText(ctx, "main", "Your firm ID");
+  const firmId = await ctx.evalJs(() => document.querySelector("main code").textContent.trim());
+  assert(firmId !== clientId, "The firm and demo business must be separate tenants");
+
+  // The demo starts with a pre-accepted link. Clear it through the UI before rehearsing consent.
+  const priorAction = await ctx.evalJs(() => document.querySelector("main .tally-list button:last-child")?.textContent.trim());
+  if (priorAction) {
+    await ctx.clickButtonContaining(priorAction, { scopeSelector: "main .tally-list" });
+    await waitForText(ctx, "main", "No invitations or links.");
+  }
+  const caToken = await ctx.evalJs(() => sessionStorage.getItem("taxsetu-tally-token"));
+  async function assertAccessDenied() {
+    const response = await fetch(`${ctx.baseUrl}/api/v1/firm-clients/current`, {
+      headers: { Authorization: `Bearer ${caToken}`, "X-Client-Tenant": clientId },
+      signal: ctx.signal,
+    });
+    assert(response.status === 403, `Scoped demo client read expected 403, got ${response.status}`);
+  }
+
+  const demo = await fetchJsonWithTimeout(`${ctx.apiUrl}/api/v1/auth/demo-info`, { signal: ctx.signal });
+  assert(demo.response.ok && demo.json?.password, "Demo password missing from demo-info");
+  async function signInAsClientOwner() {
+    await openSignIn(ctx);
+    await ctx.setField("#signin-user", "demo.owner");
+    await ctx.setField("#signin-pass", demo.json.password);
+    await ctx.clickButtonContaining("Sign in", { scopeSelector: "main form" });
+    await ctx.waitFor(() => location.pathname === "/owner", 20_000, "linked demo owner signed in");
+    await ctx.navigate(settings);
+    await waitForText(ctx, "main", `Your business ID ${clientId}`);
+  }
+
+  await signInAsClientOwner();
+  await ctx.setField("#counterpart-id", firmId);
+  await ctx.clickButtonContaining("Send invitation", { scopeSelector: "main" });
+  await waitForText(ctx, status, "Invitation sent.");
+  await assertAccessDenied();
+
+  await ensureSignedIn(ctx);
+  await ctx.navigate(settings);
+  await waitForText(ctx, "main .tally-list", "Invitation received");
+  assert(!(await ctx.callJs(selector => !!document.querySelector(selector), option)), "Pending invitation appeared in the switcher");
+  await ctx.clickButtonContaining("Accept", { scopeSelector: "main .tally-list" });
+  await waitForText(ctx, status, "Invitation accepted.");
+  await ctx.waitFor(`document.querySelector(${JSON.stringify(option)})?.textContent === "Demo client business"`,
+    15_000, "accepted demo client in the header switcher");
+  await ctx.setField(switcher, clientId);
+  await ctx.waitFor(`location.href === ${JSON.stringify(record)}`, 15_000, "linked client route from header");
+  await waitForText(ctx, "main h1", "Demo client business");
+  await waitForText(ctx, "main", "GST registrations");
+  await waitForText(ctx, "main", "Recent invoices");
+
+  await signInAsClientOwner();
+  await ctx.clickButtonContaining("Revoke link", { scopeSelector: "main .tally-list" });
+  await waitForText(ctx, status, "Link revoked.");
+  await waitForText(ctx, "main", "No invitations or links.");
+  await assertAccessDenied();
+
+  await ensureSignedIn(ctx);
+  await ctx.navigate(record);
+  await waitForText(ctx, "main", "You do not have access to this client.");
+  assert(await ctx.callJs(selector => !document.querySelector(selector) && !document.querySelector("main h1"), option),
+    "Revoked client still appeared in the switcher or record");
+  return "Owner invited and revoked, CA accepted and opened the record, pending and revoked reads returned 403";
+}
+
+async function scenarioDemoHandoff(ctx) {
+  await ctx.setViewport("desktop");
+  await ensureSignedIn(ctx);
+  await waitForText(ctx, "#today-title", "Do today");
+  await waitForText(ctx, "#risk-title", "Most credit at risk");
+  await waitForText(ctx, "#clients-title", "All clients");
+  await ctx.setField("#client-search", "Lakshmi Textiles");
+  await ctx.waitFor(() => {
+    const matches = document.querySelectorAll(".client-rows .row-name a");
+    if (matches.length !== 1 || matches[0].textContent !== "Lakshmi Textiles") return false;
+    matches[0].click();
+    return true;
+  }, 15_000, "search result Lakshmi Textiles");
+  await waitForText(ctx, "main h1", "Lakshmi Textiles");
+  await ctx.clickButtonContaining("Missing in 2B", { scopeSelector: '[aria-labelledby="diff-title"]' });
+  const invoice = await ctx.waitFor(() => {
+    if (!document.querySelector(".diff-table")?.closest("section")
+      ?.querySelector('.filters button[aria-pressed="true"]')?.textContent.includes("Missing in 2B")) return false;
+    const row = [...document.querySelectorAll(".diff-table tbody tr")].find(row =>
+      row.textContent.includes("Kaveri Supplies & Sons") && row.textContent.includes("Missing in 2B"));
+    return row?.cells[1].childNodes[0].textContent.trim();
+  }, 15_000, "Kaveri invoice missing from 2B");
+
+  await ctx.navigate(`${ctx.baseUrl}/vendors`);
+  await ctx.setField("#vendor-search", "Kaveri Supplies & Sons");
+  await ctx.clickButtonContaining("Chase", { scopeSelector: 'tr:has(button[aria-label="Chase · Kaveri Supplies & Sons"])' });
+  await ctx.waitFor(`document.querySelector('textarea[aria-labelledby="vendor-draft"]')?.value.includes(${JSON.stringify(invoice)})`,
+    15_000, "supplier reminder includes the missing invoice");
+  await waitForText(ctx, 'section[aria-labelledby="vendor-draft"]', "Copy reminder");
+
+  await ctx.navigate(`${ctx.baseUrl}/tally/setup`);
+  await ctx.clickButtonContaining("Connected", { scopeSelector: '[aria-labelledby="mode-title"]' });
+  await ctx.setField('[aria-labelledby="setup-title"] input[placeholder="Exactly as shown in Tally"]', "Lakshmi Textiles");
+  await waitForText(ctx, ".tally-status strong", "Lakshmi Textiles");
+  await ctx.navigate(`${ctx.baseUrl}/tally`);
+  // The script's text-entry backup works with the rules engine and needs no bill-reading service.
+  const purchase = "Bought goods 50000 plus 18% GST from Gupta Traders";
+  await ctx.clickButtonContaining(purchase, { scopeSelector: "main" });
+  await ctx.clickButtonContaining("Understand this", { scopeSelector: "main" });
+  await ctx.clickButtonContaining("Add to my batch", { scopeSelector: '[aria-labelledby="entry-title"]' });
+  await waitForText(ctx, "main", "Review and send (1)");
+  await ctx.navigate(`${ctx.baseUrl}/tally/approvals`);
+  const review = '[aria-labelledby="review-title"]';
+  await waitForText(ctx, review, "Debit ₹59,000.00 / Credit ₹59,000.00");
+  await ctx.clickButtonContaining("Stage for approval", { scopeSelector: review });
+  const hash = await ctx.waitFor(() => {
+    const panel = document.querySelector('[aria-labelledby="review-title"] .tally-subpanel');
+    const hash = panel?.querySelector("code.tally-code")?.textContent;
+    return panel?.innerText.includes("Waiting for owner approval") && /^[a-f0-9]{64}$/.test(hash) ? hash : false;
+  }, 20_000, "staged batch content hash and waiting status");
+
+  await ensureSignedIn(ctx, "OWNER");
+  await ctx.clickButtonContaining("हिंदी", { scopeSelector: "main" });
+  try {
+    await waitForText(ctx, 'main .owner[lang="hi"] .owner-business', "Lakshmi Textiles");
+    await waitForText(ctx, "main .owner-suppliers", "Kaveri Supplies & Sons");
+    assert(await ctx.evalJs(() => !!document.querySelector(".owner-sum .total dd") && !!document.querySelector(".owner-waiting .hatch")),
+      "Owner home is missing GST payable or credit at risk");
+    await ctx.navigate(`${ctx.baseUrl}/tally/approvals`);
+    await waitForText(ctx, "main h1", "आपकी मंज़ूरी के लिए बिल");
+    const batchIndex = await ctx.waitFor(`(() => {
+      const panels = [...document.querySelectorAll('main section.panel')];
+      const panel = panels.find(panel => panel.querySelector("code.tally-code")?.textContent === ${JSON.stringify(hash)});
+      return panel ? [...panel.parentElement.children].indexOf(panel) + 1 : false;
+    })()`, 20_000, "owner batch matching the CA's content hash");
+    const batch = `main section.panel:nth-child(${batchIndex})`;
+    await waitForText(ctx, `${batch} h2`, "Lakshmi Textiles");
+    await waitForText(ctx, `${batch} li`, "Gupta Traders · ₹59,000.00");
+    await waitForText(ctx, `${batch} .chip`, "आपके निर्णय का इंतज़ार है");
+    await ctx.clickButtonContaining("मंज़ूर करें", { scopeSelector: batch });
+    await ctx.waitFor(`(() => {
+      const panel = document.querySelector(${JSON.stringify(batch)});
+      return panel?.querySelector("code.tally-code")?.textContent === ${JSON.stringify(hash)}
+        && panel.querySelector(".chip")?.textContent === "मंज़ूर" && !panel.querySelector(".tally-actions");
+    })()`, 20_000, "the same batch approved by the owner");
+  } finally {
+    await ctx.evalJs(() => localStorage.setItem("kw-lang", "en"), { ignoreSignal: true });
+  }
+  return `Lakshmi Textiles 2B gap (${invoice}), supplier reminder, and owner approval for batch ${hash}`;
+}
+
 async function scenarioApiChecks({ baseUrl, apiUrl, signal }) {
   const details = [];
 
@@ -1253,12 +1434,14 @@ async function main() {
       { name: "2. [desktop] Demo sign-in", requiresDemo: true, useBrowser: true, fn: scenarioDemoSignIn },
       { name: "3. [desktop] Navigation", requiresDemo: true, useBrowser: true, fn: scenarioNavigation },
       { name: "3b. [desktop] Role guards", requiresDemo: true, useBrowser: true, fn: scenarioRoleGuards },
+      { name: "3c. [desktop] CA-to-owner demo handoff (#99)", requiresDemo: true, useBrowser: true, fn: scenarioDemoHandoff },
       { name: "4. [desktop] Import and reconcile", requiresDemo: true, useBrowser: true, fn: scenarioImportAndReconcile },
       { name: "5. [desktop] Ask Kosh", requiresDemo: true, useBrowser: true, fn: scenarioAskKosh },
       { name: "6. [desktop] Languages", requiresDemo: true, useBrowser: true, fn: scenarioLanguages },
       { name: "7. [mobile] Overflow and drawer", requiresDemo: true, useBrowser: true, fn: scenarioMobileOverflowAndDrawer },
       { name: "7b. [mobile] Owner on a phone", requiresDemo: true, useBrowser: true, fn: scenarioOwnerPhone },
       { name: "8. [desktop] Audit", requiresDemo: true, useBrowser: true, fn: scenarioAudit },
+      { name: "8b. [desktop] Firm client link and revocation (#86)", requiresDemo: true, useBrowser: true, fn: scenarioFirmClientLink },
       { name: "9. API checks", requiresDemo: false, useBrowser: false, fn: scenarioApiChecks },
     ];
 

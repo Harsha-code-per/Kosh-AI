@@ -121,6 +121,11 @@ export const CONSOLE_ERROR_ALLOWLIST = Object.freeze([
     match: ({ url, combined }) => /\/api\/v1\/supplier-replies\/not-a-real-link$/.test(url || combined.split(" ").pop()) && /\b404\b/.test(combined),
   },
   {
+    // Scenario 8b opens a client record after the owner revokes the link; the page must get 403 and say so.
+    name: "expected-403-revoked-client-link",
+    match: ({ url, combined }) => /\/api\/v1\/firm-clients\/current$/.test(url || combined.split(" ").pop().replace(/[()]/g, "")) && /\b403\b/.test(combined),
+  },
+  {
     name: "net-err-aborted",
     match: ({ combined }) => /\bnet::ERR_ABORTED\b/i.test(combined),
   },

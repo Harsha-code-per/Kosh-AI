@@ -99,6 +99,32 @@ def test_demo_seed_and_legacy_token(api, monkeypatch):
     assert api.get(AUDIT, headers=selected(headers, login.DEMO_CLIENT_TENANT)).status_code == 403
 
 
+def test_demo_client_owner_can_invite_and_revoke_the_demo_ca(api, monkeypatch):
+    monkeypatch.delenv("TAXSETU_PILOT", raising=False)
+    monkeypatch.setenv("TAXSETU_DEMO_LOGIN", "1")
+
+    def sign_in(username):
+        reply = api.post("/api/v1/auth/login", json={"username": username, "password": login.DEMO_PASSWORD})
+        assert reply.status_code == 200
+        return {"Authorization": "Bearer " + reply.json()["token"]}
+
+    owner, ca = sign_in(login.DEMO_OWNER), sign_in(login.DEMO_CA)
+    owner_directory = api.get(LINKS, headers=owner).json()
+    assert owner_directory["tenant_id"] == login.DEMO_CLIENT_TENANT
+    seed = owner_directory["links"][0]["invitation_id"]
+    assert api.post(f"{LINKS}/{seed}/revoke", headers=owner).status_code == 200
+
+    invited = api.post(LINKS, headers=owner, json={"counterpart_id": login.DEMO_TENANT})
+    assert invited.status_code == 201
+    link = f"{LINKS}/{invited.json()['invitation_id']}"
+    scoped = selected(ca, login.DEMO_CLIENT_TENANT)
+    assert api.get(f"{LINKS}/current", headers=scoped).status_code == 403
+    assert api.post(f"{link}/accept", headers=ca).status_code == 200
+    assert api.get(f"{LINKS}/current", headers=scoped).json()["client"]["legal_name"] == "Demo client business"
+    assert api.post(f"{link}/revoke", headers=owner).status_code == 200
+    assert api.get(f"{LINKS}/current", headers=scoped).status_code == 403
+
+
 @pytest.mark.parametrize("role", ["CA", "OWNER"])
 def test_invites_keep_public_demo_tenants_separate(api, role):
     private = new_tenant(api, "Private tenant")

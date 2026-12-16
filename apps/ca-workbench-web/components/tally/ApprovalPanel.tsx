@@ -73,6 +73,7 @@ export function ApprovalPanel({ token }: { token: string }) {
     <div ref={result} tabIndex={-1} aria-live="polite"><p role="status">{message}</p>{batch && <>
       <p>Company: <strong>{batch.company}</strong> · {batch.kind === "masters" ? "Tally setup" : "Book entries"}</p>
       <p className="tally-code">Batch id: {batch.batch_id}</p>
+      <p>Content hash · <code className="tally-code">{batch.sha256}</code></p>
       <ul>{batch.summary.items.map((item, index) => <li key={index}>{item.name ? `${item.name} (${item.parent})` : `${item.date} · ${item.party || item.vtype} · ${item.amount ? rupees(paise(item.amount)) : ""}`}{item.flags?.map(flag => <small key={flag}>{flagMessage(flag)}</small>)}</li>)}</ul>
       <p className="chip neutral">{batchStatus(batch)}</p><p>{pollMessage}</p>
       <div className="tally-actions">
