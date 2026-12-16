@@ -32,11 +32,12 @@ REPLY_ID = re.compile(r"(stage|ca):([0-9a-f]{32}|latest)")
 class Config:
     token: str
     phone_id: str
-    owner: str
+    owner: str                  # first listed number: where rule alerts go
     tenant: str
     company: str
     state_code: str
     version: str
+    owners: tuple = ()          # every number allowed to send bills; each gets its own cards
 
     @classmethod
     def from_env(cls, token=None, pid=None):
@@ -44,7 +45,7 @@ class Config:
         version = e.get("TAXSETU_WA_GRAPH_VERSION", "v23.0")
         token = (e.get("WHATSAPP_TOKEN", "") if token is None else token).strip()
         pid = e.get("TAXSETU_WA_PHONE_NUMBER_ID", "") if pid is None else pid
-        owner = e.get("TAXSETU_WA_OWNER_PHONE", "")
+        owners = tuple(p.strip() for p in e.get("TAXSETU_WA_OWNER_PHONE", "").split(",") if p.strip())
         company = e.get("TAXSETU_WA_COMPANY", "").strip()
         state = e.get("TAXSETU_WA_STATE_CODE", "")
         try:
@@ -52,10 +53,10 @@ class Config:
         except ValueError:
             raise HTTPException(503, "WhatsApp demo tenant is not configured") from None
         if not (token and 1 <= len(company) <= 120 and all(ch.isprintable() for ch in company)
-                and re.fullmatch(r"[0-9]{1,32}", pid) and re.fullmatch(r"[1-9][0-9]{6,14}", owner)
+                and re.fullmatch(r"[0-9]{1,32}", pid) and owners and all(re.fullmatch(r"[1-9][0-9]{6,14}", o) for o in owners)
                 and re.fullmatch(r"[0-9]{2}", state) and re.fullmatch(r"v[0-9]+\.[0-9]+", version)):
             raise HTTPException(503, "WhatsApp demo configuration is incomplete")
-        return cls(token, pid, owner, tenant, company, state, version)
+        return cls(token, pid, owners[0], tenant, company, state, version, owners)
 
 
 class Graph:
@@ -176,11 +177,12 @@ def _objects(items):
 
 
 def _process(app, graph, store, config, messages, budget):
-    binding = hashlib.sha256(f"{config.phone_id}|{config.owner}|{config.company}|{config.state_code}".encode()).hexdigest()
     n = 0
     for phone_id, message in messages:
-        if phone_id != config.phone_id or message.get("from") != config.owner:
+        sender = message.get("from")
+        if phone_id != config.phone_id or sender not in config.owners:
             continue
+        binding = hashlib.sha256(f"{config.phone_id}|{sender}|{config.company}|{config.state_code}".encode()).hexdigest()
         if message.get("type") not in ("image", "interactive"):
             continue
         try:
@@ -211,7 +213,7 @@ def _process(app, graph, store, config, messages, budget):
         with store.pg.tx(config.tenant) as c:
             row = c.execute("SELECT reply FROM whatsapp_events WHERE wamid=%s AND binding=%s FOR UPDATE", (wamid, binding)).fetchone()
             if row and row[0]:
-                graph.send(row[0])
+                graph.send(row[0], recipient=sender)
                 c.execute("UPDATE whatsapp_events SET reply=NULL WHERE wamid=%s", (wamid,))
     return n
 

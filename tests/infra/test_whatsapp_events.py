@@ -17,6 +17,7 @@ from taxsetu_api.store import Pg
 SECRET, WA_SECRET = b"test-signing-secret", b"test-meta-secret"
 PATH = "/api/v1/webhooks/whatsapp"
 OWNER, PHONE_ID = "919999990001", "1234"
+SECOND_OWNER = "919999990003"
 PHOTO = b"generated fixture photo bytes"
 BILL = {"supplier_name": "Example Traders", "supplier_gstin": "29AAAAA1111A1ZS", "invoice_no": "EX-15",
         "invoice_date": "2026-10-14", "taxable": "1000.00", "rate": "18", "total_amount": "1180.00"}
@@ -65,7 +66,7 @@ def fake_graph(monkeypatch, *, bill=BILL, fail_ack=False):
             return httpx.Response(200, content=PHOTO)
         assert req.url.path.endswith(f"/{PHONE_ID}/messages")
         payload = json.loads(req.content)
-        assert payload["to"] == OWNER
+        assert payload["to"] in (OWNER, SECOND_OWNER)
         if fail_ack and payload["type"] == "text":
             fail_ack = False
             return httpx.Response(503)
@@ -106,6 +107,21 @@ def test_photo_and_button_survive_restart_and_retry(monkeypatch, live):
     assert post(second, "wamid.second-press", kind="interactive", interactive=payload).status_code == 200
     assert len(second.get("/api/v1/tally/batches", headers=headers).json()["batches"]) == 1
     assert second.get("/api/v1/audit/verify", headers=headers).json()["valid"]
+
+
+def test_each_listed_number_gets_its_own_cards(monkeypatch, live):
+    headers, _ = live
+    monkeypatch.setenv("TAXSETU_WA_OWNER_PHONE", f"{OWNER}, {SECOND_OWNER}")
+    sent = fake_graph(monkeypatch)
+    client = TestClient(create_app(SECRET, WA_SECRET))
+    assert post(client, "wamid.second-photo", sender=SECOND_OWNER).json()["new_messages"] == 1
+    assert sent[-1]["to"] == SECOND_OWNER
+    latest = {"type": "button_reply", "button_reply": {"id": "stage:latest", "title": "Approve"}}
+    post(client, "wamid.first-press", kind="interactive", interactive=latest)
+    assert sent[-1]["to"] == OWNER and client.get("/api/v1/tally/batches", headers=headers).json()["batches"] == []
+    button = sent[0]["interactive"]["action"]["buttons"][0]["reply"]
+    post(client, "wamid.second-press", sender=SECOND_OWNER, kind="interactive", interactive={"type": "button_reply", "button_reply": button})
+    assert sent[-1]["to"] == SECOND_OWNER and len(client.get("/api/v1/tally/batches", headers=headers).json()["batches"]) == 1
 
 
 def test_flagged_invoice_only_offers_ca_review(monkeypatch, live):
