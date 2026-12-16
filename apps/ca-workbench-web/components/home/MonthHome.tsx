@@ -6,6 +6,7 @@ import { matrixFacts } from "../../lib/assistantFacts";
 import { IMPORT_TEXT } from "../../lib/importText";
 import type { Client } from "../../lib/mock";
 import { ACTION_LABEL, creditAtRisk, lakh, MONTH, nextStep, STAGE_LABEL, STAGES, stageOf, todos, type Action, type Stage } from "../../lib/month";
+import { heldBack } from "../../lib/gst/prefile";
 import { formatMoney } from "../../lib/money";
 import { byPriority } from "../../lib/priority";
 import { WORKBENCH } from "../../lib/workbenchText";
@@ -35,7 +36,14 @@ function MonthContent({ initialClients }: { initialClients: Client[] }) {
   useAssistantFacts(useMemo(() => matrixFacts(visible), [visible]));
   const topRisk = [...clients].filter(c => !c.filed).sort((a, b) => creditAtRisk(b) - creditAtRisk(a)).slice(0, 5), maxRisk = Math.max(1, creditAtRisk(topRisk[0] ?? clients[0]));
 
-  function act(action: Action, ids: string[]) {
+  const [held, setHeld] = useState<{ ids: string[]; names: string[] } | null>(null);
+  function act(action: Action, ids: string[], anyway = false) {
+    if (action === "send" && !anyway) {
+      // Before you file: a return whose checks are not clear is held until the CA confirms it
+      const flagged = heldBack(clients, ids);
+      if (flagged.length) { setHeld({ ids, names: flagged.map(c => c.businessName) }); return; }
+    }
+    setHeld(null);
     if (action === "open") { setOnly(new Set(ids)); setStage(null); setMessage(`Showing ${ids.length} clients with bills to correct.`); return; }
     const set = new Set(ids);
     if (action === "send") setClients(list => list.map(c => set.has(c.id) ? { ...c, otpRequested: true } : c));
@@ -47,6 +55,12 @@ function MonthContent({ initialClients }: { initialClients: Client[] }) {
   if (!clients.length) return <section className="panel empty"><h1>{t.emptyClients}</h1><Link className="button-link primary" href="/books">{t.openBooks}</Link></section>;
   const daysTo3b = 20 - MONTH.today;
   return <div className="month">
+    {held && <section className="panel prefile-hold" role="alert" aria-labelledby="hold-title">
+      <h2 id="hold-title">Before you file: {held.names.length === 1 ? "1 return has" : `${held.names.length} returns have`} checks that are not clear</h2>
+      <p>{held.names.join(", ")}. Open the client to see the gap and the fix, or send anyway if you have already checked it.</p>
+      <div className="prefile-hold-actions"><button type="button" className="primary" onClick={() => setHeld(null)}>Go back and check</button>
+        <button type="button" onClick={() => act("send", held.ids, true)}>Send anyway</button></div>
+    </section>}
     <section className="month-hero" aria-labelledby="month-title">
       <div className="month-head">
         <h1 id="month-title">{MONTH.today} November. GSTR-3B is due in {daysTo3b} days.</h1>

@@ -62,3 +62,7 @@ export function clientFigures(c: Client, daysLate = 0): FilingFigures {
   // shortcut: sample clients have no e-way bill or supplier-status data; those checks run once #94 brings real figures.
   return { gstr1TaxPaise: sales, gstr3bTaxPaise: sales, credit3bPaise: register, credit2bPaise: register - creditAtRisk(c), daysLate, cashTaxPaise: c.netGstPayablePaise };
 }
+
+/** The clients among `ids` whose returns have a check that is not clear: sending them for approval needs the CA to confirm. */
+export const heldBack = (clients: readonly Client[], ids: readonly string[]) =>
+  clients.filter(c => ids.includes(c.id) && beforeYouFile(clientFigures(c)).some(check => check.level !== "ok"));

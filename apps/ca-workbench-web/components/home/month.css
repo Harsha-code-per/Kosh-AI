@@ -83,3 +83,6 @@
   .month-mark { font-size: 0.75rem; }
   .month-ruler > li:not(.month-mark) { height: 1.75rem; border-radius: 2px; }
 }
+.prefile-hold{border-left:4px solid var(--warning)}
+.prefile-hold h2{margin:0 0 0.5rem;font-size:1.125rem}
+.prefile-hold-actions{display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:0.75rem}

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { clients } from "../mock.ts";
 import { creditAtRisk } from "../month.ts";
-import { beforeYouFile, clientFigures, type FilingFigures } from "./prefile.ts";
+import { beforeYouFile, clientFigures, heldBack, type FilingFigures } from "./prefile.ts";
 
 const L = 1_00_000 * 100;      // ₹1 lakh in paise
 const base = { gstr1TaxPaise: 100 * L, gstr3bTaxPaise: 100 * L, credit3bPaise: 50 * L, credit2bPaise: 50 * L, daysLate: 0, cashTaxPaise: 50 * L };
@@ -39,4 +39,10 @@ test("for a sample client, the credit gap is exactly the credit at risk", () => 
   const credit = beforeYouFile(clientFigures(c)).find(x => x.id === "credit")!;
   assert.equal(credit.gapPaise, creditAtRisk(c));
   assert.equal(credit.level, "warn");
+});
+
+test("sending for approval holds back a return whose checks are not clear", () => {
+  const risky = clients.find(x => creditAtRisk(x) > 0)!, clear = clients.find(x => creditAtRisk(x) === 0)!;
+  assert.deepEqual(heldBack(clients, [risky.id, clear.id]).map(c => c.id), [risky.id]);
+  assert.deepEqual(heldBack(clients, [clear.id]), []);
 });
