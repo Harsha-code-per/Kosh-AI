@@ -41,7 +41,7 @@ export function aggregateVendors(clients: readonly Pick<Client, "id" | "business
       vendor.taxPaise += register.taxPaise;
       if (status === "EXACT") group.exactValue += register.taxablePaise;
       if (status === "MISSING_2B") group.missingValue += register.taxablePaise;
-      if (!isAtRisk(status)) continue;
+      if (invoice.itcIneligible || !isAtRisk(status)) continue;
       vendor.atRiskPaise += register.taxPaise;
       let clientInvoices = affected.get(vendorGstin);
       if (!clientInvoices) {

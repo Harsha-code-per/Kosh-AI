@@ -162,14 +162,15 @@ test("fixed sample response maps by supplier and invoice, with engine counts, ch
       gstin: item.gstin, inv_no: item.inv_no,
       status: i === 0 ? "FUZZY" : i < 3 ? "MISMATCH" : i >= 36 ? "MISSING_2B" : "EXACT",
       matched: byNo.get(i === 0 ? "SYN-001X" : item.inv_no) ?? null, reason: i === 1 ? "Tax differs" : undefined,
+      itc_ineligible: item.inv_no === "SYN-004" ? true : undefined,
     })).reverse(),
-    eligible_itc: "18018.00", deferred_itc: 3942,
+    eligible_itc: "17766.00", deferred_itc: 3942, ineligible_itc: "252.00",
     unmatched_2b: ["ONLY-1", "ONLY-2", "ONLY-3"].map(invNo => byNo.get(invNo)!),
     counts: { purchases: 40, gstr2b: 39, exact: 33, fuzzy: 1, mismatch: 2, missing_2b: 4, unmatched_2b: 3 },
   };
   const result = mapReconResponse(response, plan);
   assert.deepEqual(result.counts, { EXACT: 33, FUZZY: 1, MISMATCH: 2, MISSING_2B: 4 });
-  assert.deepEqual([result.eligiblePaise, result.deferredPaise, result.extraCount], [1801800, 394200, 3]);
+  assert.deepEqual([result.eligiblePaise, result.deferredPaise, result.ineligiblePaise, result.extraCount], [1776600, 394200, 25200, 3]);
   assert.deepEqual(result.extra?.map(r => [r.invNo, r.date, r.taxPaise]), [["ONLY-1", "2026-11-25", 4500],
     ["ONLY-2", "2026-11-25", 4500], ["ONLY-3", "2026-11-25", 4500]]);
   const fuzzy = result.rows.find(row => row.status === "FUZZY");
@@ -185,9 +186,31 @@ test("fixed sample response maps by supplier and invoice, with engine counts, ch
     eligible_itc: "18018", deferred_itc: "3942" }, plan);
   assert.equal(old.extraCount, undefined);
   assert.equal(old.extra, undefined);
+  assert.equal(old.ineligiblePaise, undefined);
+  assert.equal(old.eligiblePaise, 1801800);
   assert.equal(old.rows.at(-1)?.matched, undefined);
   assert.deepEqual(old.counts, result.counts);
   assert.throws(() => mapReconResponse({ ...response, rows: response.rows.slice(1) }, plan), /Invalid reconciliation response/);
+});
+
+test("SYN-004 carries unavailable ITC to the API and stays out of supplier reminders even if amounts differ", () => {
+  const plan = buildReconPlan(gstr, purchases, "112026");
+  const invNo = "SYN-004";
+  const statement = plan.body.gstr2b.find(item => item.inv_no === invNo)!;
+  const source = plan.sources.purchases.find(item => item.invNo === invNo)!;
+  assert.equal(statement.itc_available, false);
+  assert.equal(statement.tax, "252.00");
+  for (const status of ["EXACT", "MISMATCH"] as const) {
+    const result = mapReconResponse({
+      rows: [{ gstin: source.gstin, inv_no: invNo, status, matched: statement, itc_ineligible: true }],
+      eligible_itc: "0.00", deferred_itc: "0.00", ineligible_itc: "252.00",
+    }, { ...plan, sources: { ...plan.sources, purchases: [source] } });
+    assert.equal(result.rows[0].itcIneligible, true);
+    assert.equal(result.ineligiblePaise, 25200);
+    assert.deepEqual(result.chase, []);
+    assert.equal(result.suppliers[0].atRiskPaise, 0);
+    assert.deepEqual(result.toVendors()[0].affectedClients, []);
+  }
 });
 
 test("GSTR-2B notes and amendments are read with their kind and original number", () => {
@@ -239,7 +262,7 @@ test("tax heads travel from both files to the request and back, and stay out whe
   const plan = buildReconPlan(sez, split, "112026", { buyerGstin: gstr.buyerGstin });
   const heads = { igst: "102.08", cgst: "0.00", sgst: "0.00" };
   assert.deepEqual(plan.body.purchases[0], { gstin, inv_no: "S-01", taxable: "1234.56", tax: "102.08", pos: "", ...heads });
-  assert.deepEqual(plan.body.gstr2b[0], { gstin, inv_no: "S-01", taxable: "1234.56", tax: "102.08", pos: "07", ...heads, cess: "1.23", inv_type: "SEWP" });
+  assert.deepEqual(plan.body.gstr2b[0], { gstin, inv_no: "S-01", taxable: "1234.56", tax: "102.08", pos: "07", ...heads, cess: "1.23", inv_type: "SEWP", itc_available: false });
   const [row] = mapReconResponse({ rows: [{ gstin, inv_no: "S-01", status: "MISMATCH", matched: plan.body.gstr2b[0] }],
     eligible_itc: "0", deferred_itc: "102.08" }, plan).rows;
   assert.deepEqual(row.matchedHeads, { igst: 10208, cgst: 0, sgst: 0 });

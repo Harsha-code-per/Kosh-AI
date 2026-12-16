@@ -56,7 +56,8 @@ def storyline() -> dict:
                                                        pur("D-4", "500", AGENCY, "2777.78", date(2026, 3, 1))], TODAY)
     add("Agent 2 - Recon & chase", "14th-of-month GSTR-2B reconciliation", [
         ("Statuses", ", ".join(r["summary"]["statuses"])), ("ITC safe to claim", f"Rs {r['summary']['eligible_itc']}"),
-        ("ITC deferred", f"Rs {r['summary']['deferred_itc']}"), ("Suppliers nudged on WhatsApp", ", ".join(r["nudged"])),
+        ("ITC deferred", f"Rs {r['summary']['deferred_itc']}"), ("ITC ineligible", f"Rs {r['summary']['ineligible_itc']}"),
+        ("Suppliers nudged on WhatsApp", ", ".join(r["nudged"])),
         ("Rule 37 (180-day) alert", ", ".join(f"{x['inv_no']}: {x['status']}" for x in r["rule37"]))],
         "Typo'd invoice number matched by fuzzy tier. Nudges are capped at 3 per invoice with a 48h cooldown, then escalate to the CA.")
 

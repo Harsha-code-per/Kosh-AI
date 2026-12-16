@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useBooks } from "../../components/books/BooksContext";
 import { useWorkbenchLanguage } from "../../lib/assistantContext";
 import { fillCompliance } from "../../lib/complianceText";
-import { emptyTax, isInterstate, regionalLabel, rule86bMonths, splitTax, summarizePeriod, taxHeads, totalTax, validRate } from "../../lib/gst/ledger";
+import { emptyTax, isInterstate, regionalLabel, rule86bMonths, splitTax, summarizeMonths, taxHeads, totalTax, validRate } from "../../lib/gst/ledger";
 import type { TaxAmounts, TaxHead, Transaction } from "../../lib/gst/ledger";
 import { applyBooksState, fromImport, fromJournal, mergeSources, validStateCode } from "../../lib/gst/sources";
 import { GST } from "../../lib/gstText";
@@ -196,7 +196,9 @@ export function GstTracker() {
   const monthFormat = new Intl.DateTimeFormat(lang, { month: "long", year: "numeric", timeZone: "UTC" });
   const filtered = rows.filter(row => !selectedMonth || row.month === selectedMonth);
   const included = filtered.filter(row => !row.choice?.excluded).map(row => row.transaction);
-  const summary = summarizePeriod(included, ledger.opening);
+  const summaries = summarizeMonths(rows.map(({ transaction, month, choice }) =>
+    ({ transaction, month, excluded: choice?.excluded })), ledger.opening);
+  const summary = (selectedMonth && summaries.byMonth.get(selectedMonth)) || summaries.all;
   const over86b = rule86bMonths(included);
   const stateLabels = new Set(included.filter(transaction => !isInterstate(transaction))
     .map(transaction => regionalLabel(transaction.supplierState)));

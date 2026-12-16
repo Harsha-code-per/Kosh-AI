@@ -279,6 +279,22 @@ def test_reconcile_fuzzy_and_no_double_use():
     assert out["eligible_itc"] == D("18.00") and out["deferred_itc"] == D("18.00")
 
 
+@pytest.mark.parametrize("number,tax,status", [
+    ("SYN-004", "252.01", "EXACT"),
+    ("SYN-004X", "252.01", "FUZZY"),
+    ("SYN-004", "252.00", "MISMATCH"),
+])
+def test_reconcile_excludes_unavailable_itc_from_claims_and_chase(number, tax, status):
+    purchase = I(G1, "SYN-004", 1400, "252.01")
+    statement = recon.Inv(G1, number, D("1400"), D(tax), itc_available=False)
+    eligible = I(G2, "OTHER", 100, 18)
+    out = recon.reconcile([purchase, eligible], [statement, eligible])
+    assert out["rows"][0]["status"] == status
+    assert out["rows"][0]["itc_ineligible"] is True
+    assert (out["eligible_itc"], out["deferred_itc"], out["ineligible_itc"]) == (D("18.00"), D("0.00"), D("252.01"))
+    assert out["chase"] == out["unmatched_2b"] == []
+
+
 def test_reconcile_never_matches_across_gstins():
     out = recon.reconcile([I(G1, "A1", 100, 18)], [I(G2, "A1", 100, 18)])
     assert out["rows"][0]["status"] == "MISSING_2B" and len(out["unmatched_2b"]) == 1

@@ -80,9 +80,10 @@ def test_demo_gstr2b_recon_and_chase(client):
     r = client.post(f"/api/v1/gst/{G1}/reconcile-2b", headers=hdr(), json={
         "return_period": "102026",
         "purchases": [inv(G2, "INV-1", 180), inv(G2, "INV-2", 9000), inv(G2, "INV-3", 9000)],
-        "gstr2b": [inv(G2, "INV1", 180)]}).json()
-    assert [x["status"] for x in r["rows"]] == ["EXACT", "MISSING_2B", "MISSING_2B"]
-    assert r["eligible_itc"] == "180.00" and r["deferred_itc"] == "18000.00" and r["to_chase"] == ["INV-2", "INV-3"]
+        "gstr2b": [inv(G2, "INV1", 180), dict(inv(G2, "INV-2", 9000), itc_available=False)]}).json()
+    assert [x["status"] for x in r["rows"]] == ["EXACT", "EXACT", "MISSING_2B"]
+    assert r["rows"][1]["itc_ineligible"] is True
+    assert (r["eligible_itc"], r["deferred_itc"], r["ineligible_itc"], r["to_chase"]) == ("180.00", "9000.00", "9000.00", ["INV-3"])
     assert client.post("/api/v1/gst/27AAPFU0939F1ZX/reconcile-2b", headers=hdr(), json={
         "return_period": "1", "purchases": [], "gstr2b": []}).status_code == 422
 

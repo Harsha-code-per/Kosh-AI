@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { emptyTax, regionalLabel, rule86bMonths, splitTax, summarizePeriod, totalTax, validRate } from "./gst/ledger.ts";
+import { emptyTax, regionalLabel, rule86bMonths, splitTax, summarizeMonths, summarizePeriod, totalTax, validRate } from "./gst/ledger.ts";
 import type { TaxAmounts, Transaction } from "./gst/ledger.ts";
 import { formatMoney } from "./money.ts";
 
@@ -99,6 +99,42 @@ test("unused opening credit and new credits carry forward by head", () => {
   const next = summarizePeriod([chair], first.carriedCredit);
   assert.deepEqual(next.cashPayable, tax({ CGST: 710n, SGST: 1000n }));
   assert.deepEqual(next.carriedCredit, tax({ UTGST: 10n }));
+});
+
+test("later credit does not pay earlier tax", () => {
+  const { all, byMonth } = summarizeMonths([
+    { month: "2026-03", transaction: { ...chair, date: "2026-03-01" } },
+    { month: "2026-02", transaction: { ...wood, date: "" } },
+    { month: "2026-01", transaction: chair },
+  ], { CGST: 500n, UTGST: 10n });
+
+  assert.deepEqual([...byMonth.keys()], ["2026-01", "2026-02", "2026-03"]);
+  assert.deepEqual(byMonth.get("2026-01")?.cashPayable, tax({ CGST: 1500n, SGST: 2000n }));
+  assert.deepEqual(byMonth.get("2026-02")?.openingCredit, tax({ UTGST: 10n }));
+  assert.deepEqual(byMonth.get("2026-03")?.openingCredit, tax({ CGST: 1000n, SGST: 1000n, UTGST: 10n }));
+  assert.deepEqual(byMonth.get("2026-03")?.cashPayable, tax({ CGST: 1000n, SGST: 1000n }));
+  assert.deepEqual(all.openingCredit, tax({ CGST: 500n, UTGST: 10n }));
+  assert.deepEqual(all.outputTax, tax({ CGST: 4000n, SGST: 4000n }));
+  assert.deepEqual(all.inputCredit, tax({ CGST: 1000n, SGST: 1000n }));
+  assert.deepEqual(all.cashPayable, tax({ CGST: 2500n, SGST: 3000n }));
+  assert.deepEqual(all.carriedCredit, tax({ UTGST: 10n }));
+});
+
+test("rows without a month run last and excluded rows never enter the set-off", () => {
+  const opening = tax({ UTGST: 10n });
+  const { all, byMonth } = summarizeMonths([
+    { month: "", transaction: { ...wood, date: "" } },
+    { month: "2026-02", transaction: { ...wood, date: "2026-02-01" }, excluded: true },
+    { month: "2026-01", transaction: chair },
+  ], opening);
+
+  assert.deepEqual([...byMonth.keys()], ["2026-01", "2026-02", ""]);
+  assert.deepEqual(byMonth.get("2026-02")?.openingCredit, opening);
+  assert.deepEqual(byMonth.get("2026-02")?.inputCredit, emptyTax());
+  assert.deepEqual(byMonth.get("")?.openingCredit, opening);
+  assert.deepEqual(all.cashPayable, tax({ CGST: 2000n, SGST: 2000n }));
+  assert.deepEqual(all.carriedCredit, tax({ CGST: 1000n, SGST: 1000n, UTGST: 10n }));
+  assert.deepEqual(summarizeMonths([], opening).all.carriedCredit, opening);
 });
 
 test("buyer-pays sales add no output tax and Rule 86B months are flagged above 50 lakh", () => {

@@ -251,6 +251,7 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
         inv_type: str | None = Field(default=None, max_length=10)
         kind: Literal["INV", "C", "D"] = "INV"
         amends: str | None = Field(default=None, min_length=1, max_length=64)
+        itc_available: bool | None = None
 
         @field_validator("taxable", "tax", "igst", "cgst", "sgst", "cess")
         @classmethod
@@ -282,6 +283,8 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
                          **({"kind": invoice.kind} if invoice.kind != "INV" else {}),
                          "matched": {k: v for k, v in _known(matched).items() if k != "gstin"} if matched is not None else None,
                          "reason": _recon_row_reason(row)})
+            if row["itc_ineligible"]:
+                rows[-1]["itc_ineligible"] = True
         unmatched_2b = [_known(invoice) for invoice in out["unmatched_2b"]]
         statuses = Counter(row["status"] for row in rows if "kind" not in row)      # invoices; notes are counted on their own
         counts = {"purchases": len(body.purchases), "gstr2b": len(body.gstr2b), "exact": statuses["EXACT"],
@@ -293,6 +296,7 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
         return {"rows": rows, "eligible_itc": out["eligible_itc"], "deferred_itc": out["deferred_itc"], "credit_note_itc": out["credit_note_itc"],
                 "amendments": [{"gstin": a["record"].gstin, "inv_no": a["record"].inv_no, "amends": a["record"].amends,
                                 "kind": a["record"].kind, "replaced": a["replaced"]} for a in out["amendments"]],
+                "ineligible_itc": out["ineligible_itc"],
                 "to_chase": [i.inv_no for i in out["chase"]], "unmatched_2b": unmatched_2b, "counts": counts}
 
     # ---- e-Way Bill: generate (staged, 1-tap) or defend MOV-07 -------------------------------------------------

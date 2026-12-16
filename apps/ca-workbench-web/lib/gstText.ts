@@ -2,7 +2,7 @@ import type { Tri } from "./schemes/types.ts";
 
 export const GST = {
   heading: ["GST credit tracker", "जीएसटी क्रेडिट का हिसाब", "ಜಿಎಸ್‌ಟಿ ಕ್ರೆಡಿಟ್ ಲೆಕ್ಕ"],
-  period: ["Use one GST registration per period. The summary uses included transactions for the selected months.", "एक अवधि में एक ही जीएसटी पंजीकरण का हिसाब रखें। सारांश में चुने गए महीनों के शामिल लेनदेन का हिसाब है।", "ಒಂದು ಅವಧಿಗೆ ಒಂದೇ ಜಿಎಸ್‌ಟಿ ನೋಂದಣಿಯ ಲೆಕ್ಕ ಇಡಿ. ಆಯ್ದ ತಿಂಗಳುಗಳಲ್ಲಿ ಸೇರಿಸಿದ ವಹಿವಾಟುಗಳ ಲೆಕ್ಕ ಸಾರಾಂಶದಲ್ಲಿದೆ."],
+  period: ["Use one GST registration per period. Opening credit starts in the first month, and unused credit carries forward each month. Transactions without an assigned month are processed last in All months.", "एक अवधि में एक ही जीएसटी पंजीकरण का हिसाब रखें। शुरुआती क्रेडिट पहले महीने में जुड़ता है और बचा हुआ क्रेडिट हर महीने आगे जाता है। जिन लेनदेन का महीना तय नहीं है, उनका हिसाब ‘सभी महीने’ में सबसे अंत में किया जाता है।", "ಒಂದು ಅವಧಿಗೆ ಒಂದೇ ಜಿಎಸ್‌ಟಿ ನೋಂದಣಿಯ ಲೆಕ್ಕ ಇಡಿ. ಆರಂಭಿಕ ಕ್ರೆಡಿಟ್ ಮೊದಲ ತಿಂಗಳಿಗೆ ಸೇರುತ್ತದೆ ಮತ್ತು ಬಳಕೆಯಾಗದ ಕ್ರೆಡಿಟ್ ಪ್ರತಿ ತಿಂಗಳು ಮುಂದಕ್ಕೆ ಹೋಗುತ್ತದೆ. ತಿಂಗಳು ನಿಗದಿಯಾಗದ ವಹಿವಾಟುಗಳನ್ನು ‘ಎಲ್ಲ ತಿಂಗಳುಗಳು’ ಆಯ್ಕೆಯಲ್ಲಿ ಕೊನೆಯಲ್ಲಿ ಲೆಕ್ಕ ಹಾಕಲಾಗುತ್ತದೆ."],
   disclaimer: ["This is an indicative working, not a GST return. Have a CA check it. Kosh AI never files returns.", "यह अनुमानित हिसाब है, जीएसटी रिटर्न नहीं। किसी सीए से जाँच कराएँ। Kosh AI कभी रिटर्न दाखिल नहीं करता।", "ಇದು ಅಂದಾಜು ಲೆಕ್ಕ, ಜಿಎಸ್‌ಟಿ ರಿಟರ್ನ್ ಅಲ್ಲ. ಸಿಎ ಬಳಿ ಪರಿಶೀಲಿಸಿ. Kosh AI ರಿಟರ್ನ್ ಸಲ್ಲಿಸುವುದಿಲ್ಲ."],
   example: ["Load the chair example", "कुर्सी का उदाहरण जोड़ें", "ಕುರ್ಚಿಯ ಉದಾಹರಣೆ ಸೇರಿಸಿ"],
   clear: ["Clear manual data", "हाथ से भरा डेटा हटाएँ", "ಕೈಯಾರೆ ನಮೂದಿಸಿದ ದತ್ತಾಂಶ ಅಳಿಸಿ"],

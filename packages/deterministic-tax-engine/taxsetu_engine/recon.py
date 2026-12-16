@@ -22,6 +22,7 @@ class Inv:
     inv_type: str | None = None  # GSTR-2B "typ": R regular, SEWP/SEWOP SEZ, DE deemed export, CBW bonded warehouse
     kind: str = "INV"           # INV invoice, C credit note, D debit note, named from the supplier's side as GSTR-2B does
     amends: str | None = None   # GSTR-2B B2BA/CDNRA: the number of the record this one replaces
+    itc_available: bool | None = None   # GSTR-2B "itcavl": False means the credit cannot be claimed
 
 
 def levenshtein(a: str, b: str) -> int:
@@ -108,13 +109,15 @@ def reconcile(purchases: list, gstr2b: list, max_edit: int = 2) -> dict:
             left.remove(hit)
             if issue := head_issue(p, hit):        # credit under the wrong head is not claimable as it stands
                 status = "MISMATCH"
-        rows.append({"invoice": p, "status": status, "matched": hit, "head_issue": issue})
+        itc_ineligible = hit is not None and hit.itc_available is False
+        rows.append({"invoice": p, "status": status, "matched": hit, "head_issue": issue, "itc_ineligible": itc_ineligible})
     credits = [r for r in rows if r["invoice"].kind != "C"]
-    waiting = [r["invoice"] for r in credits if r["status"] in ("MISSING_2B", "MISMATCH")]
+    ineligible = sum((r["invoice"].tax for r in credits if r["itc_ineligible"]), D(0))      # 2B says not available: report, don't chase
+    waiting = [r["invoice"] for r in credits if not r["itc_ineligible"] and r["status"] in ("MISSING_2B", "MISMATCH")]
     reversed_itc = sum((r["matched"].tax for r in rows if r["invoice"].kind == "C" and r["matched"]), D(0)) + sum(
         (g.tax for g in left if g.kind == "C"), D(0))
-    eligible = sum((r["invoice"].tax for r in credits if r["status"] in ("EXACT", "FUZZY")), D(0)) - reversed_itc
-    return {"rows": rows, "eligible_itc": r2(eligible), "deferred_itc": r2(sum((i.tax for i in waiting), D(0))),
+    eligible = sum((r["invoice"].tax for r in credits if not r["itc_ineligible"] and r["status"] in ("EXACT", "FUZZY")), D(0)) - reversed_itc
+    return {"rows": rows, "eligible_itc": r2(eligible), "deferred_itc": r2(sum((i.tax for i in waiting), D(0))), "ineligible_itc": r2(ineligible),
             "credit_note_itc": r2(reversed_itc), "unmatched_2b": left, "amendments": amendments, "chase": waiting}
 
 

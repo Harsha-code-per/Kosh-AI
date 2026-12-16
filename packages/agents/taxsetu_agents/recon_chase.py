@@ -10,7 +10,8 @@ from .graph import Graph
 
 def _inv(r: dict) -> recon.Inv:
     return recon.Inv(r["gstin"], r["inv_no"], d(r["taxable"]), d(r["tax"]), r.get("pos", ""),
-                     *(d(r[k]) if r.get(k) is not None else None for k in ("igst", "cgst", "sgst", "cess")), r.get("inv_type"), r.get("kind", "INV"), r.get("amends"))
+                     *(d(r[k]) if r.get(k) is not None else None for k in ("igst", "cgst", "sgst", "cess")),
+                     inv_type=r.get("inv_type"), kind=r.get("kind", "INV"), amends=r.get("amends"), itc_available=r.get("itc_available"))
 
 
 class ReconChaseAgent:
@@ -38,11 +39,12 @@ class ReconChaseAgent:
                 s["rule37"].append({"inv_no": p["inv_no"], **r})
 
     def chase(self, s):
+        chase = {id(inv) for inv in s["recon"]["chase"]}
         for row in s["recon"]["rows"]:
-            status = row["status"]
-            if status not in ("MISSING_2B", "MISMATCH") or row["invoice"].kind == "C":      # a missing credit note is not credit at risk
-                continue
             inv = row["invoice"]
+            if id(inv) not in chase:      # recon's chase list already leaves out credit notes and credit 2B marks unavailable
+                continue
+            status = row["status"]
             p = s["by_key"][(inv.gstin, inv.inv_no, inv.kind)]
             inv_no = " ".join(inv.inv_no.split())[:64]
             period = " ".join(s["period"].split())[:6]
@@ -56,4 +58,5 @@ class ReconChaseAgent:
             if res["verdict"] == "SEND":
                 s["reminders"].append({"supplier_phone": p["phone"], "inv_no": inv.inv_no, "status": status, "text": text})
         s["summary"] = {"eligible_itc": s["recon"]["eligible_itc"], "deferred_itc": s["recon"]["deferred_itc"],
+                        "ineligible_itc": s["recon"]["ineligible_itc"],
                         "statuses": [r["status"] for r in s["recon"]["rows"]]}

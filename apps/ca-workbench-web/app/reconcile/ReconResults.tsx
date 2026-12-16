@@ -49,7 +49,7 @@ export function ReconResults() {
   const facts = useMemo<AssistantFacts | null>(() => {
     if (!result) return null;
     const e = IMPORT_TEXT.en;
-    const { counts, eligiblePaise, deferredPaise, extraCount } = result;
+    const { counts, eligiblePaise, deferredPaise, ineligiblePaise, extraCount } = result;
     const top = result.suppliers.find(supplier => supplier.atRiskPaise > 0);
     return { topic: e.reconcileTitle, items: [
       { key: "matched", label: e.matched, value: counts.EXACT + counts.FUZZY, unit: "count" },
@@ -59,6 +59,7 @@ export function ReconResults() {
       { key: "fuzzy", label: VENDOR_TEXT.en.FUZZY, value: counts.FUZZY, unit: "count" },
       { key: "eligible_itc", label: e.eligible, value: decimalPaise(eligiblePaise), unit: "INR" },
       { key: "deferred_itc", label: e.deferred, value: decimalPaise(deferredPaise), unit: "INR" },
+      ...(ineligiblePaise === undefined ? [] : [{ key: "ineligible_itc", label: e.ineligible, value: decimalPaise(ineligiblePaise), unit: "INR" as const }]),
       ...(extraCount === undefined ? [] : [{ key: "only_in_2b", label: e.only2b, value: extraCount, unit: "count" as const }]),
       ...(top ? [{ key: "top_supplier", label: e.topSupplier, value: top.name, unit: "text" as const },
         { key: "top_supplier_at_risk", label: VENDOR_TEXT.en.atRisk, value: decimalPaise(top.atRiskPaise), unit: "INR" as const }] : []),
@@ -75,7 +76,7 @@ export function ReconResults() {
       <Link className="button-link" href="/import?sample=1">{t.sample}</Link></div>
   </section>;
   if (result) {
-    const { rows, chase, counts, eligiblePaise, deferredPaise, extra, extraCount, notes, creditNotePaise } = result;
+    const { rows, chase, counts, eligiblePaise, deferredPaise, ineligiblePaise, extra, extraCount, notes, creditNotePaise } = result;
     const query = search.trim().toLowerCase();
     const visible = rows.filter(row => (!status || row.status === status) &&
       [row.name, row.source.gstin, row.source.invNo, row.matched?.invoiceNumber].some(value => value?.toLowerCase().includes(query)));
@@ -84,18 +85,21 @@ export function ReconResults() {
       `${t.gstr2b} · ${t.invoice}`, `${t.gstr2b} · ${t.taxable}`, t.portalTax, `${t.gstr2b} · ${t.pos}`, t.reason,
       ...["IGST", "CGST", "SGST"], ...["IGST", "CGST", "SGST"].map(head => `${t.gstr2b} · ${head}`)];
     const headCells = (heads?: TaxHeads) => [decimal(heads?.igst), decimal(heads?.cgst), decimal(heads?.sgst)];
+    const reasonText = (itcIneligible: boolean, reason?: string) =>
+      itcIneligible ? [t.ineligible, reason].filter(Boolean).join(" · ") : reason;
     const noteReason = (note: NoteRow) => note.note === "onlyIn2b" ? (note.kind === "C" ? t.creditOnly2b : t.debitOnly2b)
       : note.note ? `${(note.note === "replaced" ? t.amendReplaced : t.amendEarlier).replace("{number}", note.amends ?? "")}` : note.reason ?? "—";
-    const exportRows = (items: typeof rows) => items.map(({ name, source, status, matched, matchedPos, matchedHeads, reason }) =>
+    const exportRows = (items: typeof rows) => items.map(({ name, source, status, matched, matchedPos, matchedHeads, itcIneligible, reason }) =>
       [v[status], name, source.gstin, source.invNo, source.date, decimal(source.taxablePaise), decimal(source.taxPaise),
-        source.pos, matched?.invoiceNumber, decimal(matched?.taxablePaise), decimal(matched?.taxPaise), matchedPos, reason, ...headCells(source.heads), ...headCells(matchedHeads)]);
+        source.pos, matched?.invoiceNumber, decimal(matched?.taxablePaise), decimal(matched?.taxPaise), matchedPos, reasonText(itcIneligible, reason), ...headCells(source.heads), ...headCells(matchedHeads)]);
     const exportExtras = () => (extra ?? []).map(item => [t.only2b, item.name, item.gstin, "", item.date, "", "", "",
       item.invNo, decimal(item.taxablePaise), decimal(item.taxPaise), item.pos, "", ...headCells(), ...headCells(item.heads)]);
     content = <>
       {memoryOnly && <p className={styles.notice} role="status">{t.memoryOnly}</p>}
       <section className="summary" aria-label={t.reconcileTitle}>
         {[[t.matched, counts.EXACT + counts.FUZZY], [t.differences, counts.MISMATCH], [t.missing, counts.MISSING_2B],
-          [t.only2b, extraCount ?? "—"], [t.eligible, formatMoney(eligiblePaise)], [t.deferred, formatMoney(deferredPaise)]].map(([label, value], index) =>
+          [t.only2b, extraCount ?? "—"], [t.eligible, formatMoney(eligiblePaise)], [t.deferred, formatMoney(deferredPaise)],
+          ...(ineligiblePaise === undefined ? [] : [[t.ineligible, formatMoney(ineligiblePaise)]])].map(([label, value], index) =>
           <div className={`tile tile-${index}`} key={label}><span>{label}</span><strong className={index >= 4 ? "amount" : undefined}>{value}</strong>
             {index === 4 && creditNotePaise > 0 && <small>{t.afterCreditNotes} {formatMoney(-creditNotePaise)}</small>}
             {index === 0 && <small>{v.EXACT} {counts.EXACT} · {v.FUZZY} {counts.FUZZY}</small>}</div>)}
@@ -104,7 +108,7 @@ export function ReconResults() {
         <StackedBarChart lang={lang} title={w.chartReconStatus} unit={w.invoiceCount} data={statuses.map(value => ({ label: v[value], value: counts[value], tone: statusTone[value] }))} />
         {result.suppliers.some(supplier => supplier.atRiskPaise > 0) && <HorizontalBarChart lang={lang} title={w.chartTopRisk} unit={w.unitRupees} data={topAtRisk(result.suppliers)} />}
       </div>
-      {!!plan?.quality.warnings.itcUnavailable && <p className={styles.notice}>{t.unavailableItc} <strong>{plan.quality.warnings.itcUnavailable}</strong> · {t.itcNote}</p>}
+      {!!plan?.quality.warnings.itcUnavailable && <p className={styles.notice}>{t.unavailableItc} <strong>{plan.quality.warnings.itcUnavailable}</strong>{ineligiblePaise === undefined && ` · ${t.itcNote}`}</p>}
       <section className="panel" aria-labelledby="recon-invoices">
         <div className="panel-heading"><h2 id="recon-invoices">{t.results}</h2>
           <button type="button" onClick={() => downloadCsv("gstr-2b-results.csv", [headers, ...exportRows(rows), ...exportExtras()])}>{t.downloadResults}</button>
@@ -123,7 +127,7 @@ export function ReconResults() {
               <th scope="row">{row.name}<small className="mono">{row.source.gstin}</small></th>
               <td>{row.source.invNo}{row.matched && row.matched.invoiceNumber !== row.source.invNo && <small>2B · {row.matched.invoiceNumber}</small>}</td>
               <td>{row.source.date ?? "—"}</td><td>{formatMoney(row.source.taxPaise)}{row.source.heads && <small>{headsText(row.source.heads)}</small>}</td>
-              <td>{row.matched ? formatMoney(row.matched.taxPaise) : "—"}{row.matchedHeads && <small>{headsText(row.matchedHeads)}</small>}</td><td>{row.reason ?? "—"}</td>
+              <td>{row.matched ? formatMoney(row.matched.taxPaise) : "—"}{row.matchedHeads && <small>{headsText(row.matchedHeads)}</small>}</td><td>{reasonText(row.itcIneligible, row.reason) ?? "—"}</td>
             </tr>;
           })}
         </InvoiceTable> : <p className="empty" role="status">{t.none}</p>}

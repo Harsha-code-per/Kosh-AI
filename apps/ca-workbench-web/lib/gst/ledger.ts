@@ -121,6 +121,36 @@ export function summarizePeriod(transactions: readonly Transaction[], opening: P
   return { rows, outputTax, openingCredit, inputCredit, supplierTax, blockedCredit, reverseChargeTax, steps, cashPayable, carriedCredit };
 }
 
+type MonthlyRow = { month: string; transaction: Transaction; excluded?: boolean };
+
+export function summarizeMonths(rows: readonly MonthlyRow[], opening: Partial<TaxAmounts> = {}) {
+  const groups = new Map<string, Transaction[]>();
+  for (const { month, transaction, excluded } of rows) {
+    const group = groups.get(month) ?? [];
+    if (!excluded) group.push(transaction);
+    groups.set(month, group);
+  }
+
+  const months = [...groups.keys()].filter(Boolean).sort(); // Month keys are YYYY-MM.
+  // Run undated rows as a final period so their credit cannot offset any dated month.
+  if (groups.has("")) months.push("");
+
+  const all = summarizePeriod([], opening);
+  const byMonth = new Map<string, ReturnType<typeof summarizePeriod>>();
+  const totals = ["outputTax", "inputCredit", "supplierTax", "blockedCredit", "reverseChargeTax", "cashPayable"] as const;
+  for (const month of months) {
+    const summary = summarizePeriod(groups.get(month) ?? [], all.carriedCredit);
+    byMonth.set(month, summary);
+    for (const field of totals) {
+      for (const head of taxHeads) all[field][head] += summary[field][head];
+    }
+    for (const row of summary.rows) all.rows.push(row);
+    for (const step of summary.steps) all.steps.push(step);
+    all.carriedCredit = summary.carriedCredit;
+  }
+  return { byMonth, all };
+}
+
 // CGST Rule 86B: above this much taxable sales in a month, credit may cover at most 99% of output tax (exceptions apply).
 const rule86bPaise = 50_00_000_00n;
 

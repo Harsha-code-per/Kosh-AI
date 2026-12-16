@@ -7,14 +7,14 @@ import { amountPaise, gstinOf, invoiceKey, type ImportInvoice, type NoteKind, ty
 type Amount = string | number;
 type RemoteMatch = { inv_no: string; pos: string; taxable: Amount; tax: Amount; igst?: Amount; cgst?: Amount; sgst?: Amount; amends?: string };
 export type ReconResponse = {
-  rows: (ReconRow & { kind?: NoteKind; matched?: RemoteMatch | null; reason?: string })[];
-  eligible_itc: Amount; deferred_itc: Amount; to_chase?: string[];
+  rows: (ReconRow & { kind?: NoteKind; matched?: RemoteMatch | null; reason?: string; itc_ineligible?: boolean })[];
+  eligible_itc: Amount; deferred_itc: Amount; ineligible_itc?: Amount; to_chase?: string[];
   unmatched_2b?: (RemoteMatch & { gstin: string; kind?: NoteKind })[];
   credit_note_itc?: Amount;
   amendments?: { gstin: string; inv_no: string; amends: string; kind: "INV" | NoteKind; replaced: boolean }[];
   counts?: { purchases: number; gstr2b: number; exact: number; fuzzy: number; mismatch: number; missing_2b: number; unmatched_2b: number };
 };
-type ResultRow = { source: ImportInvoice; name: string; status: InvoiceStatus; reason?: string; matched?: RegisterValues; matchedPos?: string; matchedHeads?: TaxHeads };
+type ResultRow = { source: ImportInvoice; name: string; status: InvoiceStatus; reason?: string; matched?: RegisterValues; matchedPos?: string; matchedHeads?: TaxHeads; itcIneligible: boolean };
 
 function readValues(record: RemoteMatch): RegisterValues | undefined {
   const taxablePaise = amountPaise(record?.taxable);
@@ -38,8 +38,10 @@ export function mapReconResponse(response: ReconResponse, plan: Pick<ReconPlan, 
   const counts = { EXACT: 0, FUZZY: 0, MISMATCH: 0, MISSING_2B: 0 };
   const eligiblePaise = amountPaise(response?.eligible_itc, Number.MAX_SAFE_INTEGER);
   const deferredPaise = amountPaise(response?.deferred_itc, Number.MAX_SAFE_INTEGER);
+  const ineligiblePaise = amountPaise(response?.ineligible_itc, Number.MAX_SAFE_INTEGER);
   if (!Array.isArray(response?.rows) || response.rows.length !== plan.sources.purchases.length ||
-    eligiblePaise === undefined || deferredPaise === undefined || deferredPaise < 0) throw new Error("Invalid reconciliation response");
+    eligiblePaise === undefined || deferredPaise === undefined || deferredPaise < 0 ||
+    (response.ineligible_itc !== undefined && (ineligiblePaise === undefined || ineligiblePaise < 0))) throw new Error("Invalid reconciliation response");
   const purchases = new Map(plan.sources.purchases.map(source => [invoiceKey(source.gstin, source.invNo, source.kind), source]));
   const byInvoice = new Map(plan.sources.gstr2b.map(source => [invoiceKey(source.gstin, source.invNo, source.kind), source]));
   const names = new Map<string, string>();
@@ -51,7 +53,7 @@ export function mapReconResponse(response: ReconResponse, plan: Pick<ReconPlan, 
     purchases.delete(key);
     if (!source.kind) counts[remote.status]++;
     return { source, status: remote.status, name: source.name || names.get(gstinOf(source.gstin)) || source.gstin,
-      reason: typeof remote.reason === "string" ? remote.reason : undefined,
+      reason: typeof remote.reason === "string" ? remote.reason : undefined, itcIneligible: remote.itc_ineligible === true,
       matched: remote.matched ? readValues(remote.matched) : undefined, matchedPos: remote.matched?.pos,
       matchedHeads: remote.matched ? readHeads(remote.matched) : undefined };
   });
@@ -78,15 +80,15 @@ export function mapReconResponse(response: ReconResponse, plan: Pick<ReconPlan, 
     }),
   ];
   // A credit note takes credit away, so one that is missing is not credit to chase.
-  const chase = all.filter(row => row.source.kind !== "C" && isChase(row.status));
-  const vendors = aggregateVendors([{ id: plan.buyerGstin, businessName: plan.buyerGstin, invoices: all.filter(row => row.source.kind !== "C").map(({ source, name, status, matched }): Invoice => ({
-    id: source.row, vendor: name, vendorGstin: gstinOf(source.gstin), date: source.date ?? "", status,
+  const chase = all.filter(row => row.source.kind !== "C" && !row.itcIneligible && isChase(row.status));      // 2B says unavailable: report, not chase
+  const vendors = aggregateVendors([{ id: plan.buyerGstin, businessName: plan.buyerGstin, invoices: all.filter(row => row.source.kind !== "C").map(({ source, name, status, matched, itcIneligible }): Invoice => ({
+    id: source.row, vendor: name, vendorGstin: gstinOf(source.gstin), date: source.date ?? "", status, itcIneligible,
     register: { invoiceNumber: source.invNo, taxablePaise: source.taxablePaise, taxPaise: source.taxPaise },
     gstr2b: matched ?? null, rule37: false, rcm: false, cashShortfall: false,
   })) }]);
   const remoteExtraCount = response.counts?.unmatched_2b;
   const extraCount = Number.isSafeInteger(remoteExtraCount) && remoteExtraCount! >= 0 ? remoteExtraCount : extra?.length;
-  return { rows, counts, eligiblePaise, deferredPaise, extra, extraCount, chase, notes,
+  return { rows, counts, eligiblePaise, deferredPaise, ineligiblePaise, extra, extraCount, chase, notes,
     creditNotePaise: amountPaise(response.credit_note_itc ?? 0, Number.MAX_SAFE_INTEGER) ?? 0,
     suppliers: vendors.map(({ gstin, name, invoiceCount, atRiskPaise }) => ({ gstin, name, invoiceCount, atRiskPaise })),
     toVendors: () => vendors,
