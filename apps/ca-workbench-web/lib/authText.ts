@@ -3,7 +3,7 @@ export type AuthLang = typeof AUTH_LANGS[number];
 
 const en = {
   brand: "Kosh AI", language: "Language", languageName: "EN", home: "Back to home", skip: "Skip to content",
-  eyebrow: "KOSH AI · EVALUATION BUILD", signIn: "Sign in", signInTitle: "Welcome back.", signInBody: "Your bills, books and next steps, in one workbench.",
+  eyebrow: "KOSH AI", signIn: "Sign in", signInTitle: "Welcome back.", signInBody: "Your bills, books and next steps, in one workbench.",
   username: "Username", password: "Password", showPassword: "Show password", signingIn: "Signing you in…", signInFailed: "Could not sign in. Please try again.",
   demoCA: "Continue as CA", demoCAHint: "Every client's bills, 2B gaps and work waiting for the owner.", demoOwner: "Continue as business owner", demoOwnerHint: "What is due, bills to approve and credit at risk, in your language.", demoHint: "Demo accounts. No sign-up needed.",
   demoChecking: "Checking the demo accounts…", demoUnavailable: "Could not reach the server to set up the demo sign-in.", retry: "Try again",
@@ -58,7 +58,7 @@ export const AUTH: Record<AuthLang, AuthText> = {
   en,
   hi: {
     brand: "Kosh AI", language: "भाषा", languageName: "हिं", home: "होम पर वापस", skip: "मुख्य भाग पर जाएँ",
-    eyebrow: "KOSH AI · मूल्यांकन संस्करण", signIn: "साइन इन", signInTitle: "फिर से स्वागत है।", signInBody: "बिल, बही और अगले कदम, एक ही जगह।",
+    eyebrow: "KOSH AI", signIn: "साइन इन", signInTitle: "फिर से स्वागत है।", signInBody: "बिल, बही और अगले कदम, एक ही जगह।",
     username: "यूज़रनेम", password: "पासवर्ड", showPassword: "पासवर्ड दिखाएँ", signingIn: "साइन इन हो रहा है…", signInFailed: "साइन इन नहीं हुआ। फिर कोशिश करें।",
     demoCA: "सीए के रूप में आगे बढ़ें", demoCAHint: "हर ग्राहक के बिल, 2B के अंतर और मालिक की मंज़ूरी के लिए रुका काम।", demoOwner: "व्यवसाय मालिक के रूप में आगे बढ़ें", demoOwnerHint: "क्या बकाया है, मंज़ूरी के लिए बिल और जोखिम वाला क्रेडिट, आपकी भाषा में।", demoHint: "डेमो खाते। साइन अप की ज़रूरत नहीं।",
     demoChecking: "डेमो खाते जाँचे जा रहे हैं…", demoUnavailable: "डेमो के लिए सर्वर से संपर्क नहीं हुआ।", retry: "फिर कोशिश करें",
@@ -108,7 +108,7 @@ export const AUTH: Record<AuthLang, AuthText> = {
   },
   kn: {
     brand: "Kosh AI", language: "ಭಾಷೆ", languageName: "ಕನ್ನಡ", home: "ಮುಖಪುಟಕ್ಕೆ ಮರಳಿ", skip: "ಮುಖ್ಯ ವಿಷಯಕ್ಕೆ ಹೋಗಿ",
-    eyebrow: "KOSH AI · ಮೌಲ್ಯಮಾಪನ ಆವೃತ್ತಿ", signIn: "ಸೈನ್ ಇನ್", signInTitle: "ಮತ್ತೆ ಸ್ವಾಗತ.", signInBody: "ಬಿಲ್, ಲೆಕ್ಕ ಮತ್ತು ಮುಂದಿನ ಕೆಲಸ, ಒಂದೇ ಕಡೆ.",
+    eyebrow: "KOSH AI", signIn: "ಸೈನ್ ಇನ್", signInTitle: "ಮತ್ತೆ ಸ್ವಾಗತ.", signInBody: "ಬಿಲ್, ಲೆಕ್ಕ ಮತ್ತು ಮುಂದಿನ ಕೆಲಸ, ಒಂದೇ ಕಡೆ.",
     username: "ಬಳಕೆದಾರ ಹೆಸರು", password: "ಪಾಸ್‌ವರ್ಡ್", showPassword: "ಪಾಸ್‌ವರ್ಡ್ ತೋರಿಸಿ", signingIn: "ಸೈನ್ ಇನ್ ಆಗುತ್ತಿದೆ…", signInFailed: "ಸೈನ್ ಇನ್ ಆಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
     demoCA: "ಸಿಎ ಆಗಿ ಮುಂದುವರಿಯಿರಿ", demoCAHint: "ಪ್ರತಿ ಗ್ರಾಹಕರ ಬಿಲ್‌ಗಳು, 2B ವ್ಯತ್ಯಾಸಗಳು ಮತ್ತು ಮಾಲೀಕರ ಅನುಮೋದನೆಗೆ ಕಾಯುತ್ತಿರುವ ಕೆಲಸ.", demoOwner: "ವ್ಯಾಪಾರ ಮಾಲೀಕರಾಗಿ ಮುಂದುವರಿಯಿರಿ", demoOwnerHint: "ಬಾಕಿ ಇರುವುದು, ಅನುಮೋದನೆಗೆ ಬಿಲ್‌ಗಳು ಮತ್ತು ಅಪಾಯದಲ್ಲಿರುವ ಕ್ರೆಡಿಟ್, ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ.", demoHint: "ಡೆಮೊ ಖಾತೆಗಳು. ಸೈನ್ ಅಪ್ ಬೇಕಿಲ್ಲ.",
     demoChecking: "ಡೆಮೊ ಖಾತೆಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…", demoUnavailable: "ಡೆಮೊಗಾಗಿ ಸರ್ವರ್ ಸಂಪರ್ಕ ಸಿಗಲಿಲ್ಲ.", retry: "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",

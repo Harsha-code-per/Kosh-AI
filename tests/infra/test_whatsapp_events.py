@@ -94,7 +94,7 @@ def test_photo_and_button_survive_restart_and_retry(monkeypatch, live):
     text = sent[0]["interactive"]["body"]["text"]
     assert "Example Traders" in text and "EX-15" in text and "GST: INR 180.00" in text
     buttons = [button["reply"] for button in sent[0]["interactive"]["action"]["buttons"]]
-    assert [button["title"] for button in buttons] == ["Approve", "Ask my CA"]
+    assert [button["title"] for button in buttons] == ["Prepare Tally entry", "Ask my CA"]
 
     second = TestClient(create_app(SECRET, WA_SECRET))
     assert post(second, "wamid.photo").json()["new_messages"] == 0 and len(sent) == 1
@@ -171,6 +171,17 @@ def test_a_bill_sent_as_a_file_is_read_and_a_voice_note_gets_help(monkeypatch, l
     assert "Example Traders" in sent[-1]["interactive"]["body"]["text"]
     assert post(client, "wamid.voice", kind="audio", audio={"id": "99"}).json()["new_messages"] == 1
     assert "photo of a supplier bill" in sent[-1]["text"]["body"]
+
+
+def test_a_bill_that_needs_a_question_still_reaches_the_ca(monkeypatch, live):
+    headers, _ = live
+    sent = fake_graph(monkeypatch, bill={**BILL, "rate": "9", "total_amount": "1300.00"})     # rate and total prove nothing
+    client = TestClient(create_app(SECRET, WA_SECRET))
+    assert post(client, "wamid.unclear").json()["new_messages"] == 1
+    assert "not a standard slab" in json.dumps(sent[-1])
+    bills = client.get("/api/v1/bills/received", headers=headers).json()["bills"]
+    assert [(b["invoice_no"], b["taxable_value"], b["cgst_amt"], b["itc_eligibility"], b["review_flags"]) for b in bills] == \
+        [("EX-15", "1000.00", "0.00", None, ["NEEDS_REVIEW"])]
 
 
 def test_flagged_invoice_only_offers_ca_review(monkeypatch, live):
@@ -253,9 +264,9 @@ def test_twilio_sandbox_photo_and_numbered_reply_stage_one_batch(monkeypatch, li
     assert post_twilio(client, "MM1", token="wrong", NumMedia="1", MediaUrl0=MEDIA).status_code == 401
     assert post_twilio(client, "SM0", Body="1").status_code == 200 and "no open bill card" in sent[-1]
     assert post_twilio(client, "MM1", NumMedia="1", MediaUrl0=MEDIA).status_code == 200
-    assert "Example Traders" in sent[-1] and "Reply 1 to Approve" in sent[-1]
+    assert "Example Traders" in sent[-1] and "Reply 1 to prepare the Tally entry" in sent[-1]
     assert post_twilio(client, "MM1", NumMedia="1", MediaUrl0=MEDIA).status_code == 200 and len(sent) == 2  # replay
-    assert post_twilio(client, "SM1", Body="1").status_code == 200 and "staged in Tally Approvals" in sent[-1]
+    assert post_twilio(client, "SM1", Body="1").status_code == 200 and "Tally entry ready" in sent[-1]
     assert post_twilio(client, "SM2", Body="1").status_code == 200 and "no open bill card" in sent[-1]
     batches = client.get("/api/v1/tally/batches", headers=headers).json()["batches"]
     assert len(batches) == 1 and batches[0]["status"] == "PENDING_APPROVAL"

@@ -32,7 +32,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <SandboxNotice path={path} />
         <FirmClientHeader />
         <main id="main"><AuthGate><BooksProvider>{children}</BooksProvider><AskKosh /></AuthGate></main>
-        <footer>Kosh AI · Client approval stays with the client. <span>Demo workspace / October 2026</span></footer>
+        <footer>Kosh AI · Client approval stays with the client.</footer>
       </div>
     </div>
   </FirmClientsProvider></AssistantProvider>;

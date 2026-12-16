@@ -134,7 +134,7 @@ class Twilio:
         if reply["type"] == "interactive":
             keys = [button["reply"]["id"].split(":")[0] for button in reply["interactive"]["action"]["buttons"]]
             body = reply["interactive"]["body"]["text"] + "\n\n" + (
-                "Reply 1 to Approve or 2 to ask your CA." if "stage" in keys else "Reply 2 to ask your CA.")
+                "Reply 1 to prepare the Tally entry or 2 to ask your CA." if "stage" in keys else "Reply 2 to ask your CA.")
         else:
             body = reply["text"]["body"]
         self.client.post(f"{TWILIO_API}/{self.sid}/Messages.json", auth=self.auth,
@@ -166,7 +166,7 @@ def _text(body):
 
 
 def _card(body, card_id, may_stage):
-    actions = [("stage", "Approve"), ("ca", "Ask my CA")] if may_stage else [("ca", "Ask my CA")]
+    actions = [("stage", "Prepare Tally entry"), ("ca", "Ask my CA")] if may_stage else [("ca", "Ask my CA")]
     buttons = [{"type": "reply", "reply": {"id": f"{key}:{card_id.hex}", "title": title}} for key, title in actions]
     return {"type": "interactive", "interactive": {"type": "button", "body": {"text": body[:1024]}, "action": {"buttons": buttons}}}
 
@@ -252,7 +252,7 @@ def _photo(graph, store, config, message, conn):
                        (("Taxable", "taxable"), ("GST rate", "rate"), ("Printed total", "total_amount")))
     head = "\n".join(" ".join(line.split())[:104] for line in summary)
     issues = "\n".join(f"• {' '.join(note.split())[:150]}" for note in questions + flags)[:390]
-    footer = "Approve to stage for review in Tally Approvals." if may_stage else "Please check the paper bill with your CA before staging."
+    footer = "Prepare the Tally entry, then approve it in Kosh." if may_stage else "Please check the paper bill with your CA before staging."
     card_id = uuid.uuid4()
     return card_id, draft if may_stage else None, _card("\n".join(part for part in (head, issues, footer) if part), card_id, may_stage)
 
@@ -278,7 +278,7 @@ def _button(app, conn, config, binding, message):
         return _text("Please ask your CA to review this bill. Nothing was staged for Tally.")
     result = app.state.tally_stage_vouchers(tally.BatchIn(company=config.company, drafts=[row[0]]),
                                            {"tenant_id": config.tenant, "role": "OWNER"}, conn=conn)
-    return _text(f"Draft staged in Tally Approvals. Content hash: {result['payload_sha256'][:12]}. Open the workbench to review and approve the batch.")
+    return _text(f"Tally entry ready. Open Kosh, go to Tally approvals and approve it before it is posted. Content hash: {result['payload_sha256'][:12]}.")
 
 
 async def _body(request: Request) -> bytes:

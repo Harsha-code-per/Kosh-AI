@@ -14,7 +14,7 @@ const messages: Record<string, string> = {
   GSTIN_INVALID: "The supplier's GST identification number looks invalid. Check it with the supplier.",
   GSTIN_MISSING: "The supplier's GST identification number is missing. Ask the supplier for it.",
   NO_GST_CHARGED: "Bill of supply: the supplier charged no GST, so there is no credit to claim.",
-  ITC_BLOCKED_17_5: "GST paid on this purchase may not be claimable under section 17(5). Ask your accountant before claiming it.",
+  ITC_BLOCKED_17_5: "GST paid on this purchase is blocked under section 17(5) unless an exception applies. Treat it as a cost until checked.",
   GST_ASSUMED_INTRASTATE: "We assumed the supplier is in your state when splitting GST. Check the supplier's state.",
   NEEDS_REVIEW: "Please check this entry before adding it to your books.",
   SUSPICIOUS_TEXT: "This text contains unusual instructions. Check the transaction details before continuing.",

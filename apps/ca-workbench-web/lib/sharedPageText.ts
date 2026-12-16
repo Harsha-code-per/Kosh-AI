@@ -1,7 +1,7 @@
 export const SHARED_PAGE_TEXT = {
   en: {
     loading: "Loading…", failed: "Could not load the records.", retry: "Refresh",
-    scope: "This view covers the signed-in workspace. Firm-wide client linking is pending.",
+    scope: "This view covers the workspace you are working in.",
     calendar: "My GST due dates", registration: "GST registration",
     calendarNote: "Standard dates for your saved GST registrations. Check the GST portal for extensions and filing status.",
     noRegistrations: "There are no saved GST registrations in this workspace.",
@@ -24,7 +24,7 @@ export const SHARED_PAGE_TEXT = {
   },
   hi: {
     loading: "लोड हो रहा है…", failed: "रिकॉर्ड लोड नहीं हो सके।", retry: "फिर से लोड करें",
-    scope: "यह दृश्य मौजूदा कार्यक्षेत्र तक सीमित है। फर्म के ग्राहकों को जोड़ने की सुविधा अभी उपलब्ध नहीं है।",
+    scope: "यह दृश्य उसी कार्यक्षेत्र का है जिसमें आप काम कर रहे हैं।",
     calendar: "मेरी GST की नियत तारीखें", registration: "GST पंजीकरण",
     calendarNote: "आपके सहेजे गए GST पंजीकरणों की सामान्य तारीखें। बदली हुई तारीखें और रिटर्न की स्थिति GST पोर्टल पर देखें।",
     noRegistrations: "इस कार्यक्षेत्र में कोई GST पंजीकरण सहेजा नहीं गया है।",
@@ -47,7 +47,7 @@ export const SHARED_PAGE_TEXT = {
   },
   kn: {
     loading: "ಲೋಡ್ ಆಗುತ್ತಿದೆ…", failed: "ದಾಖಲೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.", retry: "ಮತ್ತೆ ಲೋಡ್ ಮಾಡಿ",
-    scope: "ಈ ನೋಟವು ಪ್ರಸ್ತುತ ಕಾರ್ಯಕ್ಷೇತ್ರಕ್ಕೆ ಸೀಮಿತವಾಗಿದೆ. ಸಂಸ್ಥೆಯ ಗ್ರಾಹಕರನ್ನು ಲಿಂಕ್ ಮಾಡುವ ಸೌಲಭ್ಯ ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ.",
+    scope: "ಈ ನೋಟವು ನೀವು ಕೆಲಸ ಮಾಡುತ್ತಿರುವ ಕಾರ್ಯಕ್ಷೇತ್ರದ್ದು.",
     calendar: "ನನ್ನ GST ಗಡುವುಗಳು", registration: "GST ನೋಂದಣಿ",
     calendarNote: "ನಿಮ್ಮ ಉಳಿಸಿದ GST ನೋಂದಣಿಗಳ ಸಾಮಾನ್ಯ ಗಡುವುಗಳು. ವಿಸ್ತರಣೆಗಳು ಮತ್ತು ಸಲ್ಲಿಕೆಯ ಸ್ಥಿತಿಗೆ GST ಪೋರ್ಟಲ್ ನೋಡಿ.",
     noRegistrations: "ಈ ಕಾರ್ಯಕ್ಷೇತ್ರದಲ್ಲಿ ಯಾವುದೇ GST ನೋಂದಣಿ ಉಳಿಸಲಾಗಿಲ್ಲ.",

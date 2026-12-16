@@ -71,6 +71,9 @@ def test_only_counterpart_accepts_and_revocation_denies_next_read(api, inviter):
     assert api.get(AUDIT, headers=selected(owner, client)).status_code == 403
     assert api.get("/api/v1/workspace/notice-summary", headers=scoped).status_code == 403
     assert api.post("/api/v1/tally/bridges", headers=scoped, json={"company": "Client"}).status_code == 403
+    recon = {"purchases": [], "gstr2b": []}
+    assert api.post("/api/v1/gst/29AJKPH4821L1ZV/reconcile-2b", headers=scoped, json=recon).status_code != 403   # the CA's own work is not refused
+    assert api.post("/api/v1/tally/batches/x/approve", headers=scoped, json={"payload_sha256": "0" * 64}).status_code == 403
     assert api.post(f"{path}/revoke", headers=sender).status_code == 200
     assert api.get(AUDIT, headers=scoped).status_code == 403
     assert api.get(AUDIT, headers=ca).status_code == 200

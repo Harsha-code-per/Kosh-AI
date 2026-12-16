@@ -26,10 +26,28 @@ def dedup_hash(gstin: str, invoice_no: str, day: date) -> str:
     return hashlib.sha256(f"{gstin}|{number}|{_fy(day)}".encode()).hexdigest()
 
 
+def _unsettled(raw: dict) -> dict | None:
+    """A bill the reader could not turn into an entry (rate unclear, figures disagree) is still kept for the CA:
+    the taxable value as read, no GST counted and no credit until someone checks it."""
+    try:
+        day = date.fromisoformat(str(raw.get("invoice_date") or "")[:10])
+        taxable = Decimal(str(raw.get("taxable") or "").replace(",", ""))
+    except (ValueError, ArithmeticError):
+        return None
+    number = str(raw.get("invoice_no") or "").strip()
+    if not number or not taxable.is_finite() or taxable <= 0:
+        return None
+    return {"reference": number, "date": day.isoformat(), "party": str(raw.get("supplier_name") or "").strip(),
+            "party_gstin": str(raw.get("supplier_gstin") or ""), "lines": [{"ledger": "Purchases", "amount": f"{taxable:.2f}"}],
+            "flags": ["NEEDS_REVIEW"], "confidence": "0"}
+
+
 def record(conn, tenant: str, result: dict, via: str = "WHATSAPP") -> dict | None:
     """Save a read bill. Returns {"duplicate": bool, ...} or None when the bill had no amounts to keep."""
     draft = result.get("draft")
-    if not draft or not draft.get("lines") or not draft.get("reference") or not draft.get("date"):
+    if not draft or not draft.get("lines"):
+        draft = _unsettled(result.get("extracted") or {})
+    if not draft or not draft.get("reference") or not draft.get("date"):
         return None
     amounts = {line["ledger"]: Decimal(line["amount"]) for line in draft["lines"]}
     gstin = (draft.get("party_gstin") or "").strip().upper()
@@ -37,7 +55,7 @@ def record(conn, tenant: str, result: dict, via: str = "WHATSAPP") -> dict | Non
     day = date.fromisoformat(str(draft["date"])[:10])
     flags = sorted({*result.get("flags", []), *draft.get("flags", [])} - {"RATE_FROM_CGST_SGST", "NO_GST_CHARGED"})
     flags = [flag for flag in flags if not flag.startswith("NEW_LEDGER:")]
-    itc = ("BLOCKED_17_5" if "ITC_BLOCKED_17_5" in flags else "INELIGIBLE" if "NO_GST_CHARGED" in result.get("flags", [])
+    itc = (None if "NEEDS_REVIEW" in flags else "BLOCKED_17_5" if "ITC_BLOCKED_17_5" in flags else "INELIGIBLE" if "NO_GST_CHARGED" in result.get("flags", [])
            else "ELIGIBLE" if gstin and gst.is_valid_gstin(gstin) else "INELIGIBLE")
     row = conn.execute(
         "INSERT INTO invoices_inward_outward (tenant_id, direction, counterparty_gstin, invoice_no, invoice_date, place_of_supply,"
