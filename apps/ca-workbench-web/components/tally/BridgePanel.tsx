@@ -13,7 +13,7 @@ export function BridgePanel({ token, company, children }: { token: string; compa
   useEffect(() => { setSite(window.location.origin); }, []);
   return <section className="panel tally-step"><h2>Connect your Tally</h2><p>A bridge is a small program on your Tally computer. It collects only the content you approve here.</p>
     <ol><li>In Tally, open F1 Help &gt; Settings &gt; Advanced Configuration. Turn on the HTTP port and use port 9000. Keep your company open.</li>
-    <li>Download the bridge from <code>apps/tally-bridge</code> in the Kosh AI repository onto that computer. Python must be installed.</li>
+    <li><a href="https://raw.githubusercontent.com/loktrishal-05/Kosh-AI/main/apps/tally-bridge/tally_bridge.py" download>Download the bridge (tally_bridge.py)</a> onto that computer. Python 3.10 or newer must be installed; <a href="https://github.com/loktrishal-05/Kosh-AI/blob/main/apps/tally-bridge/README.md" target="_blank" rel="noreferrer">step-by-step guide</a>.</li>
     <li>Create a pairing code below, then run <code className="tally-code">python tally_bridge.py pair --api {site} --code &lt;code&gt;</code>Replace &lt;code&gt; with your pairing code.</li>
     <li>Run <code>python tally_bridge.py run</code>. Keep it running to collect approved entries.</li></ol>
     {children}

@@ -14,7 +14,7 @@ export const ACCESS: Record<string, Role[]> = {
   "/compliance/rules": CA,
   "/owner": OWNER, "/compliance/msme": OWNER, "/cash": OWNER,
   "/account/client-links": FIRM_LINKS,
-  "/tally/approvals": BOTH, "/compliance/calendar": BOTH, "/compliance/notices": BOTH, "/audit": BOTH, "/schemes": BOTH, "/gst": BOTH, "/ewb": BOTH, "/account/security": BOTH,
+  "/tally/approvals": BOTH, "/tally/setup": BOTH, "/tally/connection": BOTH, "/compliance/calendar": BOTH, "/compliance/notices": BOTH, "/audit": BOTH, "/schemes": BOTH, "/gst": BOTH, "/ewb": BOTH, "/account/security": BOTH,
 };
 
 const clean = (path: string) => (path.length > 1 ? path.replace(/\/+$/, "") : path);

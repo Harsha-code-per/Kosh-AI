@@ -6,6 +6,7 @@ import { SharedPage } from "../../components/app/SharedPage";
 import "./tally.css";
 
 export default function TallyLayout({ children }: { children: ReactNode }) {
-  return <SharedPage owner={() => <div className="tally-assistant">{children}</div>}
+  // The owner approves entries and pairs their own Tally PC (setup, connection), so they need the provider too.
+  return <SharedPage owner={() => <TallyProvider><div className="tally-assistant">{children}</div></TallyProvider>}
     staff={() => <TallyProvider>{children}</TallyProvider>} />;
 }

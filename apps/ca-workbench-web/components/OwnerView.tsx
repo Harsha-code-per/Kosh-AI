@@ -41,6 +41,7 @@ function OwnerWorkspace({ lang, setLang }: { lang: Lang; setLang: (lang: Lang) =
       {summary.length ? <>{summary.map(line => <p key={line}>{line}</p>)}
         {typeof window !== "undefined" && "speechSynthesis" in window ? <button type="button" onClick={readAloud}>{LISTEN[lang][0]}</button> : null}</>
         : <p>{t.emptyOwner}</p>}
+      <p className="owner-wa-note">{t.waNote}</p>
       <nav className="owner-workspace-links" aria-label={ownerTitle(lang)}>
         <Link className="button-link primary" href="/tally/approvals">{t.approvals}</Link>
         <Link className="button-link" href="/owner/approve">{OWNER_APPROVAL[lang].openApprove}</Link>

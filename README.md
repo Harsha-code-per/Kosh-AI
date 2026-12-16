@@ -10,6 +10,10 @@
 
 **[Open the live app](https://kosh-ai-web.vercel.app)** · On the sign-in page, choose **Demo admin: sign in with one click**.
 
+> **WhatsApp during the hackathon:** bills go to Meta's WhatsApp test number **+1 555 635 6331**. Meta lets a test number
+> exchange messages only with phones registered in our Meta app, and Kosh accepts bills only from registered owner phones.
+> A message from any other phone gets no reply. To try it, ask the team to register your number, or watch the demo video.
+
 </div>
 
 ![Kosh AI landing page](docs/assets/landing.jpg)
@@ -62,9 +66,9 @@ Tally connection posts it  ──▶  audit trail (hash chain)
 |---|---|
 | **The CA's clients, ranked by what needs attention** | ![Clients](docs/assets/workbench-clients.jpg) |
 | **A client's bills against GSTR-2B, each difference named** | ![GSTR-2B match](docs/assets/workbench-client-2b.jpg) |
-| **The bill card on WhatsApp** | ![WhatsApp bill card](docs/assets/whatsapp-bill-card.png) |
-| **The owner on a phone, in three languages** | ![Owner view](docs/assets/owner-phone.jpg) |
-| **Tally approvals: nothing is posted without the owner** | ![Tally approvals](docs/assets/tally-approvals.jpg) |
+| **The bill card on WhatsApp** (drawn from the bot's real replies; the pilot uses Meta's test number) | ![WhatsApp bill card](docs/assets/whatsapp-bill-card.png) |
+| **The owner's month in plain words, read aloud in three languages** | ![Owner view](docs/assets/owner-phone.jpg) |
+| **Tally approvals: approved by the owner, then posted by their paired Tally PC** | ![Tally approvals](docs/assets/tally-approvals.jpg) |
 | **Audit trail you can verify** | ![Audit trail](docs/assets/audit-trail.jpg) |
 
 ## Built for trust
@@ -135,7 +139,7 @@ CI runs both suites on every pull request, including a browser journey against P
 ## Limits
 
 - Filing is simulated against a mock portal. Nothing in this repository can file a real return.
-- The live WhatsApp number is Meta's test number, which only reaches registered phones.
+- WhatsApp runs on Meta's test number (+1 555 635 6331): only registered phones can send bills. A verified business number removes this limit.
 - Hindi and Kannada text awaits review by native speakers.
 
 ## License

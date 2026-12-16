@@ -65,9 +65,11 @@ test("collapsed and folded-group preferences round-trip and survive broken stora
   assert.equal(readCollapsed(undefined), false);
 });
 
-test("a one-page group never stays folded: an owner sees Approvals and Audit trail even after a CA folded Tally and Insights", () => {
-  const closed = ["groupTally", "groupInsights"] as const;
+test("a one-page group never stays folded: an owner sees Audit trail even after a CA folded Insights", () => {
+  const closed = ["groupInsights"] as const;
   const owner = navFor("OWNER"), ca = navFor("CA");
+  // The owner pairs their own Tally PC, so their Tally group has approvals, setup and connection.
+  assert.deepEqual(owner.find(g => g.id === "groupTally")?.items.map(item => item.href), ["/tally/approvals", "/tally/setup", "/tally/connection"]);
   for (const id of closed) {
     assert.equal(owner.find(g => g.id === id)?.items.length, 1);
     assert.equal(isFolded(owner.find(g => g.id === id)!, closed), false);

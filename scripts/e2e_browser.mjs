@@ -578,10 +578,10 @@ function assert(condition, message) {
 // Each demo role, its home, and how many sidebar links it should see (lib/access.ts decides; change both together).
 const ROLES = {
   CA: { button: "Continue as CA", home: "/clients", links: 26, user: "Demo CA" },
-  OWNER: { button: "Continue as business owner", home: "/owner", links: 13, user: "Demo business owner" },
+  OWNER: { button: "Continue as business owner", home: "/owner", links: 15, user: "Demo business owner" },
 };
 // Pages only the other role may open; visiting one must send you to your own home.
-const ONLY = { CA: ["/clients", "/import", "/reconcile", "/books", "/filing", "/vendors", "/impact", "/tally/setup"], OWNER: ["/owner", "/compliance/msme", "/cash/forecast", "/cash/loan-readiness"] };
+const ONLY = { CA: ["/clients", "/import", "/reconcile", "/books", "/filing", "/vendors", "/impact", "/tally/bank"], OWNER: ["/owner", "/compliance/msme", "/cash/forecast", "/cash/loan-readiness"] };
 const PUBLIC_PAGES = ["/", "/signin", "/signup", "/privacy", "/terms", "/reply/not-a-real-link"];
 
 async function signedInRole(ctx) {
@@ -1043,7 +1043,7 @@ async function scenarioOwnerPhone(ctx) {
   await ctx.setViewport("mobile");
   try {
     await ctx.navigate(`${ctx.baseUrl}/signin`);
-    await ctx.evalJs(() => { try { localStorage.setItem("kosh-nav-groups", JSON.stringify(["groupTally", "groupInsights"])); } catch { /* storage blocked */ } });
+    await ctx.evalJs(() => { try { localStorage.setItem("kosh-nav-groups", JSON.stringify(["groupInsights"])); } catch { /* storage blocked */ } });
     await ensureSignedIn(ctx, "OWNER");
     await waitForMainHeading(ctx);
     await ctx.evalJs(() => document.querySelector(".mobilebar-menu")?.click());

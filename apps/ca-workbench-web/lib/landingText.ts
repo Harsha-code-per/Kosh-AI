@@ -24,7 +24,7 @@ export const LAND = {
     riseBody: "The CA sees every client ranked by deadline and exceptions, and opens only what needs a human.", sandbox: "Example practice. Figures are illustrative.",
     kpi: ["Clients", "Ready to file", "With exceptions", "Total exceptions"], due: "Due", agentsTitle: "What Kosh does for you",
     agents: [
-      { title: "Read the bill", body: "Send a bill photo on WhatsApp or upload a PDF. Kosh reads it, checks the GSTIN and flags anything it is unsure of." },
+      { title: "Read the bill", body: "Send a bill photo on WhatsApp or upload a PDF. Kosh reads it, checks the GSTIN and flags anything it is unsure of. During the pilot, bills go to our WhatsApp number +1 555 635 6331, which Meta limits to phones registered with Kosh." },
       { title: "Check the arithmetic", body: "GST, TDS and e-way bill validity are worked out by fixed tax rules. AI never does the sums." },
       { title: "Nudge the supplier", body: "Kosh matches bills with GSTR-2B and reminds suppliers about missing entries: at most three reminders a bill, 48 hours apart." },
       { title: "Explain in the owner's language", body: "Owners get a plain summary in English, Hindi or Kannada, using only the figures Kosh worked out." },
@@ -52,7 +52,7 @@ export const LAND = {
     riseBody: "CA हर ग्राहक को आख़िरी तारीख़ और गड़बड़ियों के क्रम में देखता है और सिर्फ़ वही खोलता है जहाँ इंसान चाहिए।", sandbox: "उदाहरण प्रैक्टिस। आँकड़े सिर्फ़ उदाहरण हैं।",
     kpi: ["ग्राहक", "फाइल के लिए तैयार", "गड़बड़ी वाले", "कुल गड़बड़ियाँ"], due: "अंतिम तिथि", agentsTitle: "Kosh आपके लिए क्या करता है",
     agents: [
-      { title: "बिल पढ़ना", body: "WhatsApp पर बिल की फोटो भेजें या PDF अपलोड करें। Kosh उसे पढ़ता है, GSTIN जाँचता है और जिस पर पक्का नहीं है उसे चिह्नित करता है।" },
+      { title: "बिल पढ़ना", body: "WhatsApp पर बिल की फोटो भेजें या PDF अपलोड करें। Kosh उसे पढ़ता है, GSTIN जाँचता है और जिस पर पक्का नहीं है उसे चिह्नित करता है। पायलट के दौरान WhatsApp, Meta के टेस्ट नंबर (+1 555 635 6331) पर चलता है, जो सिर्फ़ Kosh में पंजीकृत फ़ोन से बिल लेता है।" },
       { title: "हिसाब जाँचना", body: "GST, TDS और ई-वे बिल की वैधता तय कर नियमों से निकाली जाती है। AI कभी हिसाब नहीं करता।" },
       { title: "सप्लायर को याद दिलाना", body: "Kosh बिलों का GSTR-2B से मिलान करता है और छूटी प्रविष्टियों के लिए सप्लायर को याद दिलाता है: प्रति बिल अधिकतम तीन बार, 48 घंटे के अंतर से।" },
       { title: "मालिक की भाषा में समझाना", body: "मालिक को अंग्रेज़ी, हिंदी या कन्नड़ में सरल सारांश मिलता है, सिर्फ़ Kosh के निकाले आँकड़ों से।" },
@@ -80,7 +80,7 @@ export const LAND = {
     riseBody: "CA ಪ್ರತಿ ಗ್ರಾಹಕರನ್ನು ಕೊನೆಯ ದಿನಾಂಕ ಮತ್ತು ದೋಷಗಳ ಕ್ರಮದಲ್ಲಿ ನೋಡುತ್ತಾರೆ, ಮನುಷ್ಯ ಬೇಕಾದದ್ದನ್ನು ಮಾತ್ರ ತೆರೆಯುತ್ತಾರೆ.", sandbox: "ಉದಾಹರಣೆ ಪ್ರಾಕ್ಟೀಸ್. ಅಂಕಿಗಳು ಉದಾಹರಣೆಗೆ ಮಾತ್ರ.",
     kpi: ["ಗ್ರಾಹಕರು", "ಸಲ್ಲಿಕೆಗೆ ಸಿದ್ಧ", "ದೋಷಗಳಿರುವವು", "ಒಟ್ಟು ದೋಷಗಳು"], due: "ಕೊನೆಯ ದಿನಾಂಕ", agentsTitle: "Kosh ನಿಮಗಾಗಿ ಏನು ಮಾಡುತ್ತದೆ",
     agents: [
-      { title: "ಬಿಲ್ ಓದುವುದು", body: "WhatsApp ನಲ್ಲಿ ಬಿಲ್‌ನ ಫೋಟೋ ಕಳುಹಿಸಿ ಅಥವಾ PDF ಅಪ್‌ಲೋಡ್ ಮಾಡಿ. Kosh ಅದನ್ನು ಓದಿ, GSTIN ಪರಿಶೀಲಿಸಿ, ಖಚಿತವಿಲ್ಲದ್ದನ್ನು ಗುರುತಿಸುತ್ತದೆ." },
+      { title: "ಬಿಲ್ ಓದುವುದು", body: "WhatsApp ನಲ್ಲಿ ಬಿಲ್‌ನ ಫೋಟೋ ಕಳುಹಿಸಿ ಅಥವಾ PDF ಅಪ್‌ಲೋಡ್ ಮಾಡಿ. Kosh ಅದನ್ನು ಓದಿ, GSTIN ಪರಿಶೀಲಿಸಿ, ಖಚಿತವಿಲ್ಲದ್ದನ್ನು ಗುರುತಿಸುತ್ತದೆ. ಪೈಲಟ್ ಅವಧಿಯಲ್ಲಿ WhatsApp, Meta ಪರೀಕ್ಷಾ ಸಂಖ್ಯೆಯಲ್ಲಿ (+1 555 635 6331) ನಡೆಯುತ್ತದೆ; Kosh ನಲ್ಲಿ ನೋಂದಾಯಿಸಿದ ಫೋನ್‌ಗಳಿಂದ ಮಾತ್ರ ಬಿಲ್ ಸ್ವೀಕರಿಸುತ್ತದೆ." },
       { title: "ಲೆಕ್ಕ ಪರಿಶೀಲಿಸುವುದು", body: "GST, TDS ಮತ್ತು ಇ-ವೇ ಬಿಲ್ ಮಾನ್ಯತೆಯನ್ನು ನಿಶ್ಚಿತ ತೆರಿಗೆ ನಿಯಮಗಳಿಂದ ಲೆಕ್ಕ ಮಾಡಲಾಗುತ್ತದೆ. AI ಎಂದಿಗೂ ಲೆಕ್ಕ ಮಾಡುವುದಿಲ್ಲ." },
       { title: "ಪೂರೈಕೆದಾರರಿಗೆ ನೆನಪಿಸುವುದು", body: "Kosh ಬಿಲ್‌ಗಳನ್ನು GSTR-2B ಜೊತೆ ಹೊಂದಿಸಿ, ಕಾಣೆಯಾದ ದಾಖಲೆಗಳಿಗೆ ಪೂರೈಕೆದಾರರಿಗೆ ನೆನಪಿಸುತ್ತದೆ: ಪ್ರತಿ ಬಿಲ್‌ಗೆ ಗರಿಷ್ಠ ಮೂರು ಬಾರಿ, 48 ಗಂಟೆಗಳ ಅಂತರದಲ್ಲಿ." },
       { title: "ಮಾಲೀಕರ ಭಾಷೆಯಲ್ಲಿ ವಿವರಿಸುವುದು", body: "ಮಾಲೀಕರಿಗೆ ಇಂಗ್ಲಿಷ್, ಹಿಂದಿ ಅಥವಾ ಕನ್ನಡದಲ್ಲಿ ಸರಳ ಸಾರಾಂಶ ಸಿಗುತ್ತದೆ, Kosh ಲೆಕ್ಕ ಮಾಡಿದ ಅಂಕಿಗಳಿಂದ ಮಾತ್ರ." },

@@ -26,7 +26,7 @@ ACCESS = {
     "/compliance/rules": CA,
     "/owner": OWNER, "/compliance/msme": OWNER, "/cash": OWNER,
     "/account/client-links": FIRM_LINKS,
-    "/tally/approvals": BOTH, "/compliance/calendar": BOTH, "/compliance/notices": BOTH, "/audit": BOTH,
+    "/tally/approvals": BOTH, "/tally/setup": BOTH, "/tally/connection": BOTH, "/compliance/calendar": BOTH, "/compliance/notices": BOTH, "/audit": BOTH,
     "/schemes": BOTH, "/gst": BOTH, "/ewb": BOTH, "/account/security": BOTH,
 }
 
