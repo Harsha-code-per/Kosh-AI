@@ -44,6 +44,8 @@ const ownerMarkers = {
   mismatch: ["{n}"],
   cash: ["{p}"],
   pay: ["{a}"],
+  bills: ["{n}"],
+  waiting: ["{a}"],
 };
 
 function flatten(value, key = "") {

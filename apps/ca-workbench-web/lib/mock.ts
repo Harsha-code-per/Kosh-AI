@@ -10,7 +10,7 @@ export type Client = {
   filing: "Monthly" | "QRMP"; period: string; returnPeriod: string; deadline: string;
   pendingVendor2b: number; rule37Adjustments: number; rcmAdjustments: number;
   cashShortfall: boolean; cashRatioPct: number; exceptions: number;
-  readyToFile: boolean; otpRequested: boolean; netGstPayablePaise: number; invoices: Invoice[];
+  readyToFile: boolean; otpRequested: boolean; filed: boolean; billsPending: number; netGstPayablePaise: number; invoices: Invoice[];
 };
 
 function mulberry32(seed: number) {
@@ -66,7 +66,10 @@ export function generateClients(): Client[] {
       filing, period: "October 2026", returnPeriod: "102026", deadline: filing === "Monthly" ? "2026-11-20" : "2027-01-22",
       pendingVendor2b, rule37Adjustments, rcmAdjustments, cashShortfall,
       cashRatioPct: cashShortfall ? 45 + integer(45) : 100,
-      exceptions, readyToFile: exceptions === 0, otpRequested: false,
+      exceptions, readyToFile: exceptions === 0,
+      // Mid-month demo spread on the 18 Nov clock: some filed, some waiting on the client, some still sending bills.
+      otpRequested: ready && index % 30 === 5, filed: ready && index % 10 === 0,
+      billsPending: !ready && index % 6 === 1 ? 1 + index % 4 : 0,
       netGstPayablePaise: (5000 + integer(180000)) * 100, invoices,
     };
   });

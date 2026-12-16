@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ownerCards, LANGS } from "./ownerText.ts";
+import { ownerCards, ownerStep, ownerTax, LANGS } from "./ownerText.ts";
 import { clients } from "./mock.ts";
 
 const today = new Date("2026-11-11T00:00:00");
@@ -20,4 +20,16 @@ test("no card is empty, and a past-due date says how many days late, never negat
   const monthly = clients.find(x => x.deadline === "2026-11-20")!;
   assert.match(ownerCards(monthly, "en", new Date("2026-12-10T00:00:00"))[0].text, /was due on 20 November 2026, 20 days ago/);
   assert.doesNotMatch(ownerCards(monthly, "en", new Date("2026-12-10T00:00:00"))[0].text, /due in 0 days/);
+});
+
+test("the owner's tax adds up: sales tax minus credit is what they pay, and a waiting saving never exceeds it", () => {
+  for (const c of clients) {
+    const tax = ownerTax(c);
+    assert.equal(tax.sales - tax.credit, tax.toPay);
+    assert.ok(tax.waiting >= 0 && tax.waiting <= tax.toPay);
+  }
+  const waiting = clients.find(x => x.billsPending)!;
+  assert.equal(ownerStep(waiting), 0);
+  assert.ok(ownerCards(waiting, "kn", today).some(k => k.id === "bills"));
+  assert.equal(ownerStep(clients.find(x => x.filed)!), 3);
 });

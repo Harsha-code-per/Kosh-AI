@@ -2,26 +2,29 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { clients } from "../lib/mock";
-import { LANGS, LISTEN, ownerCards, ownerTitle, type Lang } from "../lib/ownerText";
+import { formatMoney } from "../lib/money";
+import { DEMO_DAY } from "../lib/month";
+import { LANGS, LISTEN, OWNER, ownerCards, ownerStep, ownerTax, ownerTitle, type Lang } from "../lib/ownerText";
 import { OWNER_APPROVAL } from "../lib/ownerApproval";
 import { useAssistantFacts, useWorkbenchLanguage } from "../lib/assistantContext";
 import { ownerFacts } from "../lib/assistantFacts";
 import { bestVoice, noVoiceFor, speechLanguage, speechUtterance } from "../lib/speech";
 import { WORKBENCH } from "../lib/workbenchText";
 import { ViewState } from "./app/ViewState";
+import "./owner/owner-home.css";
 
-/** The shop owner's page: big type, one idea per card, three languages, spoken aloud on request. One small bundle, with no map, chart or table. */
+/** The shop owner's page: big type, one idea per card, three languages, spoken aloud on request. The tax is shown as a sum they can follow, not a chart to decode. */
 export function OwnerView() {
   const { lang, setLang } = useWorkbenchLanguage();
   return <ViewState lang={lang}><OwnerContent lang={lang} setLang={setLang} /></ViewState>;
 }
 function OwnerContent({ lang, setLang }: { lang: Lang; setLang: (lang: Lang) => void }) {
   const t = WORKBENCH[lang], utterance = useRef<SpeechSynthesisUtterance | null>(null);
-  const [idx, setIdx] = useState(Math.min(1, clients.length - 1)), [today] = useState(() => new Date());
+  const [today] = useState(() => new Date(`${DEMO_DAY}T00:00:00`)), [reminded, setReminded] = useState(false);
   const [canSpeak, setCanSpeak] = useState(false), [speaking, setSpeaking] = useState("");
   const [failed, setFailed] = useState<{ id: string; text: string } | null>(null), [noVoice, setNoVoice] = useState(false);
   useEffect(() => { setCanSpeak("speechSynthesis" in window); return () => { utterance.current = null; if ("speechSynthesis" in window) window.speechSynthesis.cancel(); }; }, []);
-  const c = clients[idx];
+  const c = clients[Math.min(1, clients.length - 1)];      // shortcut: the demo owner owns one sample business; a real owner's comes from their tenant (#86)
   useAssistantFacts(useMemo(() => ownerFacts(c, today), [c, today]));
   function stop() { utterance.current = null; window.speechSynthesis?.cancel(); setSpeaking(""); setFailed(null); setNoVoice(false); }
   function listen(id: string, text: string) {
@@ -36,23 +39,43 @@ function OwnerContent({ lang, setLang }: { lang: Lang; setLang: (lang: Lang) => 
     } catch { setSpeaking(""); setFailed({ id, text }); }
   }
   if (!c) return <section className="owner panel empty" lang={lang}><h1>{ownerTitle(lang)}</h1><p>{t.emptyOwner}</p><Link className="button-link primary" href="/clients">{t.clients}</Link></section>;
-  const cards = ownerCards(c, lang, today);
-  const approveText = OWNER_APPROVAL[lang];
+  const cards = ownerCards(c, lang, today), o = OWNER[lang], approveText = OWNER_APPROVAL[lang];
+  const card = (id: string) => cards.find(k => k.id === id), tax = ownerTax(c), step = ownerStep(c);
+  const listenButton = (id: string, text: string) => canSpeak && <button type="button" className="owner-listen" aria-pressed={speaking === id} onClick={() => listen(id, text)}>{LISTEN[lang][speaking === id ? 1 : 0]}</button>;
+  const suppliers = Object.entries(c.invoices.filter(i => i.status === "MISSING_2B").reduce<Record<string, number>>((all, i) => ({ ...all, [i.vendor]: (all[i.vendor] ?? 0) + i.register.taxPaise }), {}));
+  const pay = `${card("pay")!.text}. ${tax.waiting ? o.waiting(formatMoney(tax.waiting)) : ""}`;
+  const bar = (paise: number) => `${paise / Math.max(1, tax.sales) * 100}%`;
   return <section className="owner" lang={lang}>
     <p className="eyebrow">{t.ownerEyebrow}</p>
     <h1>{ownerTitle(lang)}</h1>
-    <div className="owner-pick">
-      <div role="group" aria-label={t.language}>{LANGS.map(l => <button key={l.code} type="button" aria-pressed={lang === l.code} onClick={() => { stop(); setLang(l.code); }}>{l.label}</button>)}</div>
-      <label>{t.business}<select value={idx} onChange={e => { stop(); setIdx(Number(e.target.value)); }}>{clients.slice(0, 10).map((x, i) => <option key={x.id} value={i}>{x.businessName}</option>)}</select></label>
+    <p className="owner-business">{c.businessName}</p>
+    <div className="owner-pick"><div role="group" aria-label={t.language}>{LANGS.map(l => <button key={l.code} type="button" aria-pressed={lang === l.code} onClick={() => { stop(); setLang(l.code); }}>{l.label}</button>)}</div></div>
+
+    <div className="owner-card owner-pay">
+      <p>{card("due")!.text}</p>
+      <dl className="owner-sum">
+        <div><dt>{o.sales}</dt><dd>{formatMoney(tax.sales)}</dd><span className="owner-bar"><i style={{ width: "100%" }} /></span></div>
+        <div className="minus"><dt>{o.credit}</dt><dd>− {formatMoney(tax.credit)}</dd><span className="owner-bar"><i style={{ width: bar(tax.credit) }} /></span></div>
+        <div className="total"><dt>{o.toPay}</dt><dd>{formatMoney(tax.toPay)}</dd><span className="owner-bar"><i style={{ width: bar(tax.toPay) }}>{tax.waiting > 0 && <b style={{ width: `${tax.waiting / tax.toPay * 100}%` }} />}</i></span></div>
+      </dl>
+      {tax.waiting > 0 && <p className="owner-waiting"><span className="hatch" aria-hidden="true" />{o.waiting(formatMoney(tax.waiting))}</p>}
+      {listenButton("pay", `${card("due")!.text} ${pay}`)}
     </div>
-    <div className="owner-card act">
-      <p>{approveText.openApproveHint}</p>
-      <Link className="button-link primary" href="/owner/approve" onClick={() => stop()}>{approveText.openApprove}</Link>
+
+    <div className="owner-card">
+      <h2>{o.stepsTitle}</h2>
+      <ol className="owner-steps">{o.steps.map((label, i) => <li key={label} className={i < step ? "done" : i === step ? "now" : ""} aria-current={i === step ? "step" : undefined}>{i < step ? "✓ " : ""}{label}</li>)}</ol>
     </div>
-    <ul className="owner-cards">{cards.map(k => <li key={k.id} className={k.act ? "owner-card act" : "owner-card"}>
+
+    <ul className="owner-cards">{cards.filter(k => !["due", "pay", "safe"].includes(k.id)).map(k => <li key={k.id} className={k.act ? "owner-card act" : "owner-card"}>
       <p>{k.text}</p>
-      {canSpeak && <button type="button" className="owner-listen" aria-pressed={speaking === k.id} onClick={() => listen(k.id, k.text)}>{LISTEN[lang][speaking === k.id ? 1 : 0]}</button>}
+      {k.id === "bills" && <Link className="button-link primary owner-do" href="/owner/approve" onClick={() => stop()}>{approveText.openApprove}</Link>}
+      {k.id === "missing" && <><h3>{o.suppliersTitle}</h3><ul className="owner-suppliers">{suppliers.map(([name, paise]) => <li key={name}><span>{name}</span><b>{formatMoney(paise)}</b></li>)}</ul>
+        {reminded ? <p className="owner-done" role="status">✓ {o.reminded}</p> : <button type="button" className="primary owner-do" onClick={() => setReminded(true)}>{o.remind}</button>}</>}
+      {listenButton(k.id, k.text)}
     </li>)}</ul>
+    {!card("bills") && <div className="owner-card act"><p>{approveText.openApproveHint}</p><Link className="button-link primary owner-do" href="/owner/approve" onClick={() => stop()}>{approveText.openApprove}</Link></div>}
+    <p className="footnote">{card("safe")!.text}</p>
     {failed && <div className="panel empty" role="alert"><p>{t.speechError}</p><button type="button" onClick={() => listen(failed.id, failed.text)}>{t.retry}</button></div>}
     {(!canSpeak || noVoice) && <p className="footnote" role="status">{t.speechUnavailable}</p>}
     <p className="footnote">{t.ownerNote}</p>

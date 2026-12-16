@@ -1,0 +1,27 @@
+/* Owner home: the tax as a sum (sales tax, minus credit, equals to pay) and where the return is. Large type, thumb-sized buttons. */
+.owner-business { font-size: 1.25rem; font-weight: 650; margin: 0.25rem 0 0; }
+.owner h2, .owner h3 { font-size: 1.125rem; margin: 0 0 0.75rem; }
+.owner h3 { font-size: 1rem; margin-top: 0.5rem; }
+.owner-pay { border-left-color: var(--accent); }
+.owner-sum { margin: 0.5rem 0 0; }
+.owner-sum > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem 0.75rem; padding: 0.625rem 0; }
+.owner-sum dt { font-size: 1.0625rem; }
+.owner-sum dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; font-size: 1.125rem; }
+.owner-sum .total { border-top: 2px solid var(--ink); }
+.owner-sum .total dt, .owner-sum .total dd { font-size: clamp(1.375rem, 5vw, 1.75rem); font-weight: 700; }
+.owner-bar { grid-column: 1 / -1; height: 10px; border-radius: 5px; background: var(--tint); }
+.owner-bar > i { position: relative; display: block; height: 100%; border-radius: 5px; background: var(--muted); overflow: hidden; }
+.owner-sum .minus .owner-bar > i { background: var(--success); }
+.owner-sum .total .owner-bar > i { background: var(--accent); }
+.owner-bar b, .hatch { position: absolute; right: 0; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, var(--surface) 0 3px, transparent 3px 7px); }
+.owner-waiting { display: flex; gap: 0.625rem; align-items: center; font-size: 1.0625rem !important; color: var(--text); }
+.owner-waiting .hatch { position: relative; flex-shrink: 0; width: 1.75rem; height: 10px; border-radius: 5px; background-color: var(--accent); }
+.owner-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.owner-steps li { border-top: 6px solid var(--tint); padding-top: 0.5rem; font-size: 0.9375rem; color: var(--muted); }
+.owner-steps li.done { border-color: var(--success); color: var(--text); }
+.owner-steps li.now { border-color: var(--accent); color: var(--text); font-weight: 700; }
+.owner-suppliers { list-style: none; padding: 0; margin: 0 0 0.75rem; }
+.owner-suppliers li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.5rem 0; border-top: 1px solid var(--border); font-size: 1.0625rem; }
+.owner-do { width: 100%; min-height: 3.25rem; font-size: 1.125rem; font-weight: 700; margin: 0 0 0.75rem; }
+.owner-done { color: var(--success); font-weight: 650; }
+@media (max-width: 30em) { .owner-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 0.75rem; } }

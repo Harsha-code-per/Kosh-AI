@@ -16,7 +16,7 @@ test("80 deterministic clients with invoice-consistent counters and statuses", (
     assert.equal(c.cashShortfall, c.invoices.some(i => i.cashShortfall));
     assert.equal(c.exceptions, c.invoices.filter(i => i.status !== "EXACT").length + c.rule37Adjustments + c.rcmAdjustments + Number(c.cashShortfall));
     assert.equal(c.readyToFile, c.exceptions === 0);
-    assert.equal(c.otpRequested, false);
+    assert.ok(!(c.filed && c.otpRequested) && (!c.filed || c.readyToFile) && (!c.billsPending || !c.readyToFile));
     assert.ok(Number.isSafeInteger(c.netGstPayablePaise));
     for (const i of c.invoices) {
       assert.ok(Number.isSafeInteger(i.register.taxablePaise) && Number.isSafeInteger(i.register.taxPaise));

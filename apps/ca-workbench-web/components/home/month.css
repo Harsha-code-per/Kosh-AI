@@ -1,0 +1,85 @@
+/* CA month home. Stage colours are one green ramp, light to dark as a return moves toward filed; labels and counts always sit beside them. */
+.month { --st-bills: #E3EADF; --st-match: #BCD2BF; --st-ready: #86AE92; --st-client: #3F7558; --st-filed: #234B38;
+  display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1.25rem 2rem; align-items: start; }
+.month > section { min-width: 0; }
+.month h2 { font-size: 1.125rem; margin: 0 0 0.75rem; }
+.month-hero, .month-clients { grid-column: 1 / -1; }
+.month-today { grid-row: span 2; }
+
+.month-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.75rem 1.5rem; }
+.month-head h1 { margin: 0; max-width: 18ch; line-height: 1.05; }
+.month-head .button-link { margin: 0; border: 1px solid var(--border); background: var(--surface); }
+.month-sub { color: var(--muted); margin: 0.75rem 0 1.5rem; }
+
+/* The month ruler: one cell a day; deadlines marked, today in the accent. */
+.month-ruler { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); column-gap: 3px; row-gap: 0.25rem; }
+.month-ruler > li:not(.month-mark) { grid-row: 1; height: 2.25rem; border-radius: 3px; background: var(--tint); }
+.month-ruler > li.past { background: color-mix(in srgb, var(--muted) 38%, var(--tint)); }
+.month-ruler > li.mark { box-shadow: inset 0 -4px var(--ink); }
+.month-ruler > li.today { background: var(--accent); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+.month-mark { font-size: 0.8125rem; white-space: nowrap; color: var(--text); padding-left: 1px; border-left: 2px solid var(--ink); line-height: 1.3; padding-inline-start: 0.375rem; }
+.month-mark.passed { color: var(--muted); border-color: var(--muted); }
+
+.month-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 1.75rem 0 0; border-top: 1px solid var(--border); }
+.month-figures > div { padding: 0.875rem 1rem 0 0; }
+.month-figures > div + div { border-left: 1px solid var(--border); padding-left: 1rem; }
+.month-figures dt { font-size: 0.875rem; color: var(--muted); }
+.month-figures dd { margin: 0.25rem 0 0; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 650; }
+.month-figures small { font-size: 0.875rem; font-weight: 400; color: var(--muted); }
+
+.month-today ul, .month-risk ul, .client-rows { list-style: none; margin: 0; padding: 0; }
+.month-today li { display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto; gap: 0.75rem; align-items: center; padding: 0.875rem 0; border-top: 1px solid var(--border); }
+.month-today li p { margin: 0; }
+.todo-count { font-family: var(--f-display, "Fraunces"), Georgia, serif; font-size: 1.75rem; font-weight: 600; text-align: right; }
+.todo-done { color: var(--success); font-weight: 600; font-size: 0.9375rem; }
+.month-today .live-status:empty { display: none; }
+
+.stage-bar { display: flex; gap: 2px; height: 2.75rem; }
+.stage-bar .seg { min-width: 2.75rem; border: 0; border-radius: 4px; padding: 0 0.5rem; justify-content: flex-start; text-align: left; font-weight: 700; color: var(--ink); }
+.stage-bar .seg[aria-pressed=true] { outline: 3px solid var(--accent); outline-offset: 2px; }
+.seg-bills { background: var(--st-bills); box-shadow: inset 0 0 0 1px var(--border); }
+.seg-match { background: var(--st-match); }
+.seg-ready { background: var(--st-ready); }
+.seg-client { background: var(--st-client); }
+.seg-filed { background: var(--st-filed); }
+.stage-bar .seg-client, .stage-bar .seg-filed { color: #fff; }
+.stage-legend { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.875rem; }
+.stage-legend button { display: inline-flex; align-items: center; gap: 0.5rem; background: transparent; border: 1px solid var(--border); border-radius: 999px; padding: 0.375rem 0.875rem; font-size: 0.875rem; }
+.stage-legend button[aria-pressed=true] { border-color: var(--ink); background: var(--surface); box-shadow: inset 0 0 0 1px var(--ink); }
+.swatch { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 3px; flex-shrink: 0; }
+
+.month-risk .muted { font-size: 0.875rem; margin: 0 0 0.75rem; }
+.month-risk li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem 0.75rem; align-items: center; padding: 0.375rem 0; }
+.month-risk .meter { grid-column: 1 / -1; }
+.month-risk li a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 2.75rem; }
+.meter { height: 8px; border-radius: 4px; background: var(--tint); }
+.meter i { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
+.month-risk b, .client-rows .row-next { font-variant-numeric: tabular-nums; }
+
+.clients-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.clients-head h2 { margin: 0; }
+.month-clients input[type=search] { width: 100%; max-width: 26rem; margin: 0.75rem 0; }
+.client-rows li { display: grid; grid-template-columns: minmax(0, 1.3fr) 11rem minmax(0, 1.6fr) 11rem; gap: 0.5rem 1rem; align-items: center; padding: 0.75rem 0; border-top: 1px solid var(--border); }
+.client-rows p { margin: 0; }
+.row-name a { font-weight: 650; }
+.row-name small { display: block; color: var(--muted); font-size: 0.8125rem; }
+.row-stage { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; }
+.row-act { text-align: right; }
+.row-act .button-link { margin: 0; }
+.month-more { margin-top: 0.75rem; }
+
+@media (max-width: 56.25em) {
+  .month { grid-template-columns: minmax(0, 1fr); }
+  .month-today { grid-row: auto; }
+  .month-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .month-figures > div:nth-child(3) { border-left: 0; padding-left: 0; }
+  .month-today li { grid-template-columns: 2.5rem minmax(0, 1fr); }
+  .month-today li > button, .month-today li > .todo-done { grid-column: 2; }
+  .month-today li > button { width: 100%; }
+  .client-rows li { grid-template-columns: minmax(0, 1fr) auto; }
+  .row-next { grid-column: 1 / -1; }
+  .row-act { grid-column: 1 / -1; text-align: left; }
+  .row-act button, .row-act .button-link { width: 100%; }
+  .month-mark { font-size: 0.75rem; }
+  .month-ruler > li:not(.month-mark) { height: 1.75rem; border-radius: 2px; }
+}
