@@ -28,7 +28,10 @@ const config: NextConfig = {
     return [{ source: "/api/:path*", destination: `${process.env.TAXSETU_API ?? "https://taxsetu-ai.vercel.app"}/api/:path*` }];
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },      // a new worker reaches phones on their next visit
+    ];
   },
 };
 export default config;

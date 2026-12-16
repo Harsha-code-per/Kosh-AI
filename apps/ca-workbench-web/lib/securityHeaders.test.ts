@@ -7,8 +7,9 @@ test("next.config enforces CSP and exports security headers for all routes", asy
   assert.equal(typeof nextConfig.rewrites, "function");
 
   const rules = await nextConfig.headers!();
-  assert.equal(rules.length, 1);
+  assert.equal(rules.length, 2);
   assert.equal(rules[0].source, "/:path*");
+  assert.deepEqual(rules[1], { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] });      // the service worker is re-checked on every visit
 
   const headers = new Map(rules[0].headers.map(item => [item.key.toLowerCase(), item.value]));
   assert.equal(headers.get("x-content-type-options"), "nosniff");
