@@ -46,6 +46,15 @@ test("imports skip invalid supplier or supply states and negative amounts", () =
   assert.equal(skipped, 5);
 });
 
+test("the 2B match verdict decides blocked, waiting and reverse charge in the tracker", () => {
+  const claims = ["ELIGIBLE", "DEFERRED", "BLOCKED_17_5", "TIME_LIMIT", "REVERSE_CHARGE"];
+  const purchases = claims.map((_, index) => ({ ...invoice, invNo: `V${index}` }));
+  const { rows } = fromImport({ buyerGstin: "29AADCB2230M1ZP", sources: { purchases }, body: { return_period: "012026" } },
+    purchases.map((source, index) => ({ source, status: index === 1 || index === 4 ? "MISSING_2B" : "EXACT", claim: claims[index] })));
+  assert.deepEqual(rows.map(row => [row.blockedCredit, row.awaiting2b, row.kind === "purchase" && row.reverseCharge]),
+    [[false, undefined, undefined], [true, true, undefined], [true, undefined, undefined], [true, undefined, undefined], [false, undefined, true]]);
+});
+
 test("imported credit and debit notes are skipped, not counted as purchases", () => {
   const { rows, skipped } = imports(invoice, { ...invoice, kind: "C" }, { ...invoice, kind: "D" });
   assert.equal(rows.length, 1);

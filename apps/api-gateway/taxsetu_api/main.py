@@ -4,7 +4,7 @@ import os
 import re
 import uuid
 from collections import Counter
-from dataclasses import asdict
+from dataclasses import asdict, fields
 from datetime import date, datetime
 from decimal import Decimal
 
@@ -64,8 +64,11 @@ def _recon_base_reason(row: dict) -> str:
     return HEAD_REASONS[issue] if same else f"{_recon_reason('MISMATCH', invoice, matched)}. {HEAD_REASONS[issue]}"
 
 
+INV_DEFAULTS = {field.name: field.default for field in fields(recon.Inv)}
+
+
 def _known(invoice: recon.Inv) -> dict:
-    return {key: value for key, value in asdict(invoice).items() if value is not None and (key, value) != ("kind", "INV")}
+    return {key: value for key, value in asdict(invoice).items() if key == "pos" or value != INV_DEFAULTS[key]}
 
 
 def _recon_reason(status: str, invoice: recon.Inv, matched: recon.Inv | None) -> str:
@@ -255,6 +258,10 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
         kind: Literal["INV", "C", "D"] = "INV"
         amends: str | None = Field(default=None, min_length=1, max_length=64)
         itc_available: bool | None = None
+        itc_reason: str | None = Field(default=None, max_length=10)
+        reverse_charge: bool = False
+        hsn: str = Field(default="", max_length=20)
+        ledger: str = Field(default="", max_length=120)
 
         @field_validator("taxable", "tax", "igst", "cgst", "sgst", "cess")
         @classmethod
@@ -272,23 +279,25 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
         return_period: str
         purchases: list[InvIn] = Field(max_length=5000)
         gstr2b: list[InvIn] = Field(max_length=5000)
+        carried: list[InvIn] = Field(default=[], max_length=5000)      # bills an earlier month's 2B did not have
 
     @app.post(RECON_PATH)
     def reconcile(gstin: str, body: ReconIn, c: dict = Depends(need("OWNER", "CA"))):
         if not gst.is_valid_gstin(gstin):
             raise HTTPException(422, "invalid GSTIN checksum")
         mk = lambda x: recon.Inv(**x.model_dump())
-        out = recon.reconcile([mk(p) for p in body.purchases], [mk(g) for g in body.gstr2b])
-        rows = []
-        for row in out["rows"]:
+        out = recon.reconcile([mk(p) for p in body.purchases], [mk(g) for g in body.gstr2b], carried=[mk(p) for p in body.carried])
+
+        def show(row):
             invoice, status, matched = row["invoice"], row["status"], row["matched"]
-            rows.append({"inv_no": invoice.inv_no, "gstin": invoice.gstin, "status": status,
+            return {"inv_no": invoice.inv_no, "gstin": invoice.gstin, "status": status, "claim": row["claim"],
                          **({"kind": invoice.kind} if invoice.kind != "INV" else {}),
                          "matched": {k: v for k, v in _known(matched).items() if k != "gstin"} if matched is not None else None,
-                         "reason": _recon_row_reason(row)})
-            if row["itc_ineligible"]:
-                rows[-1]["itc_ineligible"] = True
-        unmatched_2b = [_known(invoice) for invoice in out["unmatched_2b"]]
+                         "reason": _recon_row_reason(row), **({"itc_ineligible": True} if row["itc_ineligible"] else {})}
+
+        rows, carried = [show(row) for row in out["rows"]], [show(row) for row in out["carried"]]
+        unmatched_2b = [{**_known(invoice), **({"claim": verdict} if (verdict := recon.claim(None, invoice, "EXACT")) != "NOT_IN_REGISTER" else {})}
+                        for invoice in out["unmatched_2b"]]
         statuses = Counter(row["status"] for row in rows if "kind" not in row)      # invoices; notes are counted on their own
         counts = {"purchases": len(body.purchases), "gstr2b": len(body.gstr2b), "exact": statuses["EXACT"],
                   "fuzzy": statuses["FUZZY"], "mismatch": statuses["MISMATCH"], "missing_2b": statuses["MISSING_2B"],
@@ -297,6 +306,7 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
             counts["notes"] = notes
         gate.audit.append(c["tenant_id"], c["role"], "RECON_COMPLETED", period=body.return_period, counts=counts)
         return {"rows": rows, "eligible_itc": out["eligible_itc"], "deferred_itc": out["deferred_itc"], "credit_note_itc": out["credit_note_itc"],
+                **{key: out[key] for key in ("late_itc", "blocked_itc", "rcm_payable", "rcm_itc")}, "carried": carried,
                 "amendments": [{"gstin": a["record"].gstin, "inv_no": a["record"].inv_no, "amends": a["record"].amends,
                                 "kind": a["record"].kind, "replaced": a["replaced"]} for a in out["amendments"]],
                 "ineligible_itc": out["ineligible_itc"],

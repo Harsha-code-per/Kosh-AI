@@ -52,9 +52,11 @@ def split_gst(taxable, rate_pct, supplier_state: str, place_of_supply: str) -> G
 
 # ponytail: prefix/keyword heuristic, replace with the full Sec 17(5) HSN table when a CA signs off the list.
 _BLOCKED_PREFIX = {"8703": "motor cars", "9963": "food/accommodation", "9954": "works contract (immovable)",
-                   "9971": "insurance (health/life) unless obligatory", "999722": "beauty/health services"}
+                   "997132": "life insurance unless obligatory",
+                   "997133": "health insurance unless obligatory", "999722": "beauty/health services"}
 _BLOCKED_WORDS = ("restaurant", "food", "catering", "hotel", "club membership", "beauty", "cement", "motor car",
-                  "car repair", "life insurance", "health insurance")
+                  "motor vehicle", "car repair", "life insurance", "health insurance",
+                  "personal use", "personal consumption", "personal expense")
 
 
 def blocked_credit_17_5(hsn_sac: str = "", description: str = "") -> str | None:
@@ -64,7 +66,7 @@ def blocked_credit_17_5(hsn_sac: str = "", description: str = "") -> str | None:
         if code.startswith(p):
             return why
     for w in _BLOCKED_WORDS:
-        if w in text:
+        if re.search(r"\b" + w, text):      # word start, so "placement" is not "cement"
             return w
     return None
 

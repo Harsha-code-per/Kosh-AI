@@ -100,6 +100,7 @@ export function parseGstr2b(text: string): Gstr2b {
       out.invoices.push({ gstin, name, invNo, date, row, taxablePaise, taxPaise: combinedTax, cessPaise,
         pos: placeOfSupply(invoice.pos), heads: { igst: amounts.igst!, cgst: amounts.cgst!, sgst: amounts.sgst! }, invType: (note ? clean(invoice.suptyp) : clean(invoice.typ) || clean(invoice.inv_typ)).toUpperCase() || undefined,
         ...(note && { kind: kind as NoteKind }), ...(amends && { amends }),
+        ...(clean(invoice.rsn) && { itcReason: clean(invoice.rsn).toUpperCase().slice(0, 10) }), ...(/^y/i.test(clean(invoice.rev)) && { reverseCharge: true }),
         itcAvailable: itc === "Y" ? true : itc === "N" ? false : undefined });
     }
   }

@@ -9,7 +9,7 @@ import type { AssistantFacts } from "../../lib/assistantFacts";
 import { IMPORT_TEXT } from "../../lib/importText";
 import { downloadCsv } from "../../lib/importer/exportCsv";
 import type { TaxHeads } from "../../lib/importer/shared";
-import type { NoteRow } from "../../lib/importer/results";
+import type { Claim, NoteRow } from "../../lib/importer/results";
 import { useImportRun } from "../../lib/importer/sessionRun";
 import type { InvoiceStatus } from "../../lib/mock";
 import { decimalPaise, formatMoney } from "../../lib/money";
@@ -43,6 +43,7 @@ export function ReconResults() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [limit, setLimit] = useState(pageSize);
+  const [carriedLimit, setCarriedLimit] = useState(pageSize);
   const [noteLimit, setNoteLimit] = useState(pageSize);
   const [extraLimit, setExtraLimit] = useState(pageSize);
   const [copyState, setCopyState] = useState<{ gstin: string; copied: boolean; draft: string }>();
@@ -76,24 +77,26 @@ export function ReconResults() {
       <Link className="button-link" href="/import?sample=1">{t.sample}</Link></div>
   </section>;
   if (result) {
-    const { rows, chase, counts, eligiblePaise, deferredPaise, ineligiblePaise, extra, extraCount, notes, creditNotePaise } = result;
+    const { rows, chase, counts, eligiblePaise, deferredPaise, ineligiblePaise, extra, extraCount, notes, creditNotePaise, carried, split } = result;
+    const claimText = (claim?: Claim) => claim && claim !== "ELIGIBLE" && claim !== "DEFERRED" ? t[`claim_${claim}`] : undefined;
+    // A run saved before claims were added only knows that 2B marked the credit unavailable.
+    const whyNot = (row: { claim?: Claim; itcIneligible: boolean }) => claimText(row.claim) ?? (row.itcIneligible ? t.ineligible : undefined);
     const query = search.trim().toLowerCase();
     const visible = rows.filter(row => (!status || row.status === status) &&
       [row.name, row.source.gstin, row.source.invNo, row.matched?.invoiceNumber].some(value => value?.toLowerCase().includes(query)));
     const groups = Map.groupBy(chase, row => row.source.gstin.trim().toUpperCase());
     const headers = [t.status, t.name, t.supplierGstin, t.invoice, t.date, t.taxable, t.yourTax, t.pos,
       `${t.gstr2b} · ${t.invoice}`, `${t.gstr2b} · ${t.taxable}`, t.portalTax, `${t.gstr2b} · ${t.pos}`, t.reason,
-      ...["IGST", "CGST", "SGST"], ...["IGST", "CGST", "SGST"].map(head => `${t.gstr2b} · ${head}`)];
+      ...["IGST", "CGST", "SGST"], ...["IGST", "CGST", "SGST"].map(head => `${t.gstr2b} · ${head}`), t.claimTitle];
     const headCells = (heads?: TaxHeads) => [decimal(heads?.igst), decimal(heads?.cgst), decimal(heads?.sgst)];
-    const reasonText = (itcIneligible: boolean, reason?: string) =>
-      itcIneligible ? [t.ineligible, reason].filter(Boolean).join(" · ") : reason;
-    const noteReason = (note: NoteRow) => note.note === "onlyIn2b" ? (note.kind === "C" ? t.creditOnly2b : t.debitOnly2b)
+    const noteReason = (note: NoteRow) => claimText(note.claim) ?? noteText(note);
+    const noteText = (note: NoteRow) => note.note === "onlyIn2b" ? (note.kind === "C" ? t.creditOnly2b : t.debitOnly2b)
       : note.note ? `${(note.note === "replaced" ? t.amendReplaced : t.amendEarlier).replace("{number}", note.amends ?? "")}` : note.reason ?? "—";
-    const exportRows = (items: typeof rows) => items.map(({ name, source, status, matched, matchedPos, matchedHeads, itcIneligible, reason }) =>
+    const exportRows = (items: typeof rows) => items.map(({ name, source, status, matched, matchedPos, matchedHeads, reason, claim, itcIneligible }) =>
       [v[status], name, source.gstin, source.invNo, source.date, decimal(source.taxablePaise), decimal(source.taxPaise),
-        source.pos, matched?.invoiceNumber, decimal(matched?.taxablePaise), decimal(matched?.taxPaise), matchedPos, reasonText(itcIneligible, reason), ...headCells(source.heads), ...headCells(matchedHeads)]);
+        source.pos, matched?.invoiceNumber, decimal(matched?.taxablePaise), decimal(matched?.taxPaise), matchedPos, reason, ...headCells(source.heads), ...headCells(matchedHeads), whyNot({ claim, itcIneligible })]);
     const exportExtras = () => (extra ?? []).map(item => [t.only2b, item.name, item.gstin, "", item.date, "", "", "",
-      item.invNo, decimal(item.taxablePaise), decimal(item.taxPaise), item.pos, "", ...headCells(), ...headCells(item.heads)]);
+      item.invNo, decimal(item.taxablePaise), decimal(item.taxPaise), item.pos, "", ...headCells(), ...headCells(item.heads), claimText(item.claim) ?? t.notInRegister]);
     content = <>
       {memoryOnly && <p className={styles.notice} role="status">{t.memoryOnly}</p>}
       <section className="summary" aria-label={t.reconcileTitle}>
@@ -108,7 +111,15 @@ export function ReconResults() {
         <StackedBarChart lang={lang} title={w.chartReconStatus} unit={w.invoiceCount} data={statuses.map(value => ({ label: v[value], value: counts[value], tone: statusTone[value] }))} />
         {result.suppliers.some(supplier => supplier.atRiskPaise > 0) && <HorizontalBarChart lang={lang} title={w.chartTopRisk} unit={w.unitRupees} data={topAtRisk(result.suppliers)} />}
       </div>
-      {!!plan?.quality.warnings.itcUnavailable && <p className={styles.notice}>{t.unavailableItc} <strong>{plan.quality.warnings.itcUnavailable}</strong>{ineligiblePaise === undefined && ` · ${t.itcNote}`}</p>}
+      {!split && !!plan?.quality.warnings.itcUnavailable && <p className={styles.notice}>{t.unavailableItc} <strong>{plan.quality.warnings.itcUnavailable}</strong> · {t.itcNote}</p>}
+      {split && <section className={`panel ${styles.body}`} aria-labelledby="recon-claim">
+        <h2 id="recon-claim">{t.claimTitle}</h2>
+        <InvoiceTable title={t.claimTitle} headings={[t.claimGroup, t.totalTax, t.reason]}>
+          {([["eligible", eligiblePaise], ["late", split.late], ["deferred", split.deferred], ["blocked", split.blocked], ["unavailable", split.unavailable],
+            ["rcmPayable", split.rcmPayable], ["rcmCredit", split.rcmCredit]] as const).filter(([key, paise]) => paise || key === "eligible").map(([key, paise]) =>
+            <tr key={key}><th scope="row">{t[`split_${key}`]}</th><td>{formatMoney(paise)}</td><td>{t[`why_${key}`]}</td></tr>)}
+        </InvoiceTable>
+      </section>}
       <section className="panel" aria-labelledby="recon-invoices">
         <div className="panel-heading"><h2 id="recon-invoices">{t.results}</h2>
           <button type="button" onClick={() => downloadCsv("gstr-2b-results.csv", [headers, ...exportRows(rows), ...exportExtras()])}>{t.downloadResults}</button>
@@ -127,12 +138,24 @@ export function ReconResults() {
               <th scope="row">{row.name}<small className="mono">{row.source.gstin}</small></th>
               <td>{row.source.invNo}{row.matched && row.matched.invoiceNumber !== row.source.invNo && <small>2B · {row.matched.invoiceNumber}</small>}</td>
               <td>{row.source.date ?? "—"}</td><td>{formatMoney(row.source.taxPaise)}{row.source.heads && <small>{headsText(row.source.heads)}</small>}</td>
-              <td>{row.matched ? formatMoney(row.matched.taxPaise) : "—"}{row.matchedHeads && <small>{headsText(row.matchedHeads)}</small>}</td><td>{reasonText(row.itcIneligible, row.reason) ?? "—"}</td>
+              <td>{row.matched ? formatMoney(row.matched.taxPaise) : "—"}{row.matchedHeads && <small>{headsText(row.matchedHeads)}</small>}</td><td>{row.reason ?? "—"}{whyNot(row) && <small>{whyNot(row)}{row.claim === "BLOCKED_17_5" && (row.source.ledger || row.source.hsn) && ` (${row.source.ledger || row.source.hsn})`}</small>}</td>
             </tr>;
           })}
         </InvoiceTable> : <p className="empty" role="status">{t.none}</p>}
         {visible.length > limit && <div className="table-more"><button type="button" onClick={() => setLimit(limit + pageSize)}>{t.more} ({Math.min(pageSize, visible.length - limit)})</button></div>}
       </section>
+      {carried.length > 0 && <section className={`panel ${styles.body}`} aria-labelledby="recon-carried">
+        <h2 id="recon-carried">{t.carriedTitle}</h2>
+        <p className="muted">{t.carriedHelp}</p>
+        <InvoiceTable title={t.carriedTitle} headings={[t.status, t.name, t.invoice, t.date, t.yourTax, t.reason]}>
+          {carried.slice(0, carriedLimit).map(row => <tr key={row.source.row}>
+            <td><span className={`chip ${row.claim === "LATE" ? "success" : "warning"}`}>{row.claim === "LATE" ? t.split_late : v[row.status]}</span></td>
+            <th scope="row">{row.name}<small className="mono">{row.source.gstin}</small></th><td>{row.source.invNo}</td><td>{row.source.date ?? "—"}</td>
+            <td>{formatMoney(row.source.taxPaise)}</td><td>{claimText(row.claim) ?? row.reason ?? "—"}</td>
+          </tr>)}
+        </InvoiceTable>
+        {carried.length > carriedLimit && <div className="table-more"><button type="button" onClick={() => setCarriedLimit(carriedLimit + pageSize)}>{t.more} ({Math.min(pageSize, carried.length - carriedLimit)})</button></div>}
+      </section>}
       {notes.length > 0 && <section className={`panel ${styles.body}`} aria-labelledby="recon-notes">
         <h2 id="recon-notes">{t.notesTitle}</h2>
         <p className="muted">{t.notesHelp}</p>
@@ -178,10 +201,10 @@ export function ReconResults() {
       <section className={`panel ${styles.body}`} aria-labelledby="recon-extra">
         <h2 id="recon-extra">{t.only2b}</h2>
         {extra === undefined ? <p>{t.extraUnavailable}</p> : extra.length === 0 ? <p>{t.noExtra}</p> :
-          <InvoiceTable title={t.only2b} headings={[t.name, t.invoice, t.date, t.taxable, t.portalTax, t.pos]}>
+          <InvoiceTable title={t.only2b} headings={[t.name, t.invoice, t.date, t.taxable, t.portalTax, t.pos, t.reason]}>
             {extra.slice(0, extraLimit).map((row, index) => <tr key={index}>
               <th scope="row">{row.name}<small className="mono">{row.gstin}</small></th><td>{row.invNo}</td><td>{row.date ?? "—"}</td>
-              <td>{formatMoney(row.taxablePaise)}</td><td>{formatMoney(row.taxPaise)}</td><td>{row.pos || "—"}</td>
+              <td>{formatMoney(row.taxablePaise)}</td><td>{formatMoney(row.taxPaise)}</td><td>{row.pos || "—"}</td><td>{claimText(row.claim) ?? t.notInRegister}</td>
             </tr>)}
           </InvoiceTable>}
         {!!extra && extra.length > extraLimit && <div className="table-more"><button type="button" onClick={() => setExtraLimit(extraLimit + pageSize)}>{t.more} ({Math.min(pageSize, extra.length - extraLimit)})</button></div>}

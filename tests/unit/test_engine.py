@@ -57,6 +57,7 @@ def test_split_gst(taxable, rate, sup, pos, cg, sg, ig):
 @pytest.mark.parametrize("hsn,desc,blocked", [
     ("8703", "", True), ("9963", "", True), ("", "Hotel Saravana restaurant bill", True), ("", "Cement 50 bags", True),
     ("7308", "MS angle", False), ("9983", "consulting", False), ("", "", False),
+    ("997133", "", True), ("997111", "Bank charges", False), ("", "Recruitment and placement fees", False), ("", "Personal consumption", True),
 ])
 def test_blocked_17_5(hsn, desc, blocked):
     assert (gst.blocked_credit_17_5(hsn, desc) is not None) is blocked
@@ -383,6 +384,62 @@ def test_amendments_new_number_last_one_wins_and_earlier_month_original():
     assert earlier["amendments"] == [{"record": renumbered, "replaced": False}] and earlier["eligible_itc"] == D(0)
     other_supplier = recon.reconcile([I(G2, "OLD-1", 1000, 180)], [I(G2, "OLD-1", 1000, 180), renumbered])
     assert other_supplier["rows"][0]["status"] == "EXACT"                                  # only the same supplier's record is replaced
+
+
+def B(n, tax, **kw):
+    return recon.Inv(G1, n, D(1000), D(tax), **kw)
+
+
+def totals(out):
+    return tuple(int(out[k]) for k in ("eligible_itc", "late_itc", "deferred_itc", "blocked_itc", "ineligible_itc", "rcm_payable", "rcm_itc"))
+
+
+@pytest.mark.parametrize("kw,verdict,blocked", [
+    ({"hsn": "8703"}, "BLOCKED_17_5", 180), ({"ledger": "Staff food and catering"}, "BLOCKED_17_5", 180),
+    ({"ledger": "Cement purchases", "itc_available": True}, "ELIGIBLE", 0),      # a cement dealer: the CA's yes beats the word list
+    ({"ledger": "Office rent", "itc_available": False}, "REGISTER_SAYS_NO", 180), ({"ledger": "Office rent"}, "ELIGIBLE", 0)])
+def test_blocked_credit_leaves_eligible_and_is_not_chased(kw, verdict, blocked):
+    ok = B("A", 100)
+    matched = recon.reconcile([ok, B("X", 180, **kw)], [ok, B("X", 180)])
+    assert matched["rows"][1]["claim"] == verdict
+    assert totals(matched) == (280 - blocked, 0, 0, blocked, 0, 0, 0)
+    missing = recon.reconcile([B("X", 180, **kw)], [])
+    assert totals(missing)[2:4] == (180 - blocked, blocked) and bool(missing["chase"]) is not bool(blocked)
+
+
+@pytest.mark.parametrize("reason,verdict", [("P", "OTHER_STATE"), ("C", "TIME_LIMIT"), (None, "NOT_AVAILABLE")])
+def test_portal_itc_flag_is_respected(reason, verdict):
+    out = recon.reconcile([B("A", 100), B("X", 180, itc_available=True)], [B("A", 100, itc_available=True), B("X", 180, itc_available=False, itc_reason=reason)])
+    assert [r["claim"] for r in out["rows"]] == ["ELIGIBLE", verdict]      # a yes in the register cannot override the portal
+    assert totals(out) == (100, 0, 0, 0, 180, 0, 0) and out["chase"] == []
+
+
+def test_reverse_charge_is_paid_in_cash_and_claimed_separately():
+    out = recon.reconcile([B("A", 100), B("R1", 50, reverse_charge=True), B("R2", 0), B("R3", 90, ledger="food", reverse_charge=True)],
+                          [B("A", 100), B("R2", 30, reverse_charge=True)])
+    assert [r["claim"] for r in out["rows"]] == ["ELIGIBLE", "REVERSE_CHARGE", "REVERSE_CHARGE", "BLOCKED_17_5"]
+    # R1 50 (not in 2B, still due) + R2 30 (register booked none) + R3 90 = 170 in cash; R3 is blocked, so 80 comes back
+    assert totals(out) == (100, 0, 0, 90, 0, 170, 80) and out["chase"] == []
+
+
+def test_late_bill_moves_from_deferred_to_claim_now():
+    old, stuck, new = B("OCT-9", 180), B("OCT-7", 70), B("NOV-1", 100)
+    october = recon.reconcile([old, stuck], [])
+    assert totals(october)[:3] == (0, 0, 250)
+    november = recon.reconcile([new], [new, old], carried=october["chase"])
+    assert [(r["invoice"].inv_no, r["claim"]) for r in november["carried"]] == [("OCT-9", "LATE"), ("OCT-7", "DEFERRED")]
+    assert totals(november)[:3] == (280, 180, 70) and november["chase"] == [stuck] and len(november["rows"]) == 1
+    running = recon.reconcile([new, old], [new, old], carried=[old])      # the register still lists it: counted once
+    assert totals(running)[0] == 280 and running["carried"] == []
+
+
+def test_credit_notes_follow_the_claim_of_what_they_reverse():
+    note = lambda n, tax, **kw: B(n, tax, kind="C", **kw)
+    out = recon.reconcile([B("A", 500), B("R", 90, reverse_charge=True), note("N1", 40, ledger="food")],
+                          [B("A", 500), B("R", 90), note("N1", 40), note("N2", 30, itc_available=False, itc_reason="P"),
+                           note("N3", 20, reverse_charge=True), note("N4", 10, itc_available=False, itc_reason="C")])
+    # N1 reverses blocked credit, N2 credit that was never available, N3 reverse charge; only N4 reduces eligible credit
+    assert totals(out) == (490, 0, 0, 0, 0, 70, 70) and out["credit_note_itc"] == D(10)
 
 
 @pytest.mark.parametrize("sent,hrs,verdict", [(0, None, "SEND"), (1, 49, "SEND"), (1, 47.9, "WAIT"), (2, 100, "SEND"),

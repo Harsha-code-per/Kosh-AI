@@ -28,15 +28,14 @@ def _amount(value) -> Decimal:
 SECTIONS = {"b2b": ("inv", "inum", None), "b2ba": ("inv", "inum", "oinum"), "cdnr": ("nt", "ntnum", None), "cdnra": ("nt", "ntnum", "ontnum")}
 
 
-def _invoice(gstin, number, taxable, tax, pos="", heads=None, inv_type=None, kind="INV", amends=None, itc_available=None) -> recon.Inv:
+def _invoice(gstin, number, taxable, tax, pos="", heads=None, inv_type=None, kind="INV", amends=None, flags=None) -> recon.Inv:
     if not isinstance(gstin, str) or not GSTIN_SHAPE.fullmatch(gstin):
         raise GspError("invalid supplier GSTIN")
     if not isinstance(number, str) or len(number) > 64 or not recon.norm_inv(number):
         raise GspError("invalid invoice number")
     if not isinstance(pos, str) or pos and not re.fullmatch(r"[0-9]{2}", pos):
         raise GspError("invalid place of supply")
-    return recon.Inv(gstin, number, _amount(taxable), _amount(tax), pos, **(heads or {}), inv_type=inv_type, kind=kind, amends=amends,
-                     itc_available=itc_available)
+    return recon.Inv(gstin, number, _amount(taxable), _amount(tax), pos, **(heads or {}), inv_type=inv_type, kind=kind, amends=amends, **(flags or {}))
 
 
 def purchase_rows(rows: list) -> list[recon.Inv]:
@@ -76,7 +75,8 @@ def parse_document(reply: dict, buyer: str, period: str) -> list[recon.Inv]:
                 itc = str(invoice.get("itcavl", "")).strip().upper()
                 rows.append(_invoice(supplier["ctin"], invoice[number], taxable, tax, invoice.get("pos", ""), heads,
                                      invoice.get("suptyp" if note else "typ"), invoice["typ"] if note else "INV", invoice[original] if original else None,
-                                     itc_available={"Y": True, "N": False}.get(itc)))
+                                     {"itc_available": {"Y": True, "N": False}.get(itc), "itc_reason": invoice.get("rsn") or None,
+                                      "reverse_charge": invoice.get("rev") == "Y"}))
         return rows
     except (AttributeError, KeyError, TypeError):
         raise GspError("expected detailed docdata.b2b invoices in the provider response") from None

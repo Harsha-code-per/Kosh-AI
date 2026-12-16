@@ -10,8 +10,8 @@ from .graph import Graph
 
 def _inv(r: dict) -> recon.Inv:
     return recon.Inv(r["gstin"], r["inv_no"], d(r["taxable"]), d(r["tax"]), r.get("pos", ""),
-                     *(d(r[k]) if r.get(k) is not None else None for k in ("igst", "cgst", "sgst", "cess")),
-                     inv_type=r.get("inv_type"), kind=r.get("kind", "INV"), amends=r.get("amends"), itc_available=r.get("itc_available"))
+                     *(d(r[k]) if r.get(k) is not None else None for k in ("igst", "cgst", "sgst", "cess")), r.get("inv_type"), r.get("kind", "INV"), r.get("amends"),
+                     r.get("itc_available"), r.get("itc_reason"), r.get("reverse_charge", False), r.get("hsn", ""), r.get("ledger", ""))
 
 
 class ReconChaseAgent:
@@ -42,7 +42,7 @@ class ReconChaseAgent:
         chase = {id(inv) for inv in s["recon"]["chase"]}
         for row in s["recon"]["rows"]:
             inv = row["invoice"]
-            if id(inv) not in chase:      # recon's chase list already leaves out credit notes and credit 2B marks unavailable
+            if id(inv) not in chase:      # recon's chase list already leaves out credit notes and credit that cannot be claimed
                 continue
             status = row["status"]
             p = s["by_key"][(inv.gstin, inv.inv_no, inv.kind)]

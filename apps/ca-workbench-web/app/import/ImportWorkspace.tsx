@@ -7,7 +7,7 @@ import { SaveToAccount } from "../../components/app/SaveToAccount";
 import { useWorkbenchLanguage } from "../../lib/assistantContext";
 import { IMPORT_TEXT, type ImportText } from "../../lib/importText";
 import { parseGstr2b, type Gstr2b } from "../../lib/importer/gstr2b";
-import { buildReconPlan } from "../../lib/importer/plan";
+import { buildReconPlan, carriedBills } from "../../lib/importer/plan";
 import { mappingKeys, parsePurchaseCsv, type Mapping, type PurchaseCsv } from "../../lib/importer/purchaseCsv";
 import { mapReconResponse, type ReconResponse } from "../../lib/importer/results";
 import { loadSamples, samples } from "../../lib/importer/samples";
@@ -87,7 +87,7 @@ export function ImportWorkspace() {
   const router = useRouter();
   const { lang } = useWorkbenchLanguage();
   const t = IMPORT_TEXT[lang];
-  const { result, workspace } = useImportRun();
+  const { plan: lastPlan, result, workspace } = useImportRun();
   const [showResults, setShowResults] = useState(false);
   const [month, setMonth] = useState("");
   const [buyer, setBuyer] = useState("");
@@ -105,8 +105,9 @@ export function ImportWorkspace() {
   const period = year && mm ? mm + year : "";
   const gstin = gstinOf(buyer);
   const csv = purchase?.parsed.needsMapping ? mapped : purchase?.parsed;
-  const plan = useMemo(() => gstr && csv ? buildReconPlan(gstr.parsed, csv, period, { buyerGstin: gstin }) : undefined,
-    [gstr, csv, period, gstin]);
+  const carried = useMemo(() => carriedBills({ plan: lastPlan, result }, gstin, period), [lastPlan, result, gstin, period]);
+  const plan = useMemo(() => gstr && csv ? buildReconPlan(gstr.parsed, csv, period, { buyerGstin: gstin, carried }) : undefined,
+    [gstr, csv, period, gstin, carried]);
   const quality = plan?.quality;
 
   useEffect(() => {
@@ -197,6 +198,7 @@ export function ImportWorkspace() {
         <p className="muted">{t.privacy}</p>
         <SaveToAccount {...{ lang, workspace }} />
         {result && <p><Link className="button-link" href="/reconcile">{t.reconcileTitle}</Link></p>}
+        {carried.length > 0 && <p className={styles.notice} role="status">{t.carriedNote.replace("{n}", String(carried.length))}</p>}
         <button type="button" disabled={!!busy} onClick={() => void useSamples()}>{t.sample}</button>
       </section>
       <section className={`panel ${styles.body}`}>

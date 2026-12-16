@@ -115,6 +115,7 @@ def test_recon_details_and_audit(client):
     ]
     assert result["rows"] == [
         {"inv_no": purchase["inv_no"], "gstin": G2, "status": status, "reason": reason,
+         "claim": "ELIGIBLE" if status in ("EXACT", "FUZZY") else "DEFERRED",
          "matched": {key: matched[key] for key in ("inv_no", "taxable", "tax", "pos")} if matched else None}
         for purchase, matched, (status, reason) in zip(purchases, [*gstr2b[:-1], None], expected)
     ]
@@ -190,6 +191,22 @@ def test_ewb_and_itr_amounts_are_bounded(client, path, body, fields):
         assert zero.status_code == 200 and len(zero.content) < 5000, field
         if field not in ("other_income", "stcg_111a", "ltcg_112a"):      # a loss is a real figure; a negative turnover or distance is not
             assert client.post(path, headers=hdr("OWNER"), json={**body, field: "-5"}).status_code == 422, field
+
+
+def test_recon_says_why_credit_is_not_claimable(client):
+    path = f"/api/v1/gst/{G1}/reconcile-2b"
+    row = lambda number, tax, **kw: {"gstin": G2, "inv_no": number, "taxable": "1000", "tax": tax, "pos": "33", **kw}
+    body = {"return_period": "112026", "purchases": [row("A", "100"), row("F", "50", ledger="Food and catering"), row("P", "40"), row("R", "30", reverse_charge=True)],
+            "gstr2b": [row("A", "100", igst="0", cgst="50", sgst="50"), row("F", "50"), row("P", "40", itc_available=False, itc_reason="C"), row("R", "30"), row("OLD", "20")],
+            "carried": [row("OLD", "20"), row("GONE", "10")]}
+    result = client.post(path, headers=hdr("CA"), json=body).json()
+    assert [r["claim"] for r in result["rows"]] == ["ELIGIBLE", "BLOCKED_17_5", "TIME_LIMIT", "REVERSE_CHARGE"]
+    assert [(r["inv_no"], r["claim"]) for r in result["carried"]] == [("OLD", "LATE"), ("GONE", "DEFERRED")]
+    assert {k: v for k, v in result.items() if k.endswith(("_itc", "_payable"))} == {
+        "eligible_itc": "120.00", "late_itc": "20.00", "deferred_itc": "10.00", "blocked_itc": "50.00", "ineligible_itc": "40.00",
+        "rcm_payable": "30.00", "rcm_itc": "30.00", "credit_note_itc": "0.00"}
+    assert result["rows"][0]["matched"]["igst"] == "0" and result["rows"][2]["matched"]["itc_available"] is False
+    assert result["to_chase"] == ["GONE"] and result["counts"]["purchases"] == 4
 
 
 def test_recon_reports_a_wrong_tax_head(client):

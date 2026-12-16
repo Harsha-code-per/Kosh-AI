@@ -5,7 +5,7 @@ import { parseRupeePaise } from "../money.ts";
 import type { Transaction } from "./ledger.ts";
 
 type ImportPlan = { buyerGstin: string; sources: { purchases: readonly ImportInvoice[]; gstr2b?: readonly ImportInvoice[] }; body: { return_period: string } };
-type Match = { source: ImportInvoice; status: string; matched?: { invoiceNumber: string } };
+type Match = { source: ImportInvoice; status: string; claim?: string; matched?: { invoiceNumber: string } };
 type ImportedRow = Transaction & { source: "imported"; month: string; taxPaise: bigint; awaiting2b?: true };
 type BooksRow = Transaction & { source: "books"; stateAssumed: true; month: string; taxPaise: bigint };
 export type PulledRow = ImportedRow | BooksRow;
@@ -47,6 +47,7 @@ export function fromImport(plan?: ImportPlan, matches?: readonly Match[]) {
   // Same rule as the GSTR-2B match: only exact and near matches are claimable (CGST Act s.16(2)(aa)).
   const matched = new Map((matches ?? []).filter(match => match.status === "EXACT" || match.status === "FUZZY")
     .map(match => [key(match.source), match.matched?.invoiceNumber ?? match.source.invNo]));
+  const claimOf = new Map((matches ?? []).map(match => [key(match.source), match.claim]));
   const unavailable = new Set((plan.sources.gstr2b ?? []).filter(record => !record.kind && record.itcAvailable === false).map(record => key(record)));
   for (const invoice of plan.sources.purchases) {
     // ponytail: the tracker has no notes yet, so a credit or debit note is reported as skipped, never added as a purchase.
@@ -67,12 +68,14 @@ export function fromImport(plan?: ImportPlan, matches?: readonly Match[]) {
     if (invoice.taxPaise === 0) continue;
     const date = knownDate(invoice.date);
     const number2b = matched.get(key(invoice));
-    const awaiting2b = matches !== undefined && number2b === undefined;
-    const refused = invoice.itcAvailable === false || (number2b !== undefined && unavailable.has(key(invoice, number2b)));
+    const claim = claimOf.get(key(invoice));
+    const reverseCharge = claim === "REVERSE_CHARGE" || invoice.reverseCharge === true;
+    const awaiting2b = claim ? claim === "DEFERRED" : matches !== undefined && number2b === undefined;
+    const refused = claim ? !["ELIGIBLE", "LATE", "DEFERRED", "REVERSE_CHARGE"].includes(claim) : invoice.itcAvailable === false || (number2b !== undefined && unavailable.has(key(invoice, number2b)));
     rows.push({ source: "imported", kind: "purchase", id: idFor([buyerGstin, gstin, invoice.invNo, date || period]),
       date, month: date.slice(0, 7) || periodMonth, party: invoice.name || gstin, description: invoice.invNo,
       supplierState, placeOfSupply, taxablePaise: BigInt(invoice.taxablePaise), taxPaise: BigInt(invoice.taxPaise),
-      blockedCredit: awaiting2b || refused, ...(awaiting2b ? { awaiting2b: true } as const : {}) });
+      blockedCredit: awaiting2b || refused, ...(reverseCharge && { reverseCharge }), ...(awaiting2b ? { awaiting2b: true } as const : {}) });
   }
   return { rows, skipped };
 }

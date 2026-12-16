@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { encodeCsv } from "./importer/exportCsv.ts";
 import { parseGstr2b } from "./importer/gstr2b.ts";
-import { buildReconPlan } from "./importer/plan.ts";
+import { buildReconPlan, carriedBills } from "./importer/plan.ts";
 import { parsePurchaseCsv } from "./importer/purchaseCsv.ts";
 import { mapReconResponse, type ReconResponse } from "./importer/results.ts";
 import { amountPaise, MAX_INVOICES } from "./importer/shared.ts";
@@ -268,6 +268,42 @@ test("tax heads travel from both files to the request and back, and stay out whe
   assert.deepEqual(row.matchedHeads, { igst: 10208, cgst: 0, sgst: 0 });
   const totalOnly = buildReconPlan(gstr, purchases, "112026").body.purchases[0];
   assert.equal("igst" in totalOnly, false);
+});
+
+test("register flags and 2B flags reach the request", () => {
+  const csv = parsePurchaseCsv(["GSTIN,Invoice No,Taxable Value,IGST,HSN/SAC,Ledger,Reverse Charge,ITC Eligible", `${gstin},A,100,18,9963,Staff food,No,`,
+    `${gstin},B,100,18,,Cement,,Yes`, `${gstin},C,100,0,,Freight,Y,No`].join("\n"));
+  const two = parseGstr2b(JSON.stringify({ b2b: [{ ctin: gstin, inv: [{ ...basic, rsn: "C", rev: "Y" }, { ...basic, inum: "S-02", itcavl: "Y", rsn: "", rev: "N" }] }] }));
+  const { body } = buildReconPlan(two, csv, "112026", { buyerGstin: gstr.buyerGstin });
+  const flags = ({ hsn, ledger, reverse_charge, itc_available, itc_reason }: typeof body.purchases[number]) => [hsn, ledger, reverse_charge, itc_available, itc_reason];
+  assert.deepEqual(body.purchases.map(flags), [["9963", "Staff food", undefined, undefined, undefined], [undefined, "Cement", undefined, true, undefined], [undefined, "Freight", true, false, undefined]]);
+  assert.deepEqual(body.gstr2b.map(flags), [[undefined, undefined, true, false, "C"], [undefined, undefined, undefined, true, undefined]]);
+});
+
+test("a bill missing in one month is carried to the next, and only forwards", () => {
+  const books = parsePurchaseCsv(`GSTIN,Invoice No,Taxable Value,IGST,Ledger\n${gstin},OLD,1000,180,\n${gstin},STUCK,100,18,\n${gstin},LUNCH,100,18,food`);
+  const october = buildReconPlan(parseGstr2b('{"b2b":[]}'), books, "102026", { buyerGstin: gstr.buyerGstin });
+  const missing = (inv_no: string, claim: string) => ({ gstin, inv_no, status: "MISSING_2B" as const, claim });
+  const last = { plan: october, result: mapReconResponse({ rows: [missing("OLD", "DEFERRED"), missing("STUCK", "DEFERRED"), missing("LUNCH", "BLOCKED_17_5")],
+    eligible_itc: 0, deferred_itc: "198", blocked_itc: "18" }, october) };
+  assert.deepEqual(last.result.suppliers.map(supplier => supplier.atRiskPaise), [19800]);      // blocked credit is not at risk
+  const carried = carriedBills(last, october.buyerGstin, "112026");
+  assert.deepEqual(carried.map(bill => [bill.invNo, bill.row]), [["OLD", "102026/2"], ["STUCK", "102026/3"]]);
+  assert.deepEqual([carriedBills(last, october.buyerGstin, "102026"), carriedBills(last, october.buyerGstin, "092026"), carriedBills(last, gstin, "112026"),
+    carriedBills({}, gstin, "112026")], [[], [], [], []]);
+  assert.equal(carriedBills(last, october.buyerGstin, "012027").length, 2);                    // across the year end
+
+  const november = buildReconPlan(gstr, purchases, "112026", { carried });
+  assert.deepEqual(november.body.carried?.map(item => item.inv_no), ["OLD", "STUCK"]);
+  const result = mapReconResponse({ rows: november.body.purchases.map(item => ({ gstin: item.gstin, inv_no: item.inv_no, status: "EXACT" as const, claim: "ELIGIBLE" })),
+    carried: [{ gstin, inv_no: "OLD", status: "EXACT", claim: "LATE" }, missing("STUCK", "DEFERRED")],
+    eligible_itc: "500", late_itc: "180", deferred_itc: "18", blocked_itc: "0", ineligible_itc: "0", rcm_payable: "0", rcm_itc: "0" }, november);
+  assert.equal(result.counts.EXACT, 40);
+  assert.deepEqual(result.carried.map(row => row.claim), ["LATE", "DEFERRED"]);
+  assert.deepEqual([result.split?.late, result.split?.deferred], [18000, 1800]);
+  const again = { plan: november, result };
+  assert.deepEqual(carriedBills(again, november.buyerGstin, "112026"), carried);               // the same month can be run twice
+  assert.deepEqual(carriedBills(again, november.buyerGstin, "122026").map(bill => bill.row), ["102026/3"]);
 });
 
 test("CSV download escapes formulas, whitespace prefixes, separators and embedded quotes", () => {

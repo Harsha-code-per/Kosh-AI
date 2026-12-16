@@ -62,6 +62,8 @@ function parseRun(data: WorkspaceData): Run | undefined {
       typeof plan.buyerGstin !== "string" || typeof plan.body?.return_period !== "string" ||
       !Number.isSafeInteger(plan.quality?.warnings?.itcUnavailable) ||
       !validRows(plan.sources?.purchases) || !validRows(plan.sources?.gstr2b) ||
+      (plan.sources.carried !== undefined && !validRows(plan.sources.carried)) ||
+      (results.carried !== undefined && (!Array.isArray(results.carried) || results.carried.some(row => row?.matched && typeof row.matched.pos !== "string"))) ||
       !Array.isArray(results.rows) || results.rows.some(row => row?.matched && typeof row.matched.pos !== "string") ||
       (Array.isArray(results.unmatched_2b) && results.unmatched_2b.some(row => row && typeof row.pos !== "string"))) return;
   try {

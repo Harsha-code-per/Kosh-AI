@@ -43,6 +43,7 @@ def test_parses_a_real_sandbox_response_with_line_items_and_non_checksum_test_gs
     # Captured from the Sandbox.co.in test environment (Dec 2023); amounts live in items[], and its test GSTINs fail the real checksum.
     invoices = gsp_2b.parse_document(load("sandbox_2b_real_dec2023.json"), "29AAACQ3770E000", "122023")
     assert len([i for i in invoices if i.kind == "INV" and not i.amends]) == 24
+    assert all(i.itc_available is True and i.reverse_charge is False for i in invoices)
     notes = [i for i in invoices if i.kind == "C"]
     assert sum(n.igst for n in notes) == Decimal("82786.26")      # the portal's own itcsumm total for credit notes
     assert [(i.inv_no, i.amends) for i in invoices if i.amends] == [("RN1/FAMA-16557", "RN1/FAMA-16557")]

@@ -13,6 +13,11 @@ export type ImportInvoice = {
   taxablePaise: number; taxPaise: number; cessPaise?: number; pos: string; itcAvailable?: boolean; heads?: TaxHeads; invType?: string;
   /** Absent for an invoice. C credit note, D debit note, as the supplier names them. */
   kind?: NoteKind;
+  /** Why GSTR-2B marks the credit as not available ("rsn"): P place of supply, C filed after the yearly cut-off. */
+  itcReason?: string;
+  reverseCharge?: boolean;
+  /** Register only: what the section 17(5) check reads. */
+  hsn?: string; ledger?: string;
   /** GSTR-2B amendment: the number of the record this one replaces. */
   amends?: string;
 };

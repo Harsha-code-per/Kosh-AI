@@ -14,6 +14,10 @@ const aliases = {
   totalTax: ["totaltax", "tax", "taxamount", "gstamount", "totalgst", "totalgstamount"],
   pos: ["pos", "placeofsupply", "placeofsupplycode", "statecode"],
   noteType: ["vouchertype", "vchtype", "documenttype", "doctype", "notetype", "invoicetype"],
+  hsn: ["hsn", "hsnsac", "hsncode", "hsnsaccode", "sac", "saccode"],
+  ledger: ["ledger", "ledgername", "purchaseledger", "expenseledger", "expensehead", "description", "itemdescription"],
+  reverseCharge: ["reversecharge", "reversechargeapplicable", "rcm", "rcmapplicable", "isrcm"],
+  itcEligible: ["itceligible", "itceligibility", "eligibleitc", "itcclaimable", "eligibleforitc"],
 };
 export type MappingKey = keyof typeof aliases;
 export type Mapping = Partial<Record<MappingKey, number>>;
@@ -30,6 +34,8 @@ function noteKind(value: string, header: string): NoteKind | undefined {
 
 /** A negative row is a return, so it reads as a credit note with positive amounts. */
 const unsigned = (paise: number | undefined, negative: boolean) => paise === undefined ? undefined : negative ? (paise > 0 ? undefined : Math.abs(paise)) : paise;
+
+const yesNo = (value: string) => /^(y|yes|true|1|eligible)$/i.test(value) ? true : /^(n|no|false|0|ineligible|not eligible|blocked)$/i.test(value) ? false : undefined;
 
 function* records(text: string, delimiter: string) {
   let cells: string[] = [], cell = "", line = 1, start = 1, quoted = false, closed = false;
@@ -143,7 +149,10 @@ export function parsePurchaseCsv(text: string, period?: string): PurchaseCsv {
         const date = parseNoticeDate(value("date"));
         if (value("date") && !date) out.issues.push({ row, code: "date" });
         if (outsidePeriod(date, period)) out.issues.push({ row, code: "outside" });
-        out.invoices.push({ gstin, invNo, date, row, taxablePaise, taxPaise, heads, ...(kind && { kind }), pos: placeOfSupply(value("pos")), name: value("name") || undefined });
+        out.invoices.push({ gstin, invNo, date, row, taxablePaise, taxPaise, heads, ...(kind && { kind }),
+          ...(value("hsn") && { hsn: value("hsn").slice(0, 20) }), ...(value("ledger") && { ledger: value("ledger").slice(0, 120) }),
+          ...(yesNo(value("reverseCharge")) && { reverseCharge: true }), ...(yesNo(value("itcEligible")) !== undefined && { itcAvailable: yesNo(value("itcEligible")) }),
+          pos: placeOfSupply(value("pos")), name: value("name") || undefined });
       }
     } catch (error) {
       out.issues.push({ row: (error as Error).message, code: "record" });
