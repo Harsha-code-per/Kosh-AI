@@ -26,6 +26,7 @@ const messages = {
   no: ["No", "नहीं", "ಇಲ್ಲ"],
   entity: ["Business structure", "व्यवसाय का कानूनी स्वरूप", "ಉದ್ಯಮದ ಕಾನೂನು ಸ್ವರೂಪ"],
   sector: ["Business activity", "व्यवसाय का काम", "ಉದ್ಯಮದ ಚಟುವಟಿಕೆ"],
+  specifiedProfession: ["Is the work a listed profession (doctor, lawyer, CA, engineer, architect, technical consultant, interior designer)?", "क्या काम सूची वाला पेशा है (डॉक्टर, वकील, सीए, इंजीनियर, आर्किटेक्ट, तकनीकी सलाहकार, इंटीरियर डिज़ाइनर)?", "ಕೆಲಸವು ಪಟ್ಟಿಯಲ್ಲಿರುವ ವೃತ್ತಿಯೇ (ವೈದ್ಯರು, ವಕೀಲರು, ಸಿಎ, ಎಂಜಿನಿಯರ್, ಆರ್ಕಿಟೆಕ್ಟ್, ತಾಂತ್ರಿಕ ಸಲಹೆಗಾರ, ಇಂಟೀರಿಯರ್ ಡಿಸೈನರ್)?"],
   state: ["State or union territory", "राज्य या केंद्र शासित प्रदेश", "ರಾಜ್ಯ ಅಥವಾ ಕೇಂದ್ರಾಡಳಿತ ಪ್ರದೇಶ"],
   annualTurnover: ["Annual turnover (₹)", "सालाना कारोबार (₹)", "ವಾರ್ಷಿಕ ವಹಿವಾಟು (₹)"],
   employees: ["Number of employees", "कर्मचारियों की संख्या", "ಉದ್ಯೋಗಿಗಳ ಸಂಖ್ಯೆ"],

@@ -8,10 +8,10 @@ These are AI-assisted research results. Cholan checks each source URL before any
 | `lib/schemes/catalog.ts` cgtmse | Added "not agriculture" and "turnover within ₹100 crore (micro or small)" rules | https://www.cgtmse.in/Home/VS/95, https://udyamregistration.gov.in/ |
 | `lib/schemes/catalog.ts` stand-up-india | Added the greenfield (first-time enterprise) rule | https://www.standupmitra.in/Home/SUISchemes |
 | `lib/filing/guides.ts` itr4 | New prerequisite: business income opts out of the default new regime only through Form 10-IEA, filed before the due date | incometax.gov.in "How to file ITR-4" manual |
+| `lib/schemes/catalog.ts` 44ad, 44ada | New yes/no "listed profession" question. Yes allows 44ADA and rules out 44AD; no does the opposite | https://www.incometax.gov.in/iec/foportal/help/e-filing-itr4-form-sugam-faq |
+| `lib/schemes/catalog.ts` pmegp | Added the new-unit rule (16 Dec 2026) | https://www.kvic.gov.in/kvicres/update/pmegp/New%20PMEGP%20guidelines.pdf |
 
 ## Gaps for the code (not changed yet)
-- **44ADA:** the profile has no "specified profession" field, so a trader under ₹75 lakh shows 44ADA as likely. Proposal: add a yes/no profession question.
-- **PMEGP:** this is for new units only, but the rules don't exclude existing ones. Proposal: add `yearsInBusiness lte 0` after Cholan confirms on the KVIC portal.
 - **PM Vishwakarma:** the trade list, one member per family and the exclusion of government employees aren't in the profile. They are shown as text only.
 
 ## Karnataka schemes to consider (notes only, not researched yet)

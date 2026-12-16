@@ -15,11 +15,11 @@ const languageIndex = { en: 0, hi: 1, kn: 2 } as const;
 const verdicts = ["likely", "check", "unlikely"] as const;
 const verdictColors = { likely: "success", check: "warning", unlikely: "neutral" };
 
-const fieldOrder = ["entity", "sector", "state", "annualTurnover", "employees", "yearsInBusiness", "udyamRegistered",
+const fieldOrder = ["entity", "sector", "specifiedProfession", "state", "annualTurnover", "employees", "yearsInBusiness", "udyamRegistered",
   "gstScheme", "ownerWoman", "ownerScSt", "ownerAge", "needsLoan"] as const satisfies (keyof SchemeForm)[];
 const selects = {
   entity: profileOptions.entity, sector: profileOptions.sector, gstScheme: profileOptions.gstScheme,
-  udyamRegistered: profileOptions.yesNo, ownerWoman: profileOptions.yesNo, ownerScSt: profileOptions.yesNo,
+  specifiedProfession: profileOptions.yesNo, udyamRegistered: profileOptions.yesNo, ownerWoman: profileOptions.yesNo, ownerScSt: profileOptions.yesNo,
   needsLoan: profileOptions.yesNo,
 };
 const numberFields = {

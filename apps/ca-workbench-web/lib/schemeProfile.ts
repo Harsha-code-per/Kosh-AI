@@ -40,6 +40,7 @@ const parsers = {
   annualTurnover: rupeesToPaise,
   employees: (value: string) => nonnegativeNumber(value, true),
   yearsInBusiness: (value: string) => nonnegativeNumber(value, false),
+  specifiedProfession: yesNo,
   udyamRegistered: yesNo,
   gstScheme: (value: string) => choice(value, profileOptions.gstScheme),
   ownerWoman: yesNo,

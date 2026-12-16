@@ -7,6 +7,8 @@ export type BusinessProfile = {
   annualTurnoverPaise?: bigint;
   employees?: number;
   yearsInBusiness?: number;
+  /** A profession listed in section 44AA(1): 44ADA applies to it, 44AD does not. */
+  specifiedProfession?: boolean;
   udyamRegistered?: boolean;
   gstScheme?: "regular" | "composition" | "unregistered";
   ownerWoman?: boolean;

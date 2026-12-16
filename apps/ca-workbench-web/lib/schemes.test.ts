@@ -99,15 +99,15 @@ test("an or-rule passes on either side, fails only when both fail", () => {
 });
 
 // Five made-up clients from docs/data-from-cholan/test-clients.md. Each list holds only verdicts the official
-// sources support; known rule gaps (44ADA for traders, PMEGP for existing units) are documented there, not asserted.
+// sources support.
 const L = 100n; // paise per rupee
 const clients: { name: string; profile: BusinessProfile; likely: string[]; unlikely: string[] }[] = [
   {
     name: "kirana shop",
     profile: { entity: "proprietorship", sector: "trading", stateCode: "29", annualTurnoverPaise: 40_00_000n * L, employees: 2,
-      yearsInBusiness: 8, udyamRegistered: true, gstScheme: "regular", ownerWoman: false, ownerScSt: false, ownerAge: 45, needsLoan: true },
+      yearsInBusiness: 8, specifiedProfession: false, udyamRegistered: true, gstScheme: "regular", ownerWoman: false, ownerScSt: false, ownerAge: 45, needsLoan: true },
     likely: ["mudra", "cgtmse", "gst-composition", "44ad", "treds", "zed"],
-    unlikely: ["udyam", "stand-up-india", "pm-vishwakarma", "pm-svanidhi"],
+    unlikely: ["udyam", "stand-up-india", "pm-vishwakarma", "pm-svanidhi", "44ada", "pmegp"],
   },
   {
     name: "small manufacturer",
@@ -119,9 +119,9 @@ const clients: { name: string; profile: BusinessProfile; likely: string[]; unlik
   {
     name: "44ADA freelancer",
     profile: { entity: "individual", sector: "services", stateCode: "29", annualTurnoverPaise: 30_00_000n * L, employees: 0,
-      yearsInBusiness: 3, udyamRegistered: false, gstScheme: "unregistered", ownerWoman: false, ownerScSt: false, ownerAge: 29, needsLoan: false },
+      yearsInBusiness: 3, specifiedProfession: true, udyamRegistered: false, gstScheme: "unregistered", ownerWoman: false, ownerScSt: false, ownerAge: 29, needsLoan: false },
     likely: ["udyam", "44ada"],
-    unlikely: ["mudra", "cgtmse", "pmegp", "pm-svanidhi", "pm-vishwakarma", "treds", "zed"],
+    unlikely: ["44ad", "mudra", "cgtmse", "pmegp", "pm-svanidhi", "pm-vishwakarma", "treds", "zed"],
   },
   {
     name: "street vendor",

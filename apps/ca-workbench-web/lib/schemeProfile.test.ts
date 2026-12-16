@@ -59,7 +59,7 @@ test("a saved form round trips and storage only keeps valid profile fields", () 
   };
   const form: SchemeForm = {
     entity: "llp", sector: "services", state: "Karnataka", annualTurnover: "1,00,000.05", employees: "12",
-    yearsInBusiness: "3.5", udyamRegistered: "yes", gstScheme: "regular", ownerWoman: "yes", ownerScSt: "no",
+    yearsInBusiness: "3.5", specifiedProfession: "yes", udyamRegistered: "yes", gstScheme: "regular", ownerWoman: "yes", ownerScSt: "no",
     ownerAge: "33", needsLoan: "no",
   };
   const extraFields = { name: "Example Name", pan: "ABCDE1234F", gstin: "29ABCDE1234F1Z5" };
@@ -68,7 +68,7 @@ test("a saved form round trips and storage only keeps valid profile fields", () 
   assert.deepEqual(readSaved(storage), form);
   assert.deepEqual(toProfile(readSaved(storage)), {
     entity: "llp", sector: "services", stateCode: "29", annualTurnoverPaise: 10000005n, employees: 12,
-    yearsInBusiness: 3.5, udyamRegistered: true, gstScheme: "regular", ownerWoman: true, ownerScSt: false,
+    yearsInBusiness: 3.5, specifiedProfession: true, udyamRegistered: true, gstScheme: "regular", ownerWoman: true, ownerScSt: false,
     ownerAge: 33, needsLoan: false,
   });
   const sanitized = { ...form };
