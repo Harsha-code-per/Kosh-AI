@@ -30,4 +30,15 @@ cd apps/ca-workbench-web && npm ci && npm test && npm run typecheck && npm run b
 * New database changes go in a new numbered file in `infra/migrations/`; never edit an applied one.
 * Write in plain English: short sentences, sentence case, active voice.
 
+## Before you merge
+
+A merge to `main` deploys to production. Check all four:
+
+1. The `python` and `workbench` checks pass.
+2. CodeRabbit and Sourcery have reviewed the latest commit. If one has not started, comment `@coderabbitai review` or `@sourcery-ai review`. If a bot has hit its limit, say so in the PR and go on.
+3. Every bot comment is fixed, or answered with the reason it is not. Bots can be wrong about tax and scheme rules, so check the official source before changing one.
+4. A teammate has approved. A bot review does not count as approval.
+
+CodeRabbit's rules for this repo are in [`.coderabbit.yaml`](.coderabbit.yaml). Sourcery's settings are in its dashboard.
+
 By contributing you agree that your work is released under the [MIT License](LICENSE) and that you will follow the [code of conduct](CODE_OF_CONDUCT.md).

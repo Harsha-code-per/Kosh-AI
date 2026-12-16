@@ -14,3 +14,8 @@
 - [ ] No floats for money, and no LLM arithmetic
 - [ ] New strings are in English, Hindi and Kannada
 - [ ] No secrets or real personal data
+
+## Before merging
+
+- [ ] CodeRabbit and Sourcery comments are fixed or answered ([how](https://github.com/loktrishal-05/Kosh-AI/blob/main/CONTRIBUTING.md#before-you-merge))
+- [ ] A teammate approved

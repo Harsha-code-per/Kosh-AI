@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# How to use the review bots: CONTRIBUTING.md, "Before you merge".
+language: en-US
+reviews:
+  profile: chill
+  poem: false
+  auto_review:
+    enabled: true
+    drafts: false
+  path_filters:
+    - "!**/package-lock.json"
+    - "!ml/artifacts/**"
+    - "!Kosh-AI-Submission/**"
+    - "!**/*.{png,jpg,mp4,onnx}"
+  path_instructions:
+    - path: "packages/deterministic-tax-engine/**"
+      instructions: >-
+        Money must be Decimal, never float. This package must not import or call any language model.
+        Flag a changed tax rate, limit or date that does not cite an official source.
+    - path: "apps/api-gateway/**"
+      instructions: >-
+        Every /api/v1 route must name its roles with need(...) or be on the public list in tests/e2e-demo/test_route_roles.py.
+        Data must stay inside the caller's tenant: Postgres reads and writes go through pg.tx(tenant).
+        Nothing may file a return, pay, or post to Tally without a person's approval.
+    - path: "infra/migrations/**"
+      instructions: >-
+        Flag any edit to an existing migration: changes need a new numbered file.
+        A new tenant table needs ENABLE and FORCE ROW LEVEL SECURITY and a tenant policy.
+        A migration that replaces hitl_audit_action_type_check must keep every action type from the previous migration.
+    - path: "apps/ca-workbench-web/**"
+      instructions: >-
+        Money must be paise or decimal strings, never floating-point arithmetic.
+        New text for users needs English, Hindi and Kannada in lib/*Text.ts.
+        Clients from lib/mock are samples: show them only in demo sessions or on the public landing page.
