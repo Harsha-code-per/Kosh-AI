@@ -149,7 +149,9 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
             raise denied
         return {**claims, "tenant_id": client_id, "client_scope": True}
 
-    app = FastAPI(title="Kosh AI API", version="0.1.0", dependencies=[Depends(client_scope)])
+    # The live API does not publish its own route map. Local and preview runs keep /docs.
+    hidden = {"docs_url": None, "redoc_url": None, "openapi_url": None} if os.environ.get("VERCEL_ENV") == "production" else {}
+    app = FastAPI(title="Kosh AI API", version="0.1.0", dependencies=[Depends(client_scope)], **hidden)
     app.add_middleware(SecurityHeadersMiddleware)
 
     @app.exception_handler(RequestValidationError)
