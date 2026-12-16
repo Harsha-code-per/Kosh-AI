@@ -98,51 +98,68 @@ test("an or-rule passes on either side, fails only when both fail", () => {
   assert.equal(verdict({ ...base, ownerWoman: false }), "check");
 });
 
-// Five made-up clients from docs/data-from-cholan/test-clients.md. Each list holds only verdicts the official
-// sources support.
+// Five made-up clients from docs/data-from-cholan/test-clients.md. The test asserts every scheme's verdict,
+// so a filter change that alters a result for any of them fails the suite.
 const L = 100n; // paise per rupee
-const clients: { name: string; profile: BusinessProfile; likely: string[]; unlikely: string[] }[] = [
+type Verdict = "likely" | "check" | "unlikely";
+const clients: { name: string; profile: BusinessProfile; verdicts: Record<string, Verdict> }[] = [
   {
     name: "kirana shop",
     profile: { entity: "proprietorship", sector: "trading", stateCode: "29", annualTurnoverPaise: 40_00_000n * L, employees: 2,
       yearsInBusiness: 8, specifiedProfession: false, udyamRegistered: true, gstScheme: "regular", ownerWoman: false, ownerScSt: false, ownerAge: 45, needsLoan: true },
-    likely: ["mudra", "cgtmse", "gst-composition", "44ad", "treds", "zed"],
-    unlikely: ["udyam", "stand-up-india", "pm-vishwakarma", "pm-svanidhi", "44ada", "pmegp"],
+    verdicts: {
+      udyam: "unlikely", mudra: "likely", cgtmse: "likely", pmegp: "unlikely", "stand-up-india": "unlikely",
+      "pm-vishwakarma": "unlikely", "pm-svanidhi": "unlikely", "gst-composition": "likely", "44ad": "likely",
+      "44ada": "unlikely", treds: "likely", zed: "likely",
+    },
   },
   {
     name: "small manufacturer",
     profile: { entity: "pvt_ltd", sector: "manufacturing", stateCode: "29", annualTurnoverPaise: 12_00_00_000n * L, employees: 25,
       yearsInBusiness: 6, udyamRegistered: true, gstScheme: "regular", ownerWoman: false, ownerScSt: false, ownerAge: 50, needsLoan: true },
-    likely: ["cgtmse", "treds", "zed"],
-    unlikely: ["udyam", "44ad", "44ada", "gst-composition", "pm-vishwakarma", "pm-svanidhi", "stand-up-india"],
+    verdicts: {
+      udyam: "unlikely", mudra: "unlikely", cgtmse: "likely", pmegp: "unlikely", "stand-up-india": "unlikely",
+      "pm-vishwakarma": "unlikely", "pm-svanidhi": "unlikely", "gst-composition": "unlikely", "44ad": "unlikely",
+      "44ada": "unlikely", treds: "likely", zed: "likely",
+    },
   },
   {
     name: "44ADA freelancer",
     profile: { entity: "individual", sector: "services", stateCode: "29", annualTurnoverPaise: 30_00_000n * L, employees: 0,
       yearsInBusiness: 3, specifiedProfession: true, udyamRegistered: false, gstScheme: "unregistered", ownerWoman: false, ownerScSt: false, ownerAge: 29, needsLoan: false },
-    likely: ["udyam", "44ada"],
-    unlikely: ["44ad", "mudra", "cgtmse", "pmegp", "pm-svanidhi", "pm-vishwakarma", "treds", "zed"],
+    verdicts: {
+      udyam: "likely", mudra: "unlikely", cgtmse: "unlikely", pmegp: "unlikely", "stand-up-india": "unlikely",
+      "pm-vishwakarma": "unlikely", "pm-svanidhi": "unlikely", "gst-composition": "unlikely", "44ad": "unlikely",
+      "44ada": "likely", treds: "unlikely", zed: "unlikely",
+    },
   },
   {
     name: "street vendor",
     profile: { entity: "individual", sector: "street_vending", stateCode: "29", annualTurnoverPaise: 3_00_000n * L, employees: 0,
       yearsInBusiness: 4, udyamRegistered: false, gstScheme: "unregistered", ownerWoman: false, ownerScSt: false, ownerAge: 38, needsLoan: true },
-    likely: ["pm-svanidhi", "udyam", "mudra"],
-    unlikely: ["pm-vishwakarma", "cgtmse", "treds", "zed", "stand-up-india"],
+    verdicts: {
+      udyam: "likely", mudra: "likely", cgtmse: "unlikely", pmegp: "unlikely", "stand-up-india": "unlikely",
+      "pm-vishwakarma": "unlikely", "pm-svanidhi": "likely", "gst-composition": "unlikely", "44ad": "check",
+      "44ada": "check", treds: "unlikely", zed: "unlikely",
+    },
   },
   {
     name: "woman-owned tailoring unit (new)",
     profile: { entity: "proprietorship", sector: "artisan", stateCode: "29", annualTurnoverPaise: 8_00_000n * L, employees: 3,
       yearsInBusiness: 0, udyamRegistered: false, gstScheme: "unregistered", ownerWoman: true, ownerScSt: false, ownerAge: 34, needsLoan: true },
-    likely: ["stand-up-india", "pm-vishwakarma", "mudra", "udyam", "pmegp"],
-    unlikely: ["pm-svanidhi", "cgtmse", "treds", "zed"],
+    verdicts: {
+      udyam: "likely", mudra: "likely", cgtmse: "unlikely", pmegp: "likely", "stand-up-india": "likely",
+      "pm-vishwakarma": "likely", "pm-svanidhi": "unlikely", "gst-composition": "unlikely", "44ad": "check",
+      "44ada": "check", treds: "unlikely", zed: "unlikely",
+    },
   },
 ];
 
 for (const c of clients) {
   test(`test client: ${c.name} sees the expected schemes`, () => {
-    const verdicts = new Map(matchSchemes(c.profile).map(m => [m.scheme.id, m.verdict]));
-    for (const id of c.likely) assert.equal(verdicts.get(id), "likely", `${id} should be likely`);
-    for (const id of c.unlikely) assert.equal(verdicts.get(id), "unlikely", `${id} should be unlikely`);
+    const actual = matchSchemes(c.profile).map(m => `${m.scheme.id}:${m.verdict}`).sort();
+    const expected = Object.entries(c.verdicts).map(([id, verdict]) => `${id}:${verdict}`).sort();
+    assert.deepEqual(actual, expected);
+    assert.deepEqual(Object.keys(c.verdicts).sort(), CATALOG.map(s => s.id).sort(), `${c.name} must cover every scheme`);
   });
 }

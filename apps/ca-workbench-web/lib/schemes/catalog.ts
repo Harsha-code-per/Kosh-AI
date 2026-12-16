@@ -27,6 +27,16 @@ const microOrSmall: Rule = {
   field: "annualTurnoverPaise", op: "lte", value: 100_00_00_000n * 100n,
   label: ["Turnover is within ₹100 crore (micro or small enterprise)", "कारोबार ₹100 करोड़ तक है (सूक्ष्म या लघु उद्यम)", "ವಹಿವಾಟು ₹100 ಕೋಟಿಯೊಳಗಿದೆ (ಸೂಕ್ಷ್ಮ ಅಥವಾ ಸಣ್ಣ ಉದ್ಯಮ)"],
 };
+// MUDRA is for micro enterprises. The Udyam micro ceiling from 1 Apr 2025 is ₹10 crore turnover;
+// investment is not collected in the profile, so this is a turnover proxy (mudra.org.in was unreachable on 15 Dec 2026).
+const micro: Rule = {
+  field: "annualTurnoverPaise", op: "lte", value: 10_00_00_000n * 100n,
+  label: ["Turnover is within ₹10 crore (micro enterprise)", "कारोबार ₹10 करोड़ तक है (सूक्ष्म उद्यम)", "ವಹಿವಾಟು ₹10 ಕೋಟಿಯೊಳಗಿದೆ (ಸೂಕ್ಷ್ಮ ಉದ್ಯಮ)"],
+};
+const gstRegistered: Rule = {
+  field: "gstScheme", op: "in", value: ["regular", "composition"],
+  label: ["The business is registered for GST", "कारोबार GST में पंजीकृत है", "ವ್ಯವಹಾರ GST ನೋಂದಣಿ ಹೊಂದಿದೆ"],
+};
 // standupmitra.in: loans only for a greenfield (first-time) enterprise. PMEGP guidelines (kvic.gov.in): existing units are not eligible.
 const greenfield: Rule = {
   field: "yearsInBusiness", op: "lte", value: 0,
@@ -65,7 +75,7 @@ export const CATALOG: Scheme[] = [
     name: ["PM Mudra Yojana", "प्रधानमंत्री मुद्रा योजना", "ಪ್ರಧಾನಮಂತ್ರಿ ಮುದ್ರಾ ಯೋಜನೆ"],
     kind: "loan",
     summary: ["Explore credit for a micro business through a participating lender.", "भागीदार ऋणदाता से सूक्ष्म व्यवसाय के लिए ऋण की जानकारी लें।", "ಭಾಗವಹಿಸುವ ಸಾಲದಾತರಿಂದ ಸೂಕ್ಷ್ಮ ಉದ್ಯಮಕ್ಕೆ ಸಾಲದ ಮಾಹಿತಿ ಪಡೆಯಿರಿ."],
-    rules: [loan],
+    rules: [loan, notAgri, micro],
     portalUrl: "https://www.mudra.org.in/",
     videos: [{ title: "How to fill the online application form on Udyamimitra (SIDBI)", url: "https://www.youtube.com/watch?v=WJaoyRL5_rA", lang: "en" }],
     steps: [
@@ -75,7 +85,7 @@ export const CATALOG: Scheme[] = [
     ],
     verified: false,
     lastVerified: null,
-    sourceNote: "mudra.org.in and the Udyamimitra apply page could not be opened on 2026-12-15, so everything here is unconfirmed. Reported bands (snippets only): Shishu to ₹50,000, Kishore to ₹5 lakh, Tarun to ₹10 lakh, Tarun Plus to ₹20 lakh for earlier Tarun repayers. Covers non-farm income activity. SIDBI's Udyamimitra is the online route.",
+    sourceNote: "mudra.org.in and the Udyamimitra apply page could not be opened on 2026-12-15, so everything here is unconfirmed. Reported bands (snippets only): Shishu to ₹50,000, Kishore to ₹5 lakh, Tarun to ₹10 lakh, Tarun Plus to ₹20 lakh for earlier Tarun repayers. Covers non-farm income activity. Our filter tests a loan need, non-farm activity and turnover within ₹10 crore as a micro-enterprise proxy; investment is not in the profile. SIDBI's Udyamimitra is the online route.",
   },
   {
     id: "cgtmse",
@@ -174,7 +184,7 @@ export const CATALOG: Scheme[] = [
     name: ["GST composition scheme", "जीएसटी कंपोज़िशन योजना", "ಜಿಎಸ್‌ಟಿ ಸಂಯೋಜನಾ ಯೋಜನೆ"],
     kind: "tax",
     summary: ["Check simplified GST options for small suppliers.", "छोटे आपूर्तिकर्ताओं के लिए सरल जीएसटी विकल्प जाँचें।", "ಸಣ್ಣ ಪೂರೈಕೆದಾರರಿಗೆ ಸರಳ ಜಿಎಸ್‌ಟಿ ಆಯ್ಕೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ."],
-    rules: [{ field: "annualTurnoverPaise", op: "lte", value: 1_50_00_000n * 100n, label: ["Turnover is within ₹1.5 crore for goods (₹50 lakh for services), lower limits may apply", "वस्तुओं के लिए कारोबार ₹1.5 करोड़ तक (सेवाओं के लिए ₹50 लाख), कम सीमा भी लागू हो सकती है", "ಸರಕುಗಳಿಗೆ ವಹಿವಾಟು ₹1.5 ಕೋಟಿಯೊಳಗೆ (ಸೇವೆಗಳಿಗೆ ₹50 ಲಕ್ಷ), ಕಡಿಮೆ ಮಿತಿ ಅನ್ವಯಿಸಬಹುದು"] }],
+    rules: [gstRegistered, { field: "annualTurnoverPaise", op: "lte", value: 1_50_00_000n * 100n, label: ["Turnover is within ₹1.5 crore for goods (₹50 lakh for services), lower limits may apply", "वस्तुओं के लिए कारोबार ₹1.5 करोड़ तक (सेवाओं के लिए ₹50 लाख), कम सीमा भी लागू हो सकती है", "ಸರಕುಗಳಿಗೆ ವಹಿವಾಟು ₹1.5 ಕೋಟಿಯೊಳಗೆ (ಸೇವೆಗಳಿಗೆ ₹50 ಲಕ್ಷ), ಕಡಿಮೆ ಮಿತಿ ಅನ್ವಯಿಸಬಹುದು"] }],
     portalUrl: "https://www.gst.gov.in/",
     videos: [{ title: "Composition Levy Scheme under GST (CBIC)", url: "https://www.youtube.com/watch?v=RLJqkHlGxpQ", lang: "en" }],
     steps: [
@@ -184,7 +194,7 @@ export const CATALOG: Scheme[] = [
     ],
     verified: false,
     lastVerified: null,
-    sourceNote: "AI-checked against the CBIC composition flyer (updated Nov 2022) on 2026-12-15; human confirmation pending. Goods up to ₹1.5 cr, services up to ₹50 lakh, ₹75 lakh in Uttarakhand and the 7 north-eastern states (full special-category list unconfirmed). Turnover counted all-India per PAN. Interstate suppliers, e-commerce sellers collecting TCS and notified goods (ice cream, pan masala, tobacco) are excluded. No input tax credit, bill of supply only. Opt in with CMP-02 before the financial year, then quarterly CMP-08 and annual GSTR-4. Our rule tests only the ₹1.5 cr ceiling. The gst.gov.in home page has no direct composition link.",
+    sourceNote: "AI-checked against the CBIC composition flyer (updated Nov 2022) on 2026-12-15; human confirmation pending. Goods up to ₹1.5 cr, services up to ₹50 lakh, ₹75 lakh in Uttarakhand and the 7 north-eastern states (full special-category list unconfirmed). Turnover counted all-India per PAN. Interstate suppliers, e-commerce sellers collecting TCS and notified goods (ice cream, pan masala, tobacco) are excluded. No input tax credit, bill of supply only. Opt in with CMP-02 before the financial year, then quarterly CMP-08 and annual GSTR-4. Our rules test GST registration (regular or composition) and the ₹1.5 cr ceiling only; the services and special-category ceilings are not tested. The gst.gov.in home page has no direct composition link.",
   },
   {
     id: "44ad",

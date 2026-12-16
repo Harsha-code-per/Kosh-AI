@@ -21,9 +21,9 @@ const messages = {
   bankInterestPaise: ["Bank interest before TDS", "TDS से पहले बैंक ब्याज", "TDS ಮೊದಲು ಬ್ಯಾಂಕ್ ಬಡ್ಡಿ"],
   otherIncomePaise: ["Other income excluding bank interest", "बैंक ब्याज छोड़कर बाकी आय", "ಬ್ಯಾಂಕ್ ಬಡ್ಡಿ ಹೊರತಾದ ಇತರ ಆದಾಯ"],
   taxableOutwardPaise: ["3.1(a) · Sales excluding GST", "3.1(a) · GST के बिना बिक्री", "3.1(a) · GST ಇಲ್ಲದ ಮಾರಾಟ"],
-  output: ["3.1(a) output", "3.1(a) बिक्री कर", "3.1(a) ಮಾರಾಟ ತೆರಿಗೆ"],
+  output: ["3.1(a) output", "3.1(a) बिक्री पर GST", "3.1(a) ಮಾರಾಟದ ಮೇಲಿನ GST"],
   itc: ["Net eligible ITC", "शुद्ध योग्य ITC", "ನಿವ್ವಳ ಅರ್ಹ ITC"],
-  compositionTurnoverPaise: ["Applicable turnover", "लागू बिक्री", "ಅನ್ವಯಿಸುವ ಮಾರಾಟ"],
+  compositionTurnoverPaise: ["Applicable turnover", "लागू कारोबार", "ಅನ್ವಯಿಸುವ ವಹಿವಾಟು"],
   compositionRatePercent: ["Combined rate (%)", "कुल दर (%)", "ಒಟ್ಟು ದರ (%)"],
   quarter: ["Quarter", "तिमाही", "ತ್ರೈಮಾಸಿಕ"],
   year: ["Full year", "पूरा साल", "ಪೂರ್ಣ ವರ್ಷ"],
@@ -34,7 +34,7 @@ const messages = {
   manual: ["Select the number and copy manually.", "रकम चुनकर खुद कॉपी करें।", "ಮೊತ್ತ ಆರಿಸಿ ನೀವೇ ನಕಲಿಸಿ."],
   videos: ["Videos", "वीडियो", "ವೀಡಿಯೊಗಳು"],
   disclaimer: ["Kosh AI never logs in or files on any portal. Check every value and submit the return yourself. Ask a CA about cases outside this guide, including capital gains, foreign assets and audits.",
-    "Kosh AI किसी पोर्टल पर लॉगिन या रिटर्न जमा नहीं करता। हर रकम जाँचें और खुद जमा करें। संपत्ति बेचने पर लाभ, विदेशी संपत्ति, ऑडिट या गाइड से बाहर के मामलों में CA से पूछें।",
+    "Kosh AI किसी पोर्टल पर लॉगिन या रिटर्न जमा नहीं करता। हर रकम जाँचें और खुद जमा करें। पूँजीगत लाभ (कैपिटल गेन्स), विदेशी संपत्ति, ऑडिट या गाइड से बाहर के मामलों में CA से पूछें।",
     "Kosh AI ಯಾವುದೇ ಪೋರ್ಟಲ್‌ಗೆ ಲಾಗಿನ್ ಮಾಡುವುದಿಲ್ಲ, ರಿಟರ್ನ್ ಸಲ್ಲಿಸುವುದಿಲ್ಲ. ಪ್ರತಿ ಮೊತ್ತ ಪರಿಶೀಲಿಸಿ ನೀವೇ ಸಲ್ಲಿಸಿ. ಬಂಡವಾಳ ಲಾಭ, ವಿದೇಶಿ ಆಸ್ತಿ, ಆಡಿಟ್ ಅಥವಾ ಇಲ್ಲಿ ಇಲ್ಲದ ವಿಷಯಗಳಿಗೆ CA ಸಲಹೆ ಪಡೆಯಿರಿ."],
 } satisfies Record<string, Tri>;
 
