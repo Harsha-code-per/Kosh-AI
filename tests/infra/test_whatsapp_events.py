@@ -148,6 +148,10 @@ def test_bill_photo_is_kept_for_the_ca_and_a_resent_bill_is_not_added_twice(monk
     assert bill["received_via"] == "WHATSAPP" and bill["review_flags"] == []
     register = client.get("/api/v1/bills/received/purchase-register.csv", headers=headers).json()["csv"].splitlines()
     assert register[0].startswith("Supplier GSTIN,Supplier Invoice No") and register[1].startswith("29AAAAA1111A1ZS,EX-15,14-10-2026,Example Traders,1000.00")
+    from taxsetu_api import firm_clients
+    with Pg(os.environ["DATABASE_URL_APP"]).tx(live[1]) as conn:
+        assert firm_clients._work(conn, live[1]) == {"bills": 1, "to_check": 0, "not_in_2b": 0, "to_approve": 0,
+                                                     "last_bill": bill["received_at"]}
 
 
 def test_a_failed_ai_read_gets_an_immediate_try_again_reply(monkeypatch, live):

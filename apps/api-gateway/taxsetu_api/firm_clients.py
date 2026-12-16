@@ -108,6 +108,7 @@ class PgFirmClients:
                         c.execute("SELECT set_config('app.tenant_id', %s, true)", (client_id,))
                         name, = c.execute("SELECT legal_name FROM tenants WHERE tenant_id=%s", (client_id,)).fetchone()
                         link["legal_name"] = name
+                        link["work"] = _work(c, client_id)
         return links
 
     def change(self, tenant, role, action, *, pair=None, invitation_id=None):
@@ -144,6 +145,21 @@ class PgFirmClients:
             "registrations": [dict(zip(("gstin", "filing_frequency"), row)) for row in registrations],
             "invoices": [dict(zip(("id", "direction", "number", "date", "taxable", "tax", "match_status"), row)) for row in invoices],
         }
+
+
+WORK_SQL = (
+    "SELECT count(*) FILTER (WHERE direction='INWARD'),"
+    " count(*) FILTER (WHERE direction='INWARD' AND review_flags <> '[]'::jsonb),"
+    " count(*) FILTER (WHERE direction='INWARD' AND gstr2b_match_status IN ('MISSING_2B','MISMATCH')),"
+    " (SELECT count(*) FROM tally_outbox WHERE tenant_id=%s AND status='PENDING_APPROVAL'),"
+    " max(received_at) FROM invoices_inward_outward WHERE tenant_id=%s")
+
+
+def _work(c, client_id):
+    """What waits for the CA in one client: bills received, bills to check, 2B problems, Tally batches to approve."""
+    bills, to_check, not_in_2b, to_approve, last = c.execute(WORK_SQL, (client_id, client_id)).fetchone()
+    return {"bills": bills, "to_check": to_check, "not_in_2b": not_in_2b, "to_approve": to_approve,
+            "last_bill": last.isoformat() if last else None}
 
 
 def mount(app, need, links):

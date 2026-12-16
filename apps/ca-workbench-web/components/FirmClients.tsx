@@ -6,7 +6,7 @@ import { clients } from "../lib/mock";
 import { currentSession } from "../lib/session";
 import { ApiError, call } from "../lib/tallyApi";
 import { tallySignOutEvent } from "../lib/tallyFlow";
-import { clientScope, clientScopeEvent, setClientScope, type ClientScope } from "../lib/clientScope";
+import { clientQueue, clientScope, clientScopeEvent, setClientScope, workLine, type ClientScope, type ClientWork } from "../lib/clientScope";
 import { ClientDetail } from "./ClientDetail";
 import { ReceivedBills } from "./ReceivedBills";
 import { MonthHome } from "./home/MonthHome";
@@ -14,6 +14,7 @@ import { MonthHome } from "./home/MonthHome";
 type LinkRow = {
   invitation_id: string; firm_id: string; client_tenant_id: string;
   invited_by: "CA" | "OWNER"; accepted_at: string | null; legal_name?: string;
+  work?: ClientWork;
 };
 type Directory = { store: "postgres" | "memory"; tenant_id: string; links: LinkRow[] };
 type Profile = {
@@ -97,11 +98,12 @@ export function FirmClientsHome() {
   if (demo) return <MonthHome initialClients={clients} />;
   if (directory === undefined) return <p role="status">Loading clients…</p>;
   if (directory === null) return <p role="status">Client links are unavailable.</p>;
-  const active = activeClients(directory);
+  const active = clientQueue(activeClients(directory));
   return <><div className="page-heading"><h1>Clients</h1><Link href="/account/client-links">Manage client links</Link></div>
-    <section className="panel tally-step">{active.length ? <ul className="tally-list">{active.map(link =>
-      <li key={link.invitation_id}><Link href={`/clients/${link.client_tenant_id}`}>{link.legal_name ?? link.client_tenant_id}</Link></li>)}</ul>
-      : <p>No linked clients.</p>}</section></>;
+    <section className="panel tally-step"><h2>Who needs you today</h2>{active.length ? <ul className="tally-list">{active.map(link =>
+      <li key={link.invitation_id}><Link href={`/clients/${link.client_tenant_id}`}>{link.legal_name ?? link.client_tenant_id}</Link>
+        <br /><small>{workLine(link.work)}</small></li>)}</ul>
+      : <p>No linked clients yet. Invite a client from Manage client links.</p>}</section></>;
 }
 
 export function FirmClientRecord({ id }: { id: string }) {

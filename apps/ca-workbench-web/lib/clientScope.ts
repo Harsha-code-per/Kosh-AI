@@ -22,3 +22,22 @@ export function scopedHeaders(path: string, headers: Record<string, string>): Re
   const scope = typeof window === "undefined" ? null : clientScope();
   return scope && !headers["X-Client-Tenant"] && !/^(auth|firm-clients)(\/|$)/.test(path) ? { ...headers, "X-Client-Tenant": scope.id } : headers;
 }
+
+export type ClientWork = { bills: number; to_check: number; not_in_2b: number; to_approve: number; last_bill: string | null };
+const pending = (work?: ClientWork) => work ? work.to_check + work.to_approve + work.not_in_2b : 0;
+
+/** The CA's queue: clients with the most waiting first, then whoever sent a bill most recently. */
+export function clientQueue<T extends { work?: ClientWork }>(links: T[]): T[] {
+  return [...links].sort((a, b) => pending(b.work) - pending(a.work) || (b.work?.last_bill ?? "").localeCompare(a.work?.last_bill ?? ""));
+}
+
+export function workLine(work?: ClientWork): string {
+  if (!work) return "";
+  if (!work.bills && !work.to_approve) return "No bills yet";
+  const parts = [`${work.bills} bill${work.bills === 1 ? "" : "s"} received`];
+  if (work.to_approve) parts.push(`${work.to_approve} to approve in Tally`);
+  if (work.to_check) parts.push(`${work.to_check} to check`);
+  if (work.not_in_2b) parts.push(`${work.not_in_2b} not settled with 2B`);
+  if (!pending(work)) parts.push("nothing waiting");
+  return parts.join(", ");
+}
