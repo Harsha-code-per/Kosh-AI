@@ -109,6 +109,15 @@ def test_photo_and_button_survive_restart_and_retry(monkeypatch, live):
     assert second.get("/api/v1/audit/verify", headers=headers).json()["valid"]
 
 
+def test_text_message_gets_a_help_reply_and_strangers_get_nothing(monkeypatch, live):
+    sent = fake_graph(monkeypatch)
+    client = TestClient(create_app(SECRET, WA_SECRET))
+    assert post(client, "wamid.stranger-hi", sender="919999990002", kind="text", text={"body": "Hi"}).json()["new_messages"] == 0
+    assert post(client, "wamid.hi", kind="text", text={"body": "Hi"}).json()["new_messages"] == 1
+    assert sent[-1]["to"] == OWNER and "photo of a supplier bill" in sent[-1]["text"]["body"]
+    assert post(client, "wamid.hi", kind="text", text={"body": "Hi"}).json()["new_messages"] == 0 and len(sent) == 1
+
+
 def test_each_listed_number_gets_its_own_cards(monkeypatch, live):
     headers, _ = live
     monkeypatch.setenv("TAXSETU_WA_OWNER_PHONE", f"{OWNER}, {SECOND_OWNER}")

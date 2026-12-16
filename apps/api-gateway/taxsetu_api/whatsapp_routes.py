@@ -25,6 +25,8 @@ MAX_EVENT_BYTES = 512_000
 PHOTOS_PER_HOUR = 20
 IMAGE_TYPES = {"image/jpeg", "image/png"}
 MEDIA_HOSTS = {"lookaside.fbsbx.com", "lookaside.facebook.com"}
+HELP = ("Hi, this is Kosh AI. Send a photo of a supplier bill (JPG or PNG) and I will read it, check the GST figures"
+        " and send you a card to approve for Tally, or to pass to your CA. Nothing is posted or filed without your approval.")
 REPLY_ID = re.compile(r"(stage|ca):([0-9a-f]{32}|latest)")
 
 
@@ -155,7 +157,7 @@ def _twilio_message(form: dict):
     if choice in ("1", "2"):
         key = "stage" if choice == "1" else "ca"
         return {**message, "type": "interactive", "interactive": {"type": "button_reply", "button_reply": {"id": f"{key}:latest"}}}
-    return None
+    return {**message, "type": "text"}
 
 
 def _text(body):
@@ -183,7 +185,7 @@ def _process(app, graph, store, config, messages, budget):
         if phone_id != config.phone_id or sender not in config.owners:
             continue
         binding = hashlib.sha256(f"{config.phone_id}|{sender}|{config.company}|{config.state_code}".encode()).hexdigest()
-        if message.get("type") not in ("image", "interactive"):
+        if message.get("type") not in ("image", "interactive", "text"):
             continue
         try:
             stamp = int(message.get("timestamp", ""))
@@ -205,7 +207,7 @@ def _process(app, graph, store, config, messages, budget):
                     card, draft, reply = _photo(graph, store, config, message)
                 else:
                     card, draft = None, None
-                    reply = _button(app, c, config, binding, message)
+                    reply = _text(HELP) if message["type"] == "text" else _button(app, c, config, binding, message)
                 c.execute("INSERT INTO whatsapp_events (tenant_id, wamid, binding, card_id, draft, reply) VALUES (%s,%s,%s,%s,%s,%s)",
                           (config.tenant, wamid, binding, card, json.dumps(draft) if draft else None, json.dumps(reply) if reply else None))
                 n += 1
