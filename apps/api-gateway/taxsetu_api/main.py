@@ -1,6 +1,7 @@
 """FastAPI edge: REST + WhatsApp webhook over the deterministic engine and the HITL gate (report s3.4)."""
 import hmac
 import os
+import re
 import uuid
 from collections import Counter
 from dataclasses import asdict
@@ -129,6 +130,8 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
             raise HTTPException(401, "invalid or missing token")
         if login.pilot_enabled() and str(claims["tenant_id"]).lower() == login.DEMO_TENANT:
             raise HTTPException(403, "The shared demo tenant is disabled in the pilot")
+        if claims.get("mfa_setup"):                # set-up-only session: the /auth/mfa routes check tokens themselves
+            raise HTTPException(403, "Set up two-step sign-in first.")
         return claims
 
     def need(*roles):
@@ -183,6 +186,14 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
         if user_id is None:
             raise HTTPException(409, "username already exists")
         return {"user_id": user_id, "tenant_id": tid, "username": b.username, "display_name": b.display_name, "role": b.role}
+
+    @app.post("/api/v1/auth/users/{username}/mfa/reset", tags=["auth"])
+    def reset_user_mfa(username: str, x_admin_key: str = Header(default="")):
+        """For a lost phone: turns two-step sign-in off so the person can enrol again. Audited as MFA_RESET."""
+        admin_only(x_admin_key)
+        if not re.fullmatch(users.USERNAME_PATTERN, username.lower()) or not user_store.mfa_clear(username.lower(), "ADMIN", "MFA_RESET"):
+            raise HTTPException(404, "unknown user")
+        return {"username": username.lower(), "mfa_enabled": False}
 
     class TenantIn(BaseModel):
         legal_name: str = Field(min_length=2, max_length=120)

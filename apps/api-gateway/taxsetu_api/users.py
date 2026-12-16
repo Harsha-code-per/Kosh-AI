@@ -53,6 +53,10 @@ class User:
     role: str
     password_hash: str = field(repr=False)
     disabled: bool = False
+    mfa_secret: str | None = field(default=None, repr=False)      # Fernet-sealed TOTP secret; set at enrolment, live once mfa_enabled
+    mfa_enabled: bool = False
+    mfa_last_step: int = 0
+    mfa_recovery: list[str] = field(default_factory=list, repr=False)   # scrypt hashes of unused recovery codes
 
 
 class MemoryUsers:
@@ -73,6 +77,50 @@ class MemoryUsers:
             self._users[username.lower()] = User(user_id, tenant_id, display_name, role, password_hash)
         return user_id
 
+    # Two-step sign-in. Each change is one locked compare-and-set, as the Postgres functions are.
+    def mfa_begin(self, username: str, sealed: str) -> bool:
+        with self._lock:
+            u = self.lookup(username)
+            if u is None or u.mfa_enabled:
+                return False
+            u.mfa_secret = sealed
+            return True
+
+    def mfa_enable(self, username: str, step: int, recovery_hashes: list[str]) -> bool:
+        with self._lock:
+            u = self.lookup(username)
+            if u is None or u.mfa_enabled or not u.mfa_secret:
+                return False
+            u.mfa_enabled, u.mfa_last_step, u.mfa_recovery = True, step, list(recovery_hashes)
+            self.audit.append(u.tenant_id, u.role, "MFA_ENROLLED", user_id=u.user_id)
+            return True
+
+    def mfa_clear(self, username: str, actor: str, action: str) -> bool:
+        with self._lock:
+            u = self.lookup(username)
+            if u is None:
+                return False
+            u.mfa_secret, u.mfa_enabled, u.mfa_last_step, u.mfa_recovery = None, False, 0, []
+            self.audit.append(u.tenant_id, actor or u.role, action, user_id=u.user_id)
+            return True
+
+    def mfa_mark_step(self, username: str, step: int) -> bool:
+        with self._lock:
+            u = self.lookup(username)
+            if u is None or not u.mfa_enabled or step <= u.mfa_last_step:
+                return False
+            u.mfa_last_step = step
+            return True
+
+    def mfa_use_recovery(self, username: str, code_hash: str) -> bool:
+        with self._lock:
+            u = self.lookup(username)
+            if u is None or not u.mfa_enabled or code_hash not in u.mfa_recovery:
+                return False
+            u.mfa_recovery.remove(code_hash)
+            self.audit.append(u.tenant_id, u.role, "MFA_RECOVERY_USED", user_id=u.user_id, remaining=len(u.mfa_recovery))
+            return True
+
 
 class PgUsers:
     def __init__(self, pg, audit):
@@ -81,9 +129,13 @@ class PgUsers:
 
     def lookup(self, username: str) -> User | None:
         with self.pg.tx(None) as c:
-            row = c.execute("SELECT user_id::text, tenant_id::text, display_name, role, password_hash, disabled"
+            row = c.execute("SELECT user_id::text, tenant_id::text, display_name, role, password_hash, disabled,"
+                            " mfa_secret, mfa_enabled, mfa_last_step, mfa_recovery"
                             " FROM public.auth_lookup_user(%s)", (username,)).fetchone()
-        return User(*row) if row else None
+        if not row:
+            return None
+        *base, secret, enabled, last_step, recovery = row
+        return User(*base, mfa_secret=secret, mfa_enabled=bool(enabled), mfa_last_step=int(last_step or 0), mfa_recovery=list(recovery or []))
 
     def create(self, tenant_id: str, username: str, display_name: str, role: str, password_hash: str) -> str | None:
         with self.pg.tx(tenant_id) as c:
@@ -92,3 +144,31 @@ class PgUsers:
             if user_id is not None:
                 self.audit.append(tenant_id, "ADMIN", "USER_CREATED", conn=c, user_id=user_id, username=username, role=role)
         return user_id
+
+    def _mfa(self, sql: str, username: str, *args, audit: tuple | None = None) -> bool:
+        user = self.lookup(username)
+        if user is None:
+            return False
+        with self.pg.tx(user.tenant_id) as c:
+            ok, = c.execute(sql, (username, *args)).fetchone()
+            if ok and audit is not None:
+                actor, action, extra = audit
+                self.audit.append(user.tenant_id, actor or user.role, action, conn=c, user_id=user.user_id, **extra)
+        return bool(ok)
+
+    def mfa_begin(self, username: str, sealed: str) -> bool:
+        return self._mfa("SELECT public.auth_mfa_begin(%s, %s)", username, sealed)
+
+    def mfa_enable(self, username: str, step: int, recovery_hashes: list[str]) -> bool:
+        return self._mfa("SELECT public.auth_mfa_enable(%s, %s, %s)", username, step, recovery_hashes,
+                         audit=(None, "MFA_ENROLLED", {}))
+
+    def mfa_clear(self, username: str, actor: str, action: str) -> bool:
+        return self._mfa("SELECT public.auth_mfa_clear(%s)", username, audit=(actor, action, {}))
+
+    def mfa_mark_step(self, username: str, step: int) -> bool:
+        return self._mfa("SELECT public.auth_mfa_mark_step(%s, %s)", username, step)
+
+    def mfa_use_recovery(self, username: str, code_hash: str) -> bool:
+        return self._mfa("SELECT public.auth_mfa_use_recovery(%s, %s)", username, code_hash,
+                         audit=(None, "MFA_RECOVERY_USED", {}))

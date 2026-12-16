@@ -16,7 +16,11 @@ AUTH_MD = Path(__file__).parents[2] / "docs" / "AUTH.md"
 PUBLIC = {
     ("GET", "/api/v1/auth/demo-info"), ("POST", "/api/v1/auth/login"),
     # checked by the admin key
-    ("POST", "/api/v1/auth/dev-token"), ("POST", "/api/v1/auth/users"), ("POST", "/api/v1/auth/tenants"),
+    ("POST", "/api/v1/auth/dev-token"), ("POST", "/api/v1/auth/users"), ("POST", "/api/v1/auth/tenants"), ("POST", "/api/v1/auth/users/{username}/mfa/reset"),
+    # two-step sign-in: login/mfa checks a signed 5-minute challenge; the others check the session themselves,
+    # because they must accept the set-up-only session that need(...) refuses (see account() in login.py)
+    ("POST", "/api/v1/auth/login/mfa"), ("GET", "/api/v1/auth/mfa"), ("POST", "/api/v1/auth/mfa/enroll"),
+    ("POST", "/api/v1/auth/mfa/confirm"), ("POST", "/api/v1/auth/mfa/disable"),
     # checked by a provider signature or verify token
     ("GET", "/api/v1/webhooks/whatsapp"), ("POST", "/api/v1/webhooks/whatsapp"), ("POST", "/api/v1/webhooks/twilio-whatsapp"),
     # checked by a single-use pairing code
@@ -116,3 +120,12 @@ def test_auth_md_role_table_matches_the_code(app):
     documented = {(method, "/api/v1" + path): frozenset(roles.split(", ")) for method, path, roles in rows}
     assert len(documented) == len(rows), "a route is listed twice"
     assert documented == {key: roles for key, roles in role_map(app).items() if roles is not None}
+
+
+def test_two_step_sign_in_routes_refuse_a_missing_or_forged_token(app):
+    client, forged = TestClient(app), auth.encode({"role": "OWNER", "tenant_id": "T1"}, b"not-the-secret")
+    for method, path in [("GET", "/api/v1/auth/mfa"), ("POST", "/api/v1/auth/mfa/enroll"), ("POST", "/api/v1/auth/mfa/confirm"), ("POST", "/api/v1/auth/mfa/disable")]:
+        for headers in ({}, {"Authorization": f"Bearer {forged}"}):
+            assert client.request(method, path, headers=headers, json={"code": "000000"}).status_code == 401, (method, path)
+    assert client.post("/api/v1/auth/login/mfa", json={"mfa_token": forged, "code": "000000"}).status_code == 401
+    assert client.post("/api/v1/auth/users/x/mfa/reset").status_code in (401, 403, 404)

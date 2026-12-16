@@ -86,6 +86,21 @@ The workbench sends the username and password to `POST /api/v1/auth/login`. Acco
 
 Remove `TAXSETU_DEMO_LOGIN` from deployments serving real customers. Set it to `1` only for evaluation deployments using the shared demo tenant.
 
+## Two-step sign-in (TOTP)
+
+Apply [migration 0014](../infra/migrations/0014_user_mfa.sql) to Neon by hand as the table owner, then set `TAXSETU_MFA_KEY` on the API as a **Sensitive** value of at least 32 random characters. The key encrypts each person's authenticator secret, and the database never sees it. Without it, enrolment and coded sign-in answer `503`. Never rotate this key while accounts are enrolled unless you reset them all afterwards.
+
+- **Set up:** a signed-in person opens **Sign-in security** under their name in the sidebar (`/account/security`). They add the setup key, or open the link, in an authenticator app, then type one code. The page shows 8 recovery codes **once**. Only their scrypt hashes are stored, and each one works once.
+- **Sign in:** after the password, `POST /api/v1/auth/login` returns `{"mfa_required": true, "mfa_token": …}` instead of a session. The workbench asks for the 6-digit code and sends it to `POST /api/v1/auth/login/mfa`. The challenge lasts 5 minutes and is signed with a separate derived key, so it can never be used as a session. A code is accepted only once, even across serverless instances, and wrong codes share the sign-in throttle.
+- **Require it:** set `TAXSETU_MFA_REQUIRED=1` (do this on the pilot). OWNER and CA accounts that haven't enrolled get a set-up-only session that every other route refuses until they finish. Required accounts cannot turn it off.
+- **Lost phone:** use a recovery code. If those are gone too, an administrator resets the account, and the person enrols again:
+
+```sh
+curl -X POST 'https://api.example.invalid/api/v1/auth/users/example.owner/mfa/reset' -H 'X-Admin-Key: <admin-key>'
+```
+
+The audit log records `MFA_ENROLLED`, `MFA_DISABLED`, `MFA_RESET` and `MFA_RECOVERY_USED`, never secrets or codes. The shared demo account cannot enrol.
+
 ## Current limitations
 
-Password reset, MFA or OTP sign-in, and self-signup are unavailable. Failed sign-in attempts are rate-limited in memory per serverless instance. Disabling an account blocks future sign-ins. An issued token remains valid until it expires.
+Password reset and self-signup are unavailable. Failed sign-in attempts are rate-limited in memory per serverless instance. Disabling an account blocks future sign-ins. An issued token remains valid until it expires.

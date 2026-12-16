@@ -703,7 +703,7 @@ The November 2026 research context includes deferred buyer deductions on late mi
 | 9 | Books from your notebook (single entry to double entry) | ✅ verified with hand-computed cases, 30 simulated shops and a ledger-by-ledger real TallyPrime match |
 | 7 | Live GSP / ERI integration | 🟡 GSTR-1/3B draft saving is simulator-tested. The read-only GSTR-2B check pulled 24 detailed B2B invoices from the Sandbox.co.in test environment (Dec 2023 test data, 9 Dec 2026) and reconciled them with generated purchases; the 2B response is real, the purchase side is generated. Filing and ERI remain simulated or pending. [Sandbox instructions](docs/GSP.md) |
 | 10 | Owner view (EN/HI/KN, read-aloud) and impact model | ✅ built on generated data · owner screens back-translated (55/55 rows kept their meaning) · native review and a pilot pending |
-| | Real accounts | ✅ admin-created accounts, scrypt passwords, `SECURITY DEFINER` lookup, migration 0008 applied |
+| | Real accounts | ✅ admin-created accounts, scrypt passwords, `SECURITY DEFINER` lookup, migration 0008 applied · two-step sign-in (TOTP) built, migration 0014 to apply |
 | | Ask Kosh | ✅ trilingual screen-grounded explanations with optional browser speech and rules fallback |
 
 **Known limitations — stated plainly**
@@ -715,7 +715,7 @@ The November 2026 research context includes deferred buyer deductions on late mi
 * WhatsApp photo intake ran live on a Meta test number (one verified phone, unverified business, no billed messages). Supplier template delivery is still pending. A Twilio sandbox path exists as a fallback. [WhatsApp setup](docs/WHATSAPP.md)
 * Statutory figures can differ between sources. Estimates carry “verify with your CA” guidance. Hindi and Kannada were corrected after an AI-assisted read (16 meaning fixes) and the owner screens were back-translated; a [native-speaker review](docs/I18N_REVIEW.md) is still pending. Free browser speech quality varies by device, and Kannada read-aloud needs a device with a Kannada voice (the app says so when there is none).
 * Live audit requires an owner or CA account outside the shared demo workspace. TallyPrime was uninstalled after the earlier real-program checks. The live Tally tests (`tests/live`) require a local installation.
-* Production on Vercel uses Neon for admin-created accounts. [Password sign-in](docs/AUTH.md) has no password reset, MFA, or self-signup. Roadmap: enroll CA and owner accounts in TOTP with recovery codes and audited resets. Filing approval OTP is a separate control.
+* Production on Vercel uses Neon for admin-created accounts. [Password sign-in](docs/AUTH.md) supports two-step sign-in with an authenticator app (TOTP, single-use recovery codes, audited admin reset; migration 0014), which can be required for CA and owner accounts. There is no password reset or self-signup. Filing approval OTP is a separate control.
 * The HSN rate table is intentionally empty (returns `NOT_FOUND`) rather than guessing rates.
 * The report's settlement example is internally inconsistent (₹2,370 of deductions against a quoted ₹97,820 credit); the engine follows the arithmetic (₹97,630).
 * The §17(5) blocked-credit check is a heuristic until a CA signs off the full HSN list.

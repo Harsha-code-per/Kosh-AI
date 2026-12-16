@@ -64,6 +64,8 @@ export function AppSidebar({ collapsed, onCollapsed }: { collapsed: boolean; onC
     return () => query.removeEventListener("change", sync);
   }, []);
   useEffect(() => { const s = currentSession(); setUser(s ? (s.user ?? { name: "Signed in", role: "", demo: false }) : null); }, [path]);
+  // A set-up-only session (the administrator requires two-step sign-in) can open nothing else until it is set up.
+  useEffect(() => { if (user?.mfa_setup && path !== "/account/security") router.replace("/account/security"); }, [user, path, router]);
   useEffect(() => {
     setOpen(false); setTip(null); setFlyout(null);
     if (prevHere.current === here) return;
@@ -178,7 +180,8 @@ export function AppSidebar({ collapsed, onCollapsed }: { collapsed: boolean; onC
         <InstallApp label={t.installApp} slim={slim} />
         {user && <div className="side-user">
           <span className="side-avatar" aria-hidden="true">{initials(user.name)}</span>
-          <span className="side-label side-who"><strong>{user.name}</strong><small>{[user.role, user.demo ? t.demoTag : ""].filter(Boolean).join(" · ")}</small></span>
+          <span className="side-label side-who"><strong>{user.name}</strong><small>{[user.role, user.demo ? t.demoTag : ""].filter(Boolean).join(" · ")}</small>
+            {!user.demo && <Link href="/account/security" className="side-security">{t.security}</Link>}</span>
           <button type="button" className="side-iconbtn" aria-label={t.signOut} data-tip={tipFor(t.signOut)} onClick={signOut}><SignOutIcon /></button>
         </div>}
       </div>

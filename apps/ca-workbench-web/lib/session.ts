@@ -1,5 +1,5 @@
 import { clearToken, getToken, setToken } from "./tallyFlow.ts";
-export interface SessionUser { name: string; role: string; demo: boolean }
+export interface SessionUser { name: string; role: string; demo: boolean; mfa_setup?: boolean }
 const userKey = "taxsetu-session-user";
 /** The token's own expiry (ms since epoch), 0 when it cannot be read. The server is the real judge; this only avoids showing pages with a dead token. */
 export function tokenExpiry(token: string): number {

@@ -76,7 +76,7 @@ def test_created_owner_gets_normal_session_and_can_authorize_filing(client, acco
     assert session["user"] == {"name": "Test Owner", "role": "OWNER", "demo": False}
     claims = auth.decode(session["token"], SECRET)
     assert claims.pop("exp") > 0
-    assert claims == {"tenant_id": account["tenant_id"], "role": "OWNER", "name": "Test Owner"}
+    assert claims == {"tenant_id": account["tenant_id"], "role": "OWNER", "name": "Test Owner", "sub": "test.owner-1"}
     bearer = {"Authorization": "Bearer " + session["token"]}
     log = client.get("/api/v1/audit", headers=bearer).json()
     assert log["valid"]
