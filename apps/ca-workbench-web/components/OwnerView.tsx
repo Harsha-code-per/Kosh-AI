@@ -14,6 +14,8 @@ import { ownerFacts } from "../lib/assistantFacts";
 import { bestVoice, noVoiceFor, speechLanguage, speechUtterance } from "../lib/speech";
 import { WORKBENCH } from "../lib/workbenchText";
 import { ownerGstAlerts } from "../lib/compliance/ruleAlerts";
+import { billSummary } from "../lib/ownerBills";
+import type { ReceivedBill } from "./ReceivedBills";
 import { ViewState } from "./app/ViewState";
 import "./owner/owner-home.css";
 
@@ -25,11 +27,20 @@ export function OwnerView() {
 
 function OwnerWorkspace({ lang, setLang }: { lang: Lang; setLang: (lang: Lang) => void }) {
   if (currentSession()?.user?.demo === true) return <OwnerContent lang={lang} setLang={setLang} />;
-  const t = WORKBENCH[lang];
+  const t = WORKBENCH[lang], [bills, setBills] = useState<ReceivedBill[]>([]);
+  const summary = bills.length ? billSummary(bills, lang) : [];
+  function readAloud() {
+    window.speechSynthesis.cancel();
+    const u = speechUtterance(summary.join(" "), speechLanguage(lang)), voice = bestVoice(window.speechSynthesis.getVoices(), lang);
+    if (voice) u.voice = voice;
+    window.speechSynthesis.speak(u);
+  }
   return <section className="owner" lang={lang}>
     <h1>{ownerTitle(lang)}</h1>
     <div className="owner-card">
-      <p>{t.emptyOwner}</p>
+      {summary.length ? <>{summary.map(line => <p key={line}>{line}</p>)}
+        {typeof window !== "undefined" && "speechSynthesis" in window ? <button type="button" onClick={readAloud}>{LISTEN[lang][0]}</button> : null}</>
+        : <p>{t.emptyOwner}</p>}
       <nav className="owner-workspace-links" aria-label={ownerTitle(lang)}>
         <Link className="button-link primary" href="/tally/approvals">{t.approvals}</Link>
         <Link className="button-link" href="/owner/approve">{OWNER_APPROVAL[lang].openApprove}</Link>
@@ -37,7 +48,7 @@ function OwnerWorkspace({ lang, setLang }: { lang: Lang; setLang: (lang: Lang) =
         <Link className="button-link" href="/compliance/notices">{t.notices}</Link>
       </nav>
     </div>
-    <ReceivedBills title="Your bills" />
+    <ReceivedBills title="Your bills" onLoad={setBills} />
   </section>;
 }
 

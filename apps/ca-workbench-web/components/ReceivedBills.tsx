@@ -16,7 +16,7 @@ const rupees = (value: number) => `₹${(value / 100).toLocaleString("en-IN", { 
 const tax = (bill: ReceivedBill) => paise(bill.cgst_amt) + paise(bill.sgst_amt) + paise(bill.igst_amt);
 
 /** What the owner sent: each bill with its GST, what the reader flagged and where it stands against GSTR-2B. */
-export function ReceivedBills({ clientId, title = "Bills received" }: { clientId?: string; title?: string }) {
+export function ReceivedBills({ clientId, title = "Bills received", onLoad }: { clientId?: string; title?: string; onLoad?: (bills: ReceivedBill[]) => void }) {
   const [bills, setBills] = useState<ReceivedBill[] | null>(), [version, setVersion] = useState(0);
   const checker = ["CA", "CLERK"].includes(currentSession()?.user?.role ?? "");
   useEffect(() => {
@@ -24,7 +24,7 @@ export function ReceivedBills({ clientId, title = "Bills received" }: { clientId
     if (!token) return;
     const controller = new AbortController();
     call<{ bills: ReceivedBill[] }>("bills/received", { token, signal: controller.signal, headers: clientId ? { "X-Client-Tenant": clientId } : {} })
-      .then(data => setBills(data.bills), () => { if (!controller.signal.aborted) setBills(null); });
+      .then(data => { setBills(data.bills); onLoad?.(data.bills); }, () => { if (!controller.signal.aborted) setBills(null); });
     return () => controller.abort();
   }, [clientId, version]);
 
