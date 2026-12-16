@@ -5,17 +5,18 @@ import { clients } from "../../lib/mock";
 import { fuzzyFilter, type Command } from "../../lib/commands";
 import type { Lang } from "../../lib/ownerText";
 import { WORKBENCH } from "../../lib/workbenchText";
-import { NAV_GROUPS } from "../../lib/sidebar";
+import { navFor } from "../../lib/sidebar";
+import { canOpen, roleOf } from "../../lib/access";
 import { SearchIcon } from "./icons";
 import { navigateView } from "./navigation";
 
-export function CommandPalette({ lang = "en", variant = "bar", slim = false }: { lang?: Lang; variant?: "bar" | "side"; slim?: boolean }) {
+export function CommandPalette({ lang = "en", variant = "bar", slim = false, role }: { lang?: Lang; variant?: "bar" | "side"; slim?: boolean; role?: string }) {
   const router = useRouter(), id = useId(), t = WORKBENCH[lang];
   const dialog = useRef<HTMLDialogElement>(null), input = useRef<HTMLInputElement>(null), returnFocus = useRef<HTMLElement | null>(null);
   const [query, setQuery] = useState(""), [active, setActive] = useState(0);
   const commands: Command[] = [
-    ...NAV_GROUPS.flatMap(group => group.items.map(item => ({ href: item.href, label: t[item.id], keywords: t[group.id] }))),
-    ...clients.slice(0, 5).map(c => ({ href: `/clients/${c.id}`, label: c.businessName, keywords: `${c.id} ${c.gstin} ${t.client}` })), { href: "/", label: t.welcome },
+    ...navFor(role).flatMap(group => group.items.map(item => ({ href: item.href, label: t[item.id], keywords: t[group.id] }))),
+    ...(canOpen(roleOf(role), "/clients") ? clients.slice(0, 5) : []).map(c => ({ href: `/clients/${c.id}`, label: c.businessName, keywords: `${c.id} ${c.gstin} ${t.client}` })), { href: "/", label: t.welcome },
   ];
   const matches = fuzzyFilter(commands, query);
   function open() {

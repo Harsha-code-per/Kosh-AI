@@ -29,13 +29,29 @@ def test_the_demo_button_flow_info_then_login_then_a_working_session(client, mon
     r = client.post("/api/v1/auth/login", json={"username": info["username"], "password": info["password"]})      # exactly what the button submits
     assert r.status_code == 200, r.text
     body = r.json()
-    assert body["user"] == {"name": "Demo Admin", "role": "OWNER", "demo": True} and body["expires_in_s"] == 8 * 3600
+    assert body["user"] == {"name": "Demo business owner", "role": "OWNER", "demo": True} and body["expires_in_s"] == 8 * 3600
     claims = auth.decode(body["token"], SECRET)
     assert claims["tenant_id"] == login.DEMO_TENANT and claims["role"] == "OWNER"
     h = {"Authorization": "Bearer " + body["token"]}
     assert client.get("/api/v1/audit", headers=h).status_code == 200                              # an ordinary owner session on real routes
     assert client.get("/api/v1/books", headers=h).json() == {"books": []}
     assert client.get("/api/v1/gsp/status", headers=h).status_code == 200
+
+
+def test_one_demo_button_per_role_and_the_ca_cannot_approve_the_clients_filing(client, monkeypatch):
+    monkeypatch.setenv("TAXSETU_DEMO_LOGIN", "1")
+    accounts = {a["role"]: a for a in client.get("/api/v1/auth/demo-info").json()["accounts"]}
+    assert set(accounts) == {"CA", "OWNER"}
+    tokens = {}
+    for role, a in accounts.items():
+        r = client.post("/api/v1/auth/login", json={"username": a["username"], "password": a["password"]})
+        assert r.status_code == 200 and r.json()["user"]["role"] == role and r.json()["user"]["demo"] is True
+        tokens[role] = {"Authorization": "Bearer " + r.json()["token"]}
+        assert auth.decode(r.json()["token"], SECRET)["tenant_id"] == login.DEMO_TENANT
+    filing = {"draft_id": "d1", "payload_sha256": "0" * 64, "otp_or_signature": "123456"}
+    assert client.post("/api/v1/hitl/authorize-filing", headers=tokens["CA"], json=filing).status_code == 403      # filing approval stays with the owner
+    assert client.post("/api/v1/hitl/authorize-filing", headers=tokens["OWNER"], json=filing).status_code != 403
+    assert client.post("/api/v1/auth/login", json={"username": login.DEMO_CA, "password": "wrong"}).status_code == 401
 
 
 def test_wrong_credentials_are_refused_with_one_generic_message(client, monkeypatch):

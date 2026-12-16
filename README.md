@@ -505,8 +505,8 @@ default exists only for local development.
 ---
 
 ### Signing in (evaluation build)
-**Open https://kosh-ai-app.vercel.app** (public: no Vercel account is needed; Vercel's own login only guards the long preview-style addresses). The workbench opens on a **sign-in page**. Click **Demo admin**: the username and password fill in on screen and the sign-in carries on by itself, landing on the workbench as "Demo Admin · OWNER (demo)"
-(you can also type `demo.admin` / `Demo@2026`). One session is shared across the workbench, and **Sign out** clears it.
+**Open https://kosh-ai-app.vercel.app** (public: no Vercel account is needed; Vercel's own login only guards the long preview-style addresses). The workbench opens on a **sign-in page** with two demo buttons. **Continue as CA** lands on the client queue with the CA's pages. **Continue as business owner** lands on the owner's home with the owner's pages. Each role sees only its own pages (`apps/ca-workbench-web/lib/access.ts`), and the API checks the role on every route.
+You can also type `demo.ca` or `demo.owner` with the password `Demo@2026` (the older `demo.admin` signs in as the owner). One session is shared across the workbench, and **Sign out** clears it.
 
 ![Sign-in page with the one-click demo button](docs/assets/signin.jpg)
 

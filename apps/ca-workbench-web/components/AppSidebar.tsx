@@ -4,8 +4,9 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Fraunces, Instrument_Sans, Noto_Sans_Devanagari, Noto_Sans_Kannada } from "next/font/google";
 import { currentSession, endSession, type SessionUser } from "../lib/session";
-import { NAV_GROUPS, groupOf, initials, isNavActive, readClosedGroups, readCollapsed, writeClosedGroups, writeCollapsed, type GroupId, type NavId } from "../lib/sidebar";
+import { groupOf, navFor, initials, isNavActive, readClosedGroups, readCollapsed, writeClosedGroups, writeCollapsed, type GroupId, type NavId } from "../lib/sidebar";
 import { useWorkbenchLanguage } from "../lib/assistantContext";
+import { roleOf } from "../lib/access";
 import { WORKBENCH } from "../lib/workbenchText";
 import { CommandPalette } from "./app/CommandPalette";
 import {
@@ -40,13 +41,14 @@ export function AppSidebar({ collapsed, onCollapsed }: { collapsed: boolean; onC
   const flyoutTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const menuButton = useRef<HTMLButtonElement>(null), panel = useRef<HTMLElement>(null);
   const here = groupOf(path);
+  const nav = navFor(user?.role), brandNote = roleOf(user?.role) === "OWNER" ? t.brandNoteOwner : t.brandNote;
   const prevHere = useRef<GroupId | undefined>(here);
 
   function cancelFlyoutClose() { if (flyoutTimer.current) { clearTimeout(flyoutTimer.current); flyoutTimer.current = null; } }
   function scheduleFlyoutClose() { cancelFlyoutClose(); flyoutTimer.current = setTimeout(() => setFlyout(null), 130); }
   function openFlyout(id: GroupId, trigger: HTMLElement) {
     cancelFlyoutClose(); setTip(null);
-    const items = NAV_GROUPS.find(g => g.id === id)?.items.length ?? 3;
+    const items = nav.find(g => g.id === id)?.items.length ?? 3;
     const estHeight = 46 + items * 41;
     const box = trigger.getBoundingClientRect();
     const top = Math.max(12, Math.min(Math.round(box.top - 4), window.innerHeight - estHeight - 12));
@@ -123,7 +125,7 @@ export function AppSidebar({ collapsed, onCollapsed }: { collapsed: boolean; onC
       <Link className="brand" href="/clients"><BrandMark /><span className="brand-name">Kosh AI</span></Link>
     </div>
     {open && <button type="button" className="side-scrim" aria-label={t.menuClose} tabIndex={-1} onClick={() => setOpen(false)} />}
-    <aside id="app-sidebar" ref={panel} className="sidebar" data-open={open} data-slim={slim} inert={hidden} aria-label={`Kosh AI · ${t.brandNote}`}
+    <aside id="app-sidebar" ref={panel} className="sidebar" data-open={open} data-slim={slim} inert={hidden} aria-label={`Kosh AI · ${brandNote}`}
       onPointerOver={(event: PointerEvent) => showTip(event.target)} onPointerLeave={() => { setTip(null); scheduleFlyoutClose(); }} onFocus={(event: FocusEvent) => showTip(event.target)} onBlur={() => setTip(null)}>
       <div className="side-top">
         {slim ? (
@@ -135,7 +137,7 @@ export function AppSidebar({ collapsed, onCollapsed }: { collapsed: boolean; onC
           <>
             <Link className="brand" href="/clients" aria-label="Kosh AI">
               <BrandMark />
-              <span className="side-label brand-stack"><span className="brand-name">Kosh AI</span><span className="brand-note">{t.brandNote}</span></span>
+              <span className="side-label brand-stack"><span className="brand-name">Kosh AI</span><span className="brand-note">{brandNote}</span></span>
             </Link>
             {phone
               ? <button type="button" className="side-iconbtn" aria-label={t.menuClose} onClick={() => { setOpen(false); menuButton.current?.focus(); }}><CloseIcon /></button>
@@ -143,7 +145,7 @@ export function AppSidebar({ collapsed, onCollapsed }: { collapsed: boolean; onC
           </>
         )}
       </div>
-      {user && <nav className="side-nav" aria-label={t.navigation}>{NAV_GROUPS.map(group => {
+      {user && <nav className="side-nav" aria-label={t.navigation}>{nav.map(group => {
         const folded = closed.includes(group.id);
         const single = group.items.length === 1;
         const GroupGlyph = GROUP_ICONS[group.id];
@@ -171,7 +173,7 @@ export function AppSidebar({ collapsed, onCollapsed }: { collapsed: boolean; onC
         </div>;
       })}</nav>}
       <div className="side-foot">
-        <CommandPalette lang={lang} variant="side" slim={slim} />
+        <CommandPalette lang={lang} variant="side" slim={slim} role={user?.role} />
         {user && <div className="side-user">
           <span className="side-avatar" aria-hidden="true">{initials(user.name)}</span>
           <span className="side-label side-who"><strong>{user.name}</strong><small>{[user.role, user.demo ? t.demoTag : ""].filter(Boolean).join(" · ")}</small></span>

@@ -93,6 +93,7 @@
 
 .sandbox { display: flex; align-items: center; gap: 0.5rem; padding: 0.5625rem 4%; }
 .sandbox .icon { width: 1rem; height: 1rem; flex: none; }
+.role-denied { margin: 0 0 1.25rem; padding: 0.75rem 1rem; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 0.375rem; background: var(--surface); font-weight: 600; }
 .app-body footer { margin-top: auto; }
 
 @media (max-width: 56.25em) {

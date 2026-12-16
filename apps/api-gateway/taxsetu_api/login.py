@@ -12,6 +12,9 @@ from . import auth, users
 
 DEMO_TENANT = "00000000-0000-4000-8000-0000000000a1"        # the sandbox tenant seeded by the migrations
 DEMO_USER, DEMO_PASSWORD = "demo.admin", "Demo@2026"
+DEMO_CA, DEMO_OWNER = "demo.ca", "demo.owner"
+# One shared tenant, one account per role so the jury can see both sides; demo.admin stays as the owner for old links and scripts.
+DEMO_ACCOUNTS = {DEMO_CA: ("CA", "Demo CA"), DEMO_OWNER: ("OWNER", "Demo business owner"), DEMO_USER: ("OWNER", "Demo business owner")}
 SESSION_TTL_S = 8 * 3600
 MAX_FAILURES, WINDOW_S = 10, 300
 
@@ -30,9 +33,10 @@ def demo_enabled() -> bool:
 
 def authenticate(username: str, password: str, user_store) -> dict | None:
     if demo_enabled():
-        same = hmac.compare_digest(username.encode(), DEMO_USER.encode()) & hmac.compare_digest(password.encode(), DEMO_PASSWORD.encode())
-        if same:
-            return {"tenant_id": DEMO_TENANT, "role": "OWNER", "name": "Demo Admin", "demo": True}
+        right_password = hmac.compare_digest(password.encode(), DEMO_PASSWORD.encode())
+        for name, (role, display) in DEMO_ACCOUNTS.items():
+            if hmac.compare_digest(username.encode(), name.encode()) & right_password:
+                return {"tenant_id": DEMO_TENANT, "role": role, "name": display, "demo": True}
     key = username.lower()
     try:
         user = user_store.lookup(key) if re.fullmatch(users.USERNAME_PATTERN, key) else None
@@ -58,7 +62,8 @@ def mount(app, *, secret: bytes, tenant_exists, user_store, clock=time.time) -> 
         """Tells the sign-in page whether to offer the one-click demo and what to fill in. Nothing secret: it only answers when the demo account is on."""
         if not demo_enabled():
             return {"enabled": False}
-        return {"enabled": True, "label": "Demo admin", "username": DEMO_USER, "password": DEMO_PASSWORD}
+        accounts = [{"role": DEMO_ACCOUNTS[u][0], "username": u, "password": DEMO_PASSWORD} for u in (DEMO_CA, DEMO_OWNER)]
+        return {"enabled": True, "label": "Demo admin", "username": DEMO_USER, "password": DEMO_PASSWORD, "accounts": accounts}
 
     @app.post("/api/v1/auth/login", tags=["auth"])
     def login(b: LoginIn):

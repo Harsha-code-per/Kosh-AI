@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { authApi, type DemoInfo } from "../lib/authApi";
+import { authApi, type DemoAccount, type DemoInfo } from "../lib/authApi";
+import { homeFor, roleOf } from "../lib/access";
 import { currentSession, saveSession } from "../lib/session";
 import { AUTH } from "../lib/authText";
 import { AuthPage, useAuthLanguage } from "./auth/AuthPage";
@@ -25,23 +26,23 @@ export function SignIn() {
       .then(info => { if (mounted.current) setDemo(info.enabled ? { kind: "on", info } : { kind: "off" }); })
       .catch(() => { if (mounted.current) setDemo({ kind: "unreachable" }); });
   }, []);
-  useEffect(() => { if (currentSession()) { router.replace("/clients"); return; } loadDemo(); }, [router, loadDemo]);
+  useEffect(() => { const role = roleOf(currentSession()?.user?.role); if (role) { router.replace(homeFor(role)); return; } loadDemo(); }, [router, loadDemo]);
 
   async function signIn(name: string, secret: string) {
     setBusy(true); setError(""); setMessage("signingIn");
     try {
       const result = await authApi.login(name, secret);
       saveSession(result.token, result.user);
-      router.replace("/clients");
-      setTimeout(() => { if (mounted.current && location.pathname === "/signin") location.assign("/clients"); }, 2500);      // belt and braces: if the in-app navigation does not happen, go there the plain way
+      const home = homeFor(roleOf(result.user.role) ?? "OWNER");
+      router.replace(home);
+      setTimeout(() => { if (mounted.current && location.pathname === "/signin") location.assign(home); }, 2500);      // belt and braces: if the in-app navigation does not happen, go there the plain way
     } catch (e) {
       if (!mounted.current) return;
       setError(e instanceof Error ? e.message : t.signInFailed); setMessage(""); setBusy(false);
     }
   }
-  function useDemoAccount() {
-    if (demo.kind !== "on" || busy) return;
-    const { username: u = "", password: p = "" } = demo.info;
+  function startDemo({ username: u, password: p }: DemoAccount) {
+    if (busy) return;
     setUsername(u); setPassword(p); setReveal(true); setError(""); setBusy(true);
     setMessage("demoStarting");
     setTimeout(() => { if (mounted.current) signIn(u, p); }, 800);      // a moment to see the fields fill in; this never depends on anything that can re-render away
@@ -52,7 +53,13 @@ export function SignIn() {
       <p className="auth-eyebrow">{t.eyebrow}</p><h1 id="signin-title">{t.signInTitle}</h1><p className="auth-hint">{t.signInBody}</p>
       <div className="auth-demo">
         {demo.kind === "on" && <>
-          <button type="button" className="auth-demo-button" onClick={useDemoAccount} disabled={busy}>{t.demoButton}</button>
+          {(demo.info.accounts ?? [{ role: "OWNER", username: demo.info.username ?? "", password: demo.info.password ?? "" }]).map(account => {      // older API: its one demo account is the owner
+            const ca = account.role !== "OWNER";
+            return <div className="auth-demo-role" key={account.role}>
+              <button type="button" className="auth-demo-button" onClick={() => startDemo(account)} disabled={busy}>{ca ? t.demoCA : t.demoOwner}</button>
+              <p className="auth-hint">{ca ? t.demoCAHint : t.demoOwnerHint}</p>
+            </div>;
+          })}
           <p className="auth-hint">{t.demoHint}</p>
         </>}
         {demo.kind === "checking" && <button type="button" className="auth-demo-button" disabled>{t.demoChecking}</button>}

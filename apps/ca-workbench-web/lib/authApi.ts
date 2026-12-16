@@ -1,6 +1,7 @@
 import type { SessionUser } from "./session.ts";
 import { call } from "./tallyApi.ts";
-export interface DemoInfo { enabled: boolean; label?: string; username?: string; password?: string }
+export interface DemoAccount { role: string; username: string; password: string }
+export interface DemoInfo { enabled: boolean; accounts?: DemoAccount[]; username?: string; password?: string }
 export interface LoginResult { token: string; expires_in_s: number; user: SessionUser }
 export const authApi = {
   /** Whether the server offers the one-click demo account, and what to fill in. */

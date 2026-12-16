@@ -9,6 +9,7 @@ import { AskKosh } from "./assistant/AskKosh";
 import { ShieldIcon } from "./app/icons";
 import { WORKBENCH } from "../lib/workbenchText";
 import { useWorkbenchLanguage } from "../lib/assistantContext";
+import { isPublic } from "../lib/access";
 
 /** The honest-scope notice above every workbench page, in the language the user chose. */
 function SandboxNotice({ path }: { path: string }) {
@@ -21,7 +22,7 @@ function SandboxNotice({ path }: { path: string }) {
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const [collapsed, setCollapsed] = useState(false);
-  if (path === "/" || path === "/signin" || path === "/signup") return <>{children}</>;
+  if (isPublic(path)) return <>{children}</>;
   return <AssistantProvider>
     <a className="skip-link" href="#main">Skip to content</a>
     <div className="app" data-collapsed={collapsed}>
