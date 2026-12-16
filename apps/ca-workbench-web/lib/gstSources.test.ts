@@ -55,10 +55,23 @@ test("the 2B match verdict decides blocked, waiting and reverse charge in the tr
     [[false, undefined, undefined], [true, true, undefined], [true, undefined, undefined], [true, undefined, undefined], [false, undefined, true]]);
 });
 
-test("imported credit and debit notes are skipped, not counted as purchases", () => {
+test("a debit note adds credit like a bill, and a register credit note is never counted as a purchase", () => {
   const { rows, skipped } = imports(invoice, { ...invoice, kind: "C" }, { ...invoice, kind: "D" });
-  assert.equal(rows.length, 1);
-  assert.equal(skipped, 2);
+  assert.equal(rows.length, 2);
+  assert.equal(skipped, 0);
+  assert.equal(totalTax(summarizePeriod(rows).inputCredit), 3602n);
+});
+
+test("2B credit notes reduce credit, register-only ones do not, and a shortfall is paid in cash", () => {
+  const note: ImportInvoice = { ...invoice, invNo: "C1", kind: "C", taxPaise: 3000 };
+  const { rows } = fromImport({ buyerGstin: "29AADCB2230M1ZP", body: { return_period: "012026" },
+    sources: { purchases: [invoice, { ...note, invNo: "ONLY-BOOKS" }], gstr2b: [invoice, note, { ...note, invNo: "C2", itcAvailable: false }] } },
+    [{ source: invoice, status: "EXACT" }]);
+  assert.deepEqual(rows.map(row => [row.description, row.note]), [["A1", undefined], ["C1", "C"]]);
+  const summary = summarizePeriod(rows);
+  assert.equal(totalTax(summary.inputCredit), 1801n - 3000n);
+  assert.equal(totalTax(summary.cashPayable), 1199n);
+  assert.equal(totalTax(summary.carriedCredit), 0n);
 });
 
 test("Books take taxable amounts from the GST posting side and ignore set-off, cash payments and refunds", () => {

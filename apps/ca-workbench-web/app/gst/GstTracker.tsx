@@ -367,6 +367,7 @@ export function GstTracker() {
               return <tr key={id}>
                 <td>{date ? <time dateTime={date}>{date}</time> : "—"}</td>
                 <td>{t(kind)}
+                  {transaction.kind === "purchase" && transaction.note === "C" && <span className="footnote">{t("creditNote")}</span>}
                   {transaction.kind === "sale" && transaction.buyerPays && <span className="footnote">{t("buyerPays")}</span>}
                   {kind === "sale" && !source && transaction.interstate && <span className="footnote">{t("sez")}</span>}
                   {transaction.reverseCharge && <span className="footnote">{t("reverseCharge")}</span>}

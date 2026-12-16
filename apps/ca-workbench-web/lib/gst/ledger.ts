@@ -13,7 +13,7 @@ export type Transaction = {
   placeOfSupply: string;
   interstate?: true;
 } & ({ rate: string; taxPaise?: bigint } | { rate?: string; taxPaise: bigint })
-  & ({ kind: "sale"; buyerPays?: true; note?: "C" | "D"; reverseCharge?: never; blockedCredit?: never } | ({ kind: "purchase" } & PurchaseFlags));
+  & ({ kind: "sale"; buyerPays?: true; note?: "C" | "D"; reverseCharge?: never; blockedCredit?: never } | ({ kind: "purchase"; note?: "C" | "D" } & PurchaseFlags));
 
 export type SetOff = { from: TaxHead; to: TaxHead; amount: bigint };
 export type TaxLabel = TaxHead | "TGST";
@@ -79,6 +79,10 @@ export function summarizePeriod(transactions: readonly Transaction[], opening: P
       if (transaction.kind === "sale") {
         // CGST Act s.9(3): on a reverse-charge supply the buyer owes the tax, not the seller.
         if (!transaction.buyerPays) outputTax[head] += transaction.note === "C" ? -tax[head] : tax[head];   // a credit note gives tax back
+      } else if (transaction.note === "C") {
+        // A supplier's credit note takes credit back (CGST Act s.34).
+        supplierTax[head] -= tax[head];
+        inputCredit[head] -= tax[head];
       } else {
         (transaction.reverseCharge ? reverseChargeTax : supplierTax)[head] += tax[head];
         (transaction.blockedCredit ? blockedCredit : inputCredit)[head] += tax[head];
@@ -95,6 +99,13 @@ export function summarizePeriod(transactions: readonly Transaction[], opening: P
     carriedCredit[head] += openingCredit[head];
   }
   const remaining = { ...outputTax };
+  // Credit notes larger than the credit on hand have to be paid back.
+  for (const head of taxHeads) {
+    if (carriedCredit[head] < 0n) {
+      remaining[head] -= carriedCredit[head];
+      carriedCredit[head] = 0n;
+    }
+  }
   const steps: SetOff[] = [];
 
   function use(from: TaxHead, to: TaxHead, limit = remaining[to]) {

@@ -43,15 +43,18 @@ export function fromImport(plan?: ImportPlan, matches?: readonly Match[]) {
   const period = plan.body.return_period;
   const periodMonth = validPeriod(period) ? `${period.slice(2)}-${period.slice(0, 2)}` : "";
   const idFor = rowIds("imported");
-  const key = (invoice: ImportInvoice, invNo = invoice.invNo) => invoiceKey(invoice.gstin, invNo);
+  const key = (invoice: ImportInvoice, invNo = invoice.invNo) => invoiceKey(invoice.gstin, invNo, invoice.kind);
   // Same rule as the GSTR-2B match: only exact and near matches are claimable (CGST Act s.16(2)(aa)).
   const matched = new Map((matches ?? []).filter(match => match.status === "EXACT" || match.status === "FUZZY")
     .map(match => [key(match.source), match.matched?.invoiceNumber ?? match.source.invNo]));
   const claimOf = new Map((matches ?? []).map(match => [key(match.source), match.claim]));
-  const unavailable = new Set((plan.sources.gstr2b ?? []).filter(record => !record.kind && record.itcAvailable === false).map(record => key(record)));
-  for (const invoice of plan.sources.purchases) {
-    // ponytail: the tracker has no notes yet, so a credit or debit note is reported as skipped, never added as a purchase.
-    if (invoice.kind) { skipped++; continue; }
+  const unavailable = new Set((plan.sources.gstr2b ?? []).filter(record => record.itcAvailable === false).map(record => key(record)));
+  // As the GSTR-2B match does: every usable credit note in 2B reduces credit, and one only in the register is not deducted.
+  const statement = plan.sources.gstr2b ?? [];
+  const amended = new Set(statement.filter(record => record.amends).map(record => key(record, record.amends)));
+  const creditNotes = statement.filter(record => record.kind === "C" && record.itcAvailable !== false
+    && (record.amends !== undefined || !amended.has(key(record))));
+  for (const invoice of [...plan.sources.purchases.filter(record => record.kind !== "C"), ...creditNotes]) {
     const gstin = gstinOf(invoice.gstin);
     const supplierState = gstin.slice(0, 2);
     const placeOfSupply = invoice.pos.length === 2 && /^\d{2}$/.test(invoice.pos) ? invoice.pos : buyerGstin.slice(0, 2);
@@ -67,15 +70,17 @@ export function fromImport(plan?: ImportPlan, matches?: readonly Match[]) {
     }
     if (invoice.taxPaise === 0) continue;
     const date = knownDate(invoice.date);
+    const creditNote = invoice.kind === "C";   // taken from 2B itself, so no register match or claim applies
     const number2b = matched.get(key(invoice));
-    const claim = claimOf.get(key(invoice));
+    const claim = creditNote ? undefined : claimOf.get(key(invoice));
     const reverseCharge = claim === "REVERSE_CHARGE" || invoice.reverseCharge === true;
-    const awaiting2b = claim ? claim === "DEFERRED" : matches !== undefined && number2b === undefined;
+    const awaiting2b = claim ? claim === "DEFERRED" : !creditNote && matches !== undefined && number2b === undefined;
     const refused = claim ? !["ELIGIBLE", "LATE", "DEFERRED", "REVERSE_CHARGE"].includes(claim) : invoice.itcAvailable === false || (number2b !== undefined && unavailable.has(key(invoice, number2b)));
-    rows.push({ source: "imported", kind: "purchase", id: idFor([buyerGstin, gstin, invoice.invNo, date || period]),
+    rows.push({ source: "imported", kind: "purchase", id: idFor([buyerGstin, gstin, invoice.invNo, date || period, ...(invoice.kind ? [invoice.kind] : [])]),
       date, month: date.slice(0, 7) || periodMonth, party: invoice.name || gstin, description: invoice.invNo,
       supplierState, placeOfSupply, taxablePaise: BigInt(invoice.taxablePaise), taxPaise: BigInt(invoice.taxPaise),
-      blockedCredit: awaiting2b || refused, ...(reverseCharge && { reverseCharge }), ...(awaiting2b ? { awaiting2b: true } as const : {}) });
+      blockedCredit: awaiting2b || refused, ...(reverseCharge && { reverseCharge }), ...(awaiting2b ? { awaiting2b: true } as const : {}),
+      ...(invoice.kind ? { note: invoice.kind } : {}) });
   }
   return { rows, skipped };
 }
@@ -128,6 +133,7 @@ export function mergeSources(imported: readonly ImportedRow[], books: readonly B
   const amounts = ({ taxablePaise, taxPaise }: PulledRow) => `${taxablePaise}/${taxPaise}`;
   const byAmount = new Map<string, { remaining: number; undated: number; dates: Map<string, number> }>();
   for (const row of imported) {
+    if (row.note === "C") continue;
     const amount = amounts(row);
     const bucket = byAmount.get(amount) ?? { remaining: 0, undated: 0, dates: new Map() };
     bucket.remaining++;
