@@ -1,5 +1,6 @@
 import type { Client } from "../mock.ts";
 import type { Lang } from "../ownerText.ts";
+import { whatsAppLink } from "../ewbDriver.ts";
 import { addMonths } from "./dates.ts";
 import { GST_RULE_IDS, gstRuleAt, gstToday, type GstRuleId } from "./rules.ts";
 
@@ -107,4 +108,9 @@ export function ownerGstAlerts(client: FilingRecord | undefined, lang: Lang, asO
     id: `${id}/${date}`, date, title: GST_RULE_TEXT[id].title[lang],
     message: `${GST_RULE_TEXT[id].changed[lang]} ${impactText[impactFor(id, client, asOf)][lang]}`,
   }));
+}
+
+export function ownerGstWhatsAppLink(id: GstRuleId, client: FilingRecord, lang: Lang, phone: string, asOf = gstToday()) {
+  const alert = ownerGstAlerts(client, lang, asOf).find(alert => alert.id.startsWith(`${id}/`));
+  return alert ? whatsAppLink(phone, alert.message) : null;
 }

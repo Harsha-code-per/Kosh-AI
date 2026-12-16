@@ -3,9 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useWorkbenchLanguage } from "../../../lib/assistantContext";
-import { affectedClients, GST_RULE_TEXT } from "../../../lib/compliance/ruleAlerts";
+import { affectedClients, GST_RULE_TEXT, ownerGstWhatsAppLink } from "../../../lib/compliance/ruleAlerts";
 import { GST_RULE_IDS, gstRuleAt, gstToday } from "../../../lib/compliance/rules";
 import { clients } from "../../../lib/mock";
+import { LANGS, type Lang } from "../../../lib/ownerText";
 import { WORKBENCH } from "../../../lib/workbenchText";
 
 export default function GstRulesPage() {
@@ -39,6 +40,32 @@ export default function GstRulesPage() {
             id === "rates" ? "Sales tax classifications are missing." : id === "einvoice" ?
               "Annual turnover is missing." : "Only one return period is on record. Earlier filing history is missing."
           }</p>}
+          {version.effective_from && <form className="compliance-controls rule-whatsapp" onSubmit={event => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const fields = new FormData(form);
+            const client = clients.find(client => client.id === fields.get("client"));
+            if (!client) return;
+            const phone = form.elements.namedItem(`${id}-owner-phone`) as HTMLInputElement;
+            const url = ownerGstWhatsAppLink(id, client, fields.get("language") as Lang, phone.value, today);
+            if (url) window.open(url, "_blank", "noopener,noreferrer");
+            else {
+              phone.setCustomValidity("Enter an Indian mobile number or an international number starting with +.");
+              phone.reportValidity();
+            }
+          }}>
+            <label>Client <select name="client" defaultValue="" required>
+              <option value="" disabled>Choose a client</option>
+              {clients.map(client => <option key={client.id} value={client.id}>{client.businessName}</option>)}
+            </select></label>
+            <label>Message language <select name="language" defaultValue={lang}>
+              {LANGS.map(({ code, label }) => <option key={code} value={code}>{label}</option>)}
+            </select></label>
+            {/* Omit the phone from native form submissions. */}
+            <label>Owner’s WhatsApp number <input id={`${id}-owner-phone`} type="tel" autoComplete="off" required
+              onInput={event => event.currentTarget.setCustomValidity("")} /></label>
+            <button className="primary" type="submit">Open WhatsApp</button>
+          </form>}
         </div>
       </section>;
     })}

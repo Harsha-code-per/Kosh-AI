@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { affectedClients, gstRuleChanges, ownerGstAlerts } from "./compliance/ruleAlerts.ts";
+import { affectedClients, gstRuleChanges, ownerGstAlerts, ownerGstWhatsAppLink } from "./compliance/ruleAlerts.ts";
 import { gstRuleAt } from "./compliance/rules.ts";
 import { clients } from "./mock.ts";
 
@@ -59,4 +59,20 @@ test("an unfiled return is past the limit only after the three-year anniversary"
   const message = (date: string) => ownerGstAlerts(unfiled, "en", date).find(alert => alert.id.startsWith("returns/"))?.message ?? "";
   assert.match(message("2026-12-16"), /Check its due date/);
   assert.match(message("2026-12-17"), /unfiled return past the three-year limit/);
+});
+
+test("WhatsApp drafts use the selected client's existing message in each language", () => {
+  const asOf = "2026-12-16";
+  const client = { filed: false, deadline: "2023-12-15" };
+  for (const lang of ["en", "hi", "kn"] as const) {
+    const alerts = ownerGstAlerts(client, lang, asOf);
+    for (const { id, date } of gstRuleChanges(asOf)) {
+      const link = ownerGstWhatsAppLink(id, client, lang, "(98765) 43210", asOf);
+      assert.ok(link);
+      const url = new URL(link);
+      assert.equal(url.origin + url.pathname, "https://wa.me/919876543210");
+      assert.equal(url.searchParams.get("text"), alerts.find(alert => alert.id === `${id}/${date}`)?.message);
+    }
+  }
+  assert.equal(ownerGstWhatsAppLink("returns", client, "en", "invalid", asOf), null);
 });
