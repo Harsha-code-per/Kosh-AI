@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { emptyTax, regionalLabel, splitTax, summarizePeriod, validRate } from "./gst/ledger.ts";
+import { emptyTax, regionalLabel, rule86bMonths, splitTax, summarizePeriod, totalTax, validRate } from "./gst/ledger.ts";
 import type { TaxAmounts, Transaction } from "./gst/ledger.ts";
 import { formatMoney } from "./money.ts";
 
@@ -99,4 +99,14 @@ test("unused opening credit and new credits carry forward by head", () => {
   const next = summarizePeriod([chair], first.carriedCredit);
   assert.deepEqual(next.cashPayable, tax({ CGST: 710n, SGST: 1000n }));
   assert.deepEqual(next.carriedCredit, tax({ UTGST: 10n }));
+});
+
+test("buyer-pays sales add no output tax and Rule 86B months are flagged above 50 lakh", () => {
+  const sale = { id: "s", date: "2026-05-01", kind: "sale" as const, party: "p", description: "d", rate: "18",
+    taxablePaise: 50_00_000_01n, supplierState: "29", placeOfSupply: "29" };
+  assert.equal(totalTax(summarizePeriod([{ ...sale, buyerPays: true }]).outputTax), 0n);
+  assert.deepEqual(rule86bMonths([sale]), ["2026-05"]);
+  assert.deepEqual(rule86bMonths([{ ...sale, taxablePaise: 50_00_000_00n }]), []);
+  assert.deepEqual(rule86bMonths([{ ...sale, buyerPays: true }]), []);
+  assert.ok(splitTax({ ...sale, interstate: true }).IGST > 0n);
 });

@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useBooks } from "../../components/books/BooksContext";
 import { useWorkbenchLanguage } from "../../lib/assistantContext";
 import { fillCompliance } from "../../lib/complianceText";
-import { emptyTax, isInterstate, regionalLabel, splitTax, summarizePeriod, taxHeads, totalTax, validRate } from "../../lib/gst/ledger";
+import { emptyTax, isInterstate, regionalLabel, rule86bMonths, splitTax, summarizePeriod, taxHeads, totalTax, validRate } from "../../lib/gst/ledger";
 import type { TaxAmounts, TaxHead, Transaction } from "../../lib/gst/ledger";
 import { applyBooksState, fromImport, fromJournal, mergeSources, validStateCode } from "../../lib/gst/sources";
 import { GST } from "../../lib/gstText";
@@ -41,7 +41,7 @@ function readPreferences(raw: string | null): Preferences {
 
 function parseTransaction(value: unknown): Transaction | null {
   if (!value || typeof value !== "object") return null;
-  const { id, date, kind, party, description, taxablePaise, rate, supplierState, placeOfSupply, reverseCharge, blockedCredit } =
+  const { id, date, kind, party, description, taxablePaise, rate, supplierState, placeOfSupply, reverseCharge, blockedCredit, buyerPays, interstate } =
     value as Record<string, unknown>;
   const amount = parseMoney(taxablePaise);
   if (typeof id !== "string" || !id || typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)
@@ -53,7 +53,8 @@ function parseTransaction(value: unknown): Transaction | null {
   const day = new Date(date);
   if (Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== date) return null;
   const detail = { id, date, party: party.trim(), description: description.trim(), taxablePaise: amount, rate, supplierState, placeOfSupply };
-  return kind === "sale" ? { ...detail, kind } : {
+  return kind === "sale" ? { ...detail, kind, ...(buyerPays === true ? { buyerPays } : {}),
+    ...(interstate === true ? { interstate } : {}) } : {
     ...detail, kind, reverseCharge: reverseCharge === true, blockedCredit: blockedCredit === true,
   };
 }
@@ -148,6 +149,8 @@ export function GstTracker() {
       rate: rate === "custom" ? fields.get("customRate") : rate,
       reverseCharge: fields.has("reverseCharge"),
       blockedCredit: fields.has("blockedCredit"),
+      buyerPays: fields.has("buyerPays"),
+      interstate: fields.has("sez"),
     });
     setTransactionError(!transaction);
     if (!transaction) return;
@@ -194,6 +197,7 @@ export function GstTracker() {
   const filtered = rows.filter(row => !selectedMonth || row.month === selectedMonth);
   const included = filtered.filter(row => !row.choice?.excluded).map(row => row.transaction);
   const summary = summarizePeriod(included, ledger.opening);
+  const over86b = rule86bMonths(included);
   const stateLabels = new Set(included.filter(transaction => !isInterstate(transaction))
     .map(transaction => regionalLabel(transaction.supplierState)));
   const headLabel = (head: TaxHead) => head === "SGST" && stateLabels.has("TGST")
@@ -267,6 +271,10 @@ export function GstTracker() {
           <p>{t("assumedNote")} {t("sourceLimits")}</p>
           {books.returns > 0 && <p>{fillCompliance(t("returnsSkipped"), { count: String(books.returns) })}</p>}
         </div>}
+        <p className="footnote">{t("eligibility")}</p>
+        {over86b.length > 0 && <p className="error-text" role="alert">
+          {fillCompliance(t("rule86b"), { months: over86b.map(value => monthFormat.format(new Date(`${value}-01T00:00:00Z`))).join(", ") })}
+        </p>}
         <dl className="compliance-results" aria-live="polite">
           {summaryItems.map(([label, amounts]) => <div key={label}><dt>{label}</dt><dd>{formatMoney(totalTax(amounts))}</dd></div>)}
         </dl>
@@ -326,6 +334,10 @@ export function GstTracker() {
           {rate === "custom" && <label>{t("customRate")}<input name="customRate" inputMode="decimal" required /></label>}
           <label>{t("supplierState")}<input name="supplierState" inputMode="numeric" pattern={statePattern} maxLength={2} required /></label>
           <label>{t("placeOfSupply")}<input name="placeOfSupply" inputMode="numeric" pattern={statePattern} maxLength={2} required /></label>
+          {kind === "sale" && <>
+            <label className="check-field"><input name="sez" type="checkbox" />{t("sez")}</label>
+            <label className="check-field"><input name="buyerPays" type="checkbox" />{t("buyerPays")}</label>
+          </>}
           {kind === "purchase" && <>
             <label className="check-field"><input name="reverseCharge" type="checkbox" />{t("reverseCharge")}</label>
             <label className="check-field"><input name="blockedCredit" type="checkbox" />{t("blocked")}</label>
@@ -353,6 +365,8 @@ export function GstTracker() {
               return <tr key={id}>
                 <td>{date ? <time dateTime={date}>{date}</time> : "—"}</td>
                 <td>{t(kind)}
+                  {transaction.kind === "sale" && transaction.buyerPays && <span className="footnote">{t("buyerPays")}</span>}
+                  {kind === "sale" && !source && transaction.interstate && <span className="footnote">{t("sez")}</span>}
                   {transaction.reverseCharge && <span className="footnote">{t("reverseCharge")}</span>}
                   {transaction.blockedCredit && <span className="footnote">{t("awaiting2b" in transaction ? "awaiting2b" : "blocked")}</span>}
                 </td>

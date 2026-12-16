@@ -35,3 +35,9 @@ test("paise rounding, three decimal rates and notified goods", () => {
   assert.equal(parseRupees("9007199254740993.1"), 900719925474099310n);
   for (const value of ["", "-1", "1e3", "1.001", "1..2"]) assert.throws(() => parseRupees(value), RangeError);
 });
+
+test("the LUT refund never exceeds the credit ledger balance", () => {
+  assert.equal(lutRefund(100n, 100n, 20_000n, 5_000n), 5_000n);
+  assert.equal(lutRefund(100n, 100n, 20_000n, 50_000n), 20_000n);
+  assert.throws(() => lutRefund(100n, 100n, 20_000n, -1n), RangeError);
+});

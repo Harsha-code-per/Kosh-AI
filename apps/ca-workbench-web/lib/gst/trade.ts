@@ -38,12 +38,14 @@ export function calculateImport(input: {
   return { bcd, sws, igst, customsTotal, credit, landedCost: assessableValue + customsTotal - credit };
 }
 
-export function lutRefund(zeroRated: bigint, adjusted: bigint, netItc: bigint): bigint {
-  if (zeroRated < 0n || adjusted <= 0n || netItc < 0n || zeroRated > adjusted) {
+// The claim is also limited to the electronic credit ledger balance (CGST Rule 89(3), Circular 125/44/2019).
+export function lutRefund(zeroRated: bigint, adjusted: bigint, netItc: bigint, ledgerBalance?: bigint): bigint {
+  if (zeroRated < 0n || adjusted <= 0n || netItc < 0n || zeroRated > adjusted || (ledgerBalance ?? 0n) < 0n) {
     throw new RangeError("Invalid turnover or credit");
   }
   const refund = (zeroRated * netItc + adjusted / 2n) / adjusted;
-  return refund > netItc ? netItc : refund;
+  const limit = ledgerBalance !== undefined && ledgerBalance < netItc ? ledgerBalance : netItc;
+  return refund > limit ? limit : refund;
 }
 
 export function paidIgstRefund(exportValue: bigint, rate: string, notified: boolean): bigint {

@@ -13,7 +13,7 @@ export type Transaction = {
   placeOfSupply: string;
   interstate?: true;
 } & ({ rate: string; taxPaise?: bigint } | { rate?: string; taxPaise: bigint })
-  & ({ kind: "sale"; reverseCharge?: never; blockedCredit?: never } | ({ kind: "purchase" } & PurchaseFlags));
+  & ({ kind: "sale"; buyerPays?: true; reverseCharge?: never; blockedCredit?: never } | ({ kind: "purchase" } & PurchaseFlags));
 
 export type SetOff = { from: TaxHead; to: TaxHead; amount: bigint };
 export type TaxLabel = TaxHead | "TGST";
@@ -77,7 +77,8 @@ export function summarizePeriod(transactions: readonly Transaction[], opening: P
     const tax = splitTax(transaction);
     for (const head of taxHeads) {
       if (transaction.kind === "sale") {
-        outputTax[head] += tax[head];
+        // CGST Act s.9(3): on a reverse-charge supply the buyer owes the tax, not the seller.
+        if (!transaction.buyerPays) outputTax[head] += tax[head];
       } else {
         (transaction.reverseCharge ? reverseChargeTax : supplierTax)[head] += tax[head];
         (transaction.blockedCredit ? blockedCredit : inputCredit)[head] += tax[head];
@@ -118,4 +119,17 @@ export function summarizePeriod(transactions: readonly Transaction[], opening: P
   const cashPayable = { ...remaining };
   for (const head of taxHeads) cashPayable[head] += reverseChargeTax[head];
   return { rows, outputTax, openingCredit, inputCredit, supplierTax, blockedCredit, reverseChargeTax, steps, cashPayable, carriedCredit };
+}
+
+// CGST Rule 86B: above this much taxable sales in a month, credit may cover at most 99% of output tax (exceptions apply).
+const rule86bPaise = 50_00_000_00n;
+
+export function rule86bMonths(transactions: readonly Transaction[]) {
+  const sales = new Map<string, bigint>();
+  for (const row of transactions) {
+    if (row.kind !== "sale" || row.buyerPays || totalTax(splitTax(row)) === 0n) continue;
+    const month = row.date.slice(0, 7);
+    if (month) sales.set(month, (sales.get(month) ?? 0n) + row.taxablePaise);
+  }
+  return [...sales].filter(([, value]) => value > rule86bPaise).map(([month]) => month).sort();
 }

@@ -8,7 +8,7 @@ import { TRADE } from "../../../lib/tradeText";
 
 const initial = {
   av: "", bcdRate: "", swsRate: "10", other: "0", rate: "",
-  zero: "", adjusted: "", net: "", value: "", exportRate: "",
+  zero: "", adjusted: "", net: "", balance: "", value: "", exportRate: "",
 };
 
 function row(label: string, amount: bigint) {
@@ -24,10 +24,11 @@ export function TradeCalculator() {
   const [blocked, setBlocked] = useState(false);
   const [paid, setPaid] = useState(false);
   const [notified, setNotified] = useState(false);
+  const [exportDuty, setExportDuty] = useState(false);
 
   function field(key: keyof typeof initial) {
     return <label>{t[key === "exportRate" ? "rate" : key]}
-      <input inputMode="decimal" required value={values[key]} onChange={event => {
+      <input inputMode="decimal" required={key !== "balance"} value={values[key]} onChange={event => {
         setEdited({ ...edited, [key]: true });
         setValues({ ...values, [key]: event.target.value });
       }} />
@@ -72,7 +73,8 @@ export function TradeCalculator() {
     const zero = parseRupees(values.zero);
     const adjusted = parseRupees(values.adjusted);
     if (!adjusted || zero > adjusted) return <p role="alert">{t.turnoverError}</p>;
-    return <dl>{row(t.refund, lutRefund(zero, adjusted, parseRupees(values.net)))}</dl>;
+    return <dl>{row(t.refund, lutRefund(zero, adjusted, parseRupees(values.net),
+      values.balance ? parseRupees(values.balance) : undefined))}</dl>;
   }
 
   return <div className="compliance trade" lang={lang}>
@@ -82,7 +84,9 @@ export function TradeCalculator() {
       <form className="panel" aria-labelledby="trade-import" onSubmit={event => event.preventDefault()}>
         <div className="panel-heading"><h2 id="trade-import">{t.imports}</h2></div>
         <div className="panel-body compliance-fields">
-          {field("av")}{field("bcdRate")}{field("swsRate")}{field("other")}{field("rate")}
+          {field("av")}{field("bcdRate")}{field("swsRate")}{field("other")}
+          <p className="footnote">{t.otherHint}</p>
+          {field("rate")}
           <label className="check-field"><input type="checkbox" checked={blocked}
             onChange={event => setBlocked(event.target.checked)} />{t.blocked}</label>
           <div aria-live="polite">{results(["av", "bcdRate", "swsRate", "other", "rate"], importResult)}</div>
@@ -91,19 +95,23 @@ export function TradeCalculator() {
       <form className="panel" aria-labelledby="trade-export" onSubmit={event => event.preventDefault()}>
         <div className="panel-heading"><h2 id="trade-export">{t.exports}</h2></div>
         <div className="panel-body compliance-fields">
-          <label>{t.route}
-            <select value={paid ? "paid" : "lut"} onChange={event => setPaid(event.target.value === "paid")}>
-              <option value="lut">{t.lut}</option>
-              <option value="paid">{t.paid}</option>
-            </select>
-          </label>
-          {paid ? <>
-            <label className="check-field"><input type="checkbox" checked={notified}
-              onChange={event => setNotified(event.target.checked)} />{t.notified}</label>
-            {!notified && <>{field("value")}{field("exportRate")}</>}
-          </> : <>{field("zero")}{field("adjusted")}{field("net")}</>}
-          <div aria-live="polite">{paid && notified ? <p role="alert">{t.unavailable}</p>
-            : results(paid ? ["value", "exportRate"] : ["zero", "adjusted", "net"], exportResult)}</div>
+          <label className="check-field"><input type="checkbox" checked={exportDuty}
+            onChange={event => setExportDuty(event.target.checked)} />{t.exportDuty}</label>
+          {exportDuty ? <p role="alert">{t.noRefund}</p> : <>
+            <label>{t.route}
+              <select value={paid ? "paid" : "lut"} onChange={event => setPaid(event.target.value === "paid")}>
+                <option value="lut">{t.lut}</option>
+                <option value="paid">{t.paid}</option>
+              </select>
+            </label>
+            {paid ? <>
+              <label className="check-field"><input type="checkbox" checked={notified}
+                onChange={event => setNotified(event.target.checked)} />{t.notified}</label>
+              {!notified && <>{field("value")}{field("exportRate")}</>}
+            </> : <>{field("zero")}{field("adjusted")}{field("net")}{field("balance")}</>}
+            <div aria-live="polite">{paid && notified ? <p role="alert">{t.unavailable}</p>
+              : results(paid ? ["value", "exportRate"] : ["zero", "adjusted", "net"], exportResult)}</div>
+          </>}
         </div>
       </form>
     </div>
