@@ -5,7 +5,7 @@ import { useWorkbenchLanguage } from "../../lib/assistantContext";
 import { driverWhatsAppLink, formatEwbValidity, type EwbDraft } from "../../lib/ewbDriver";
 import { EWB } from "../../lib/ewbText";
 import { LANGS, type Lang } from "../../lib/ownerText";
-import { currentSession } from "../../lib/session";
+import { currentSession, isDemoSession } from "../../lib/session";
 import { ApiError, call } from "../../lib/tallyApi";
 import { WORKBENCH } from "../../lib/workbenchText";
 import "../compliance/compliance.css";
@@ -29,7 +29,8 @@ function errorKey(error: unknown): ErrorKey {
   return "unavailable";
 }
 
-export function EwayBill({ client }: { client?: { businessName: string; gstin: string } }) {
+export function EwayBill({ client: sampleClient }: { client?: { businessName: string; gstin: string } }) {
+  const client = isDemoSession() ? sampleClient : undefined;
   const { lang } = useWorkbenchLanguage();
   const t = EWB[lang];
   const locale = `${lang}-IN`;

@@ -21,7 +21,7 @@ Questions are from [issue #100](https://github.com/loktrishal-05/Kosh-AI/issues/
 | 3 | How often has a consignment been held, and why? | E-way bill (`/ewb`), including “Goods held?” | ____________________<br><br>____________________ |
 | 4 | How does the owner hear about a rule change? | Rule notices on the owner home (`/owner`) and the CA list (`/compliance/rules`) | ____________________<br><br>____________________ |
 | 5 | What happens when a supplier's filing doesn't match the purchase? | GSTR-2B match (`/reconcile`) and the supplier reminder (`/vendors`) | ____________________<br><br>____________________ |
-| 6 | How much does the owner understand of the return filed in their name? | Owner home in their language (`/owner`), then the filing OTP step | ____________________<br><br>____________________ |
+| 6 | How much does the owner understand of the return filed in their name? | Owner home in their language (`/owner`), then the [saved filing simulation](assets/storyline-3-human-gate.jpg) for the OTP step (the app has no OTP entry screen) | ____________________<br><br>____________________ |
 
 **Ask the CA only**
 

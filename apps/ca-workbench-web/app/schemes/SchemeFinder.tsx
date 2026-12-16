@@ -8,6 +8,7 @@ import { clientToForm } from "../../lib/schemeClient";
 import { profileOptions, readSaved, toProfile, writeSaved, type SchemeForm } from "../../lib/schemeProfile";
 import { matchSchemes, missingFields } from "../../lib/schemes/match";
 import type { Rule, SchemeMatch, Tri } from "../../lib/schemes/types";
+import { isDemoSession } from "../../lib/session";
 import { SCHEMES, SCHEME_STATES } from "../../lib/schemesText";
 import { displayDate } from "../compliance/presentation";
 
@@ -112,7 +113,7 @@ export function SchemeFinder() {
       <form className="panel" aria-labelledby="scheme-profile-heading" onSubmit={event => event.preventDefault()}>
         <div className="panel-heading"><h2 id="scheme-profile-heading">{t.profile}</h2></div>
         <div className="panel-body compliance-fields">
-          <div>
+          {isDemoSession() && <div>
             <label htmlFor="scheme-client">{t.pickClient}</label>
             <select className="scheme-client-select" id="scheme-client" value={clientId}
               aria-describedby="scheme-client-hint" onChange={event => pickClient(event.target.value)}>
@@ -120,7 +121,7 @@ export function SchemeFinder() {
               {clients.map(client => <option key={client.id} value={client.id}>{client.businessName}</option>)}
             </select>
             <p className="footnote" id="scheme-client-hint">{t.clientHint}</p>
-          </div>
+          </div>}
           {fieldOrder.map(field => {
             const value = form[field] ?? "";
             if (field === "state" || field in selects) {

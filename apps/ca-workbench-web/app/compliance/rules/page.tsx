@@ -5,17 +5,19 @@ import Link from "next/link";
 import { useWorkbenchLanguage } from "../../../lib/assistantContext";
 import { affectedClients, GST_RULE_TEXT, ownerGstWhatsAppLink } from "../../../lib/compliance/ruleAlerts";
 import { GST_RULE_IDS, gstRuleAt, gstToday } from "../../../lib/compliance/rules";
-import { clients } from "../../../lib/mock";
+import { clients as sampleClients } from "../../../lib/mock";
 import { LANGS, type Lang } from "../../../lib/ownerText";
+import { isDemoSession } from "../../../lib/session";
 import { WORKBENCH } from "../../../lib/workbenchText";
 
 export default function GstRulesPage() {
   const { lang } = useWorkbenchLanguage();
   const [today] = useState(gstToday), [date, setDate] = useState(today);
+  const clients = isDemoSession() ? sampleClients : [];
   return <div className="compliance">
     <header className="page-heading">
       <div><h1>{WORKBENCH[lang].gstRuleUpdates}</h1>
-        <p className="muted">Client impact is based on the workbench’s sample records.</p></div>
+        {clients.length > 0 && <p className="muted">Client impact is based on the workbench’s sample records.</p>}</div>
       <label>Bill or return date <input type="date" value={date} max="9999-12-31" onChange={event => setDate(event.target.value)} /></label>
     </header>
     {GST_RULE_IDS.map(id => {
@@ -40,7 +42,7 @@ export default function GstRulesPage() {
             id === "rates" ? "Sales tax classifications are missing." : id === "einvoice" ?
               "Annual turnover is missing." : "Only one return period is on record. Earlier filing history is missing."
           }</p>}
-          {version.effective_from && <form className="compliance-controls rule-whatsapp" onSubmit={event => {
+          {version.effective_from && clients.length > 0 && <form className="compliance-controls rule-whatsapp" onSubmit={event => {
             event.preventDefault();
             const form = event.currentTarget;
             const fields = new FormData(form);

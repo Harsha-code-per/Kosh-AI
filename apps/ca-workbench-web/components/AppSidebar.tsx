@@ -177,7 +177,7 @@ export function AppSidebar({ collapsed, onCollapsed }: { collapsed: boolean; onC
         </div>;
       })}</nav>}
       <div className="side-foot">
-        <CommandPalette lang={lang} variant="side" slim={slim} role={user?.role} />
+        <CommandPalette lang={lang} variant="side" slim={slim} role={user?.role} demo={user?.demo} />
         <InstallApp label={t.installApp} slim={slim} />
         {user && <div className="side-user">
           <span className="side-avatar" aria-hidden="true">{initials(user.name)}</span>

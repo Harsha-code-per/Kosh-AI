@@ -16,6 +16,8 @@ export function currentSession(now = Date.now()): { token: string; user: Session
   if (!isLive(token, now)) return null;
   try { const user = JSON.parse(sessionStorage.getItem(userKey) ?? "null"); return { token, user: user && typeof user.name === "string" ? user : null }; } catch { return { token, user: null }; }
 }
+/** Sample clients are for the shared demo only; a real account must never see them. */
+export const isDemoSession = (): boolean => currentSession()?.user?.demo === true;
 export function endSession(): void {
   clearToken();
   try { sessionStorage.removeItem(userKey); } catch { /* storage unavailable */ }

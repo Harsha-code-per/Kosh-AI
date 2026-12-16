@@ -10,13 +10,13 @@ import { canOpen, roleOf } from "../../lib/access";
 import { SearchIcon } from "./icons";
 import { navigateView } from "./navigation";
 
-export function CommandPalette({ lang = "en", variant = "bar", slim = false, role }: { lang?: Lang; variant?: "bar" | "side"; slim?: boolean; role?: string }) {
+export function CommandPalette({ lang = "en", variant = "bar", slim = false, role, demo = false }: { lang?: Lang; variant?: "bar" | "side"; slim?: boolean; role?: string; demo?: boolean }) {
   const router = useRouter(), id = useId(), t = WORKBENCH[lang];
   const dialog = useRef<HTMLDialogElement>(null), input = useRef<HTMLInputElement>(null), returnFocus = useRef<HTMLElement | null>(null);
   const [query, setQuery] = useState(""), [active, setActive] = useState(0);
   const commands: Command[] = [
     ...navFor(role).flatMap(group => group.items.map(item => ({ href: item.href, label: t[item.id], keywords: t[group.id] }))),
-    ...(canOpen(roleOf(role), "/clients") ? clients.slice(0, 5) : []).map(c => ({ href: `/clients/${c.id}`, label: c.businessName, keywords: `${c.id} ${c.gstin} ${t.client}` })), { href: "/", label: t.welcome },
+    ...(demo && canOpen(roleOf(role), "/clients") ? clients.slice(0, 5) : []).map(c => ({ href: `/clients/${c.id}`, label: c.businessName, keywords: `${c.id} ${c.gstin} ${t.client}` })), { href: "/", label: t.welcome },
   ];
   const matches = fuzzyFilter(commands, query);
   function open() {

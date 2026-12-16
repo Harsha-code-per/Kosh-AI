@@ -27,13 +27,13 @@ const DirectoryContext = createContext<{
 export function FirmClientsProvider({ children }: { children: ReactNode }) {
   const path = usePathname();
   const [session, setSession] = useState<ReturnType<typeof currentSession>>(null);
-  const [result, setResult] = useState<{ token: string; directory: Directory | null; unavailable?: boolean }>();
+  const [result, setResult] = useState<{ token: string; directory: Directory | null }>();
   const [revision, setRevision] = useState(0);
   const refresh = () => setRevision(n => n + 1);
   const token = session?.token, role = session?.user?.role;
   const directory = result?.token === token ? result?.directory : undefined;
-  const demo = role === "CLERK" || directory?.store === "memory"
-    || (session?.user?.demo === true && directory === null && result?.unavailable === true);
+  // The demo always shows the sample queue, even when the demo firm has a real link on Postgres.
+  const demo = session?.user?.demo === true || role === "CLERK" || directory?.store === "memory";
 
   useEffect(() => {
     const sync = () => setSession(currentSession());
@@ -50,9 +50,7 @@ export function FirmClientsProvider({ children }: { children: ReactNode }) {
     const controller = new AbortController();
     call<Directory>("firm-clients", { token, signal: controller.signal }).then(
       data => { if (!controller.signal.aborted && currentSession()?.token === token) setResult({ token, directory: data }); },
-      error => { if (!controller.signal.aborted && currentSession()?.token === token) setResult({
-        token, directory: null, unavailable: error instanceof ApiError && error.status === 503,
-      }); },
+      () => { if (!controller.signal.aborted && currentSession()?.token === token) setResult({ token, directory: null }); },
     );
     return () => controller.abort();
   }, [token, role, session?.user?.mfa_setup, revision]);

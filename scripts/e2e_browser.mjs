@@ -717,6 +717,8 @@ async function scenarioNavigation(ctx) {
       .filter(Boolean),
   );
   assert(hrefs.length === ROLES.CA.links, `Expected ${ROLES.CA.links} sidebar hrefs, got ${hrefs.length}`);
+  // The pitch demo depends on this queue. A real client link on the demo firm must not replace it.
+  await ctx.waitFor(() => document.querySelector("main")?.innerText.includes("returns for 80 clients"), 10_000, "the sample client queue on /clients");
 
   const timings = [];
   for (const href of hrefs) {
