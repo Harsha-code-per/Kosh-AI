@@ -3,7 +3,7 @@ from contextlib import contextmanager
 
 import pytest
 from fastapi.testclient import TestClient
-from taxsetu_api import auth, login, store
+from taxsetu_api import auth, firm_clients, login, store
 from taxsetu_api.main import create_app
 
 SECRET = b"firm-link-tests"
@@ -97,6 +97,43 @@ def test_demo_seed_and_legacy_token(api, monkeypatch):
     headers = {"Authorization": f"Bearer {legacy}"}
     assert api.get(AUDIT, headers=headers).status_code == 200
     assert api.get(AUDIT, headers=selected(headers, login.DEMO_CLIENT_TENANT)).status_code == 403
+
+
+@pytest.mark.parametrize("role", ["CA", "OWNER"])
+def test_invites_keep_public_demo_tenants_separate(api, role):
+    private = new_tenant(api, "Private tenant")
+    demo = login.DEMO_TENANT
+    for tenant, counterpart in ((demo, private), (private, demo)):
+        response = api.post(LINKS, headers=session(tenant, role), json={"counterpart_id": counterpart})
+        assert response.status_code == 403
+
+
+def test_existing_demo_link_cannot_scope_into_a_private_tenant(api, monkeypatch):
+    monkeypatch.setattr(firm_clients.MemoryFirmClients, "active", lambda *_: True)
+    private = new_tenant(api, "Private tenant")
+    for firm, client in ((login.DEMO_TENANT, private), (private, login.DEMO_CLIENT_TENANT)):
+        monkeypatch.setattr(firm_clients.MemoryFirmClients, "listing", lambda *_: [
+            {"firm_id": firm, "client_tenant_id": client, "legal_name": "Fixture", "accepted_at": "2026-10-01"}
+        ])
+        ca = session(firm, "CA")
+        assert api.get(f"{LINKS}/current", headers=selected(ca, client)).status_code == 403
+        assert api.get(LINKS, headers=ca).json()["links"] == []
+
+
+def test_scoped_audit_keeps_other_firms_links_private(api):
+    firm, client, other_firm = (new_tenant(api, name) for name in ("Firm", "Client", "Other firm"))
+    ca, owner = session(firm, "CA"), session(client, "OWNER")
+    for counterpart in (firm, other_firm):
+        invitation = api.post(LINKS, headers=owner, json={"counterpart_id": counterpart}).json()
+        assert api.post(f"{LINKS}/{invitation['invitation_id']}/accept", headers=session(counterpart, "CA")).status_code == 200
+
+    own_events = api.get(AUDIT, headers=owner).json()["events"]
+    assert {event["firm_id"] for event in own_events if "firm_id" in event} == {firm, other_firm}
+    client_events = api.get(AUDIT, headers=selected(ca, client)).json()["events"]
+    assert {event["firm_id"] for event in client_events if "firm_id" in event} == {firm}
+    assert any(event["action"] == "TENANT_CREATED" for event in client_events)
+    activity = api.get(f"{AUDIT}/activity", headers=selected(ca, client)).json()["events"]
+    assert [event["action"] for event in activity] == [event["action"] for event in client_events]
 
 
 def test_pre_migration_postgres_fails_closed_and_preserves_unscoped_reads(monkeypatch):

@@ -8,11 +8,15 @@ from typing import Literal
 from fastapi import Depends, HTTPException
 from pydantic import BaseModel
 
-from .login import DEMO_CLIENT_TENANT, DEMO_TENANT
+from .login import DEMO_CLIENT_TENANT, DEMO_TENANT, DEMO_TENANTS
 
 PREFIX = "/api/v1/firm-clients"
 FIELDS = "invitation_id, firm_id, client_tenant_id, invited_by, added_at, accepted_at, revoked_at"
 EVENTS = {"invite": "FIRM_CLIENT_INVITED", "accept": "FIRM_CLIENT_ACCEPTED", "revoke": "FIRM_CLIENT_REVOKED"}
+
+
+def demo_pair_allowed(firm_id, client_id):
+    return (str(firm_id).lower() in DEMO_TENANTS) == (str(client_id).lower() in DEMO_TENANTS)
 
 
 class InviteIn(BaseModel):
@@ -166,7 +170,9 @@ def mount(app, need, links):
         tenant, role = home(c)
         with available():
             rows = links.listing(tenant, role)
-        return {"store": links.mode, "tenant_id": tenant, "links": rows}
+        return {"store": links.mode, "tenant_id": tenant, "links": [
+            row for row in rows if demo_pair_allowed(row["firm_id"], row["client_tenant_id"])
+        ]}
 
     @app.get(PREFIX + "/current")
     def current(c: dict = Depends(need("CA"))):
@@ -179,6 +185,8 @@ def mount(app, need, links):
         tenant, role = home(c)
         counterpart = str(body.counterpart_id)
         pair = (tenant, counterpart) if role == "CA" else (counterpart, tenant)
+        if not demo_pair_allowed(*pair):
+            raise HTTPException(403, "Demo tenants can only link to other demo tenants")
         with available():
             link = links.change(tenant, role, "invite", pair=pair)
         if link is None:

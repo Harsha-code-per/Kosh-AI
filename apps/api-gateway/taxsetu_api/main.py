@@ -138,6 +138,8 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
             raise denied
         if login.pilot_enabled() and client_id in login.DEMO_TENANTS:
             raise denied
+        if not firm_clients.demo_pair_allowed(firm_id, client_id):
+            raise denied
         try:
             active = links.active(firm_id, client_id)
         except Exception as exc:
@@ -511,10 +513,18 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
         return {"registrations": [{"gstin": gstin, "state_code": state, "filing_frequency": frequency}
                                   for gstin, state, frequency in rows]}
 
+    def visible_audit_events(c, events):
+        for i, event in enumerate(events, 1):
+            if c.get("client_scope") and event["action"] in firm_clients.EVENTS.values() and (
+                event.get("firm_id") != c["firm_id"].lower() or event.get("client_tenant_id") != c["tenant_id"]
+            ):
+                continue
+            yield i, event
+
     @app.get("/api/v1/audit")
     def audit_log(c: dict = Depends(need("OWNER", "CA"))):
         result = gate.audit.verification(c["tenant_id"], include_events=True)
-        result["events"] = [{**event, "sequence": i} for i, event in enumerate(result["events"], 1)]
+        result["events"] = [{**event, "sequence": i} for i, event in visible_audit_events(c, result["events"])]
         return result
 
     @app.get("/api/v1/audit/verify")
@@ -524,7 +534,7 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
     @app.get("/api/v1/audit/activity")
     def audit_activity(c: dict = Depends(need("OWNER", "CA", "CLERK"))):
         return {"events": [{"sequence": i, "ts": event["ts"], "action": event["action"], "actor_role": event["actor_role"]}
-                           for i, event in enumerate(gate.audit.events(c["tenant_id"]), 1)]}
+                           for i, event in visible_audit_events(c, gate.audit.events(c["tenant_id"]))]}
 
     return app
 
