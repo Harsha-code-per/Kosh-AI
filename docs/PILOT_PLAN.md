@@ -92,11 +92,11 @@ Column guide:
 
 ## 6. Visit 2 session script (15 minutes)
 
-Run this script on the live workbench (`https://kosh-ai-app.vercel.app`) using the exact button labels from [the demo script](DEMO_SCRIPT.md). Note that **Stage for approval** stays disabled until a company name is set in **Tally → Setup** and **Connected** mode is active.
+Run this script on the live workbench (`https://kosh-ai-web.vercel.app`) using the exact button labels from [the demo script](DEMO_SCRIPT.md). Note that **Stage for approval** stays disabled until a company name is set in **Tally → Setup** and **Connected** mode is active.
 
 ### Before starting the clock
 
-- Open a fresh browser tab at `https://kosh-ai-app.vercel.app`.
+- Open a fresh browser tab at `https://kosh-ai-web.vercel.app`.
 - Confirm the same five masked supplier bills from Visit 1 are ready and that the signed consent covers the hosted workbench and its model provider. Use generated examples if that consent is unavailable and record the session as a usability walkthrough. Have a stopwatch ready.
 
 ### Step 1 — Sign in and verify setup (0:00–1:30)
@@ -199,7 +199,7 @@ Nothing in Kosh AI can file a return on the GST portal, and we will never publis
 Thank you,
 [Your name]
 [Phone number] | [Email]
-Live workbench preview: https://kosh-ai-app.vercel.app
+Live workbench preview: https://kosh-ai-web.vercel.app
 ```
 
 ### 8c. Message to native Hindi and Kannada speakers (app text review)
@@ -218,8 +218,8 @@ Please check:
 - Start with the owner view and phone approval screen (`ownerText.ts` and `ownerApproval.ts`). Fill in the last two columns ("Reviewer verdict (OK / change)" and "Suggested wording") for the lines you check, or send back your notes by [10 Dec / date].
 
 Link to the review file: https://github.com/loktrishal-05/Kosh-AI/blob/main/docs/I18N_REVIEW.md
-Link to the live owner screen: https://kosh-ai-app.vercel.app/owner
-Link to the phone approval screen: https://kosh-ai-app.vercel.app/owner/approve
+Link to the live owner screen: https://kosh-ai-web.vercel.app/owner
+Link to the phone approval screen: https://kosh-ai-web.vercel.app/owner/approve
 
 Thank you so much for helping us get the wording right before shops see it.
 [Your name]

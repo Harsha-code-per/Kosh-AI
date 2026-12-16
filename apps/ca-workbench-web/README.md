@@ -12,7 +12,7 @@ npm run typecheck  # strict TypeScript
 npm run build
 ```
 
-Browser requests go to same-origin `/api/...`. Next.js rewrites them to the gateway set in the server-side `TAXSETU_API` variable (default `https://taxsetu-ai.vercel.app`). Rebuild after changing it. For local work, point it at a gateway started from the repository root (see the main [README](../../README.md#quickstart)).
+Browser requests go to same-origin `/api/...`. Next.js rewrites them to the gateway set in the server-side `TAXSETU_API` variable (default `https://kosh-ai-api.vercel.app`). Rebuild after changing it. For local work, point it at a gateway started from the repository root (see the main [README](../../README.md#quickstart)).
 
 ## Layout
 

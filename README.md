@@ -14,7 +14,7 @@ Multi-client workbench for the CA · trilingual explanations for the owner · hu
 ![money](https://img.shields.io/badge/money-Decimal%20only-0b6b57)
 ![filing](https://img.shields.io/badge/filing-simulated-b60205)
 
-<p align="center"><a href="https://kosh-ai-app.vercel.app"><b>Open the live app: https://kosh-ai-app.vercel.app</b></a><br>Public, no Vercel account needed. On the sign-in page, click <b>Demo admin: sign in with one click</b>.</p>
+<p align="center"><a href="https://kosh-ai-web.vercel.app"><b>Open the live app: https://kosh-ai-web.vercel.app</b></a><br>Public, no Vercel account needed. On the sign-in page, click <b>Demo admin: sign in with one click</b>.</p>
 
 </div>
 
@@ -30,7 +30,7 @@ Kosh AI is the prototype for problem 3.1 in the MSME Finance and Compliance them
 
 | Start here | What to open |
 |------------|--------------|
-| Try the hosted prototype | Open the [live workbench](https://kosh-ai-app.vercel.app) (the older taxsetu-workbench.vercel.app address still works) and select **Demo admin: sign in with one click**. The shared workspace uses generated data. |
+| Try the hosted prototype | Open the [live workbench](https://kosh-ai-web.vercel.app) and select **Demo admin: sign in with one click**. The shared workspace uses generated data. |
 | Follow the demo | Watch the [captioned video walkthrough](docs/assets/offline-demo.mp4) or follow the [timed demo script](docs/DEMO_SCRIPT.md). The [web deck](apps/ca-workbench-web/public/deck/slides.html) provides supporting slides. |
 | Inspect the evidence | See the [submission notes](docs/PROTOTYPE_SUBMISSION.md), [AI evaluation](docs/LIVE_CLAUDE.md), and [verified application CI run](https://github.com/loktrishal-05/Kosh-AI/actions/runs/47639170441). |
 
@@ -507,7 +507,7 @@ default exists only for local development.
 ---
 
 ### Signing in (evaluation build)
-**Open https://kosh-ai-app.vercel.app** (public: no Vercel account is needed; Vercel's own login only guards the long preview-style addresses). The workbench opens on a **sign-in page** with two demo buttons. **Continue as CA** lands on the client queue with the CA's pages. **Continue as business owner** lands on the owner's home with the owner's pages. Each role sees only its own pages (`apps/ca-workbench-web/lib/access.ts`), and the API checks the role on every route.
+**Open https://kosh-ai-web.vercel.app** (public: no Vercel account is needed; Vercel's own login only guards the long preview-style addresses). The workbench opens on a **sign-in page** with two demo buttons. **Continue as CA** lands on the client queue with the CA's pages. **Continue as business owner** lands on the owner's home with the owner's pages. Each role sees only its own pages (`apps/ca-workbench-web/lib/access.ts`), and the API checks the role on every route.
 You can also type `demo.ca` or `demo.owner` with the password `Demo@2026` (the older `demo.admin` signs in as the owner). One session is shared across the workbench, and **Sign out** clears it.
 
 ![Sign-in page with the one-click demo button](docs/assets/signin.jpg)

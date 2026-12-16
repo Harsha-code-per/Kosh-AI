@@ -299,7 +299,7 @@ def mount(app, secret: bytes, store, budget):
     async def twilio_webhook(request: Request, x_twilio_signature: str = Header(default="")):
         raw = await _body(request)
         token = os.environ.get("TWILIO_AUTH_TOKEN", "").strip()
-        url = os.environ.get("TAXSETU_TWILIO_WEBHOOK_URL", "https://taxsetu-ai.vercel.app" + TWILIO_PATH)
+        url = os.environ.get("TAXSETU_TWILIO_WEBHOOK_URL", "https://kosh-ai-api.vercel.app" + TWILIO_PATH)
         try:
             form = dict(parse_qsl(raw.decode(), keep_blank_values=True))
         except UnicodeError:

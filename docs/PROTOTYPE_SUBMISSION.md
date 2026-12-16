@@ -7,7 +7,7 @@ Kosh AI is a GST workbench for chartered accountants and the small businesses th
 ## What to submit
 
 - **Presentation.** [Paste-ready slide text](DECK.md) and [CA-first demo script](DEMO_SCRIPT.md). The opening slides introduce the CA, the owner and the reason to pay. The deck covers their roles, three competitors, the workflow, pricing and market size.
-- **App and source.** [Live app](https://kosh-ai-app.vercel.app) and [source repository](https://github.com/loktrishal-05/Kosh-AI). The batch handoff uses CA and Owner accounts in the same test tenant.
+- **App and source.** [Live app](https://kosh-ai-web.vercel.app) and [source repository](https://github.com/loktrishal-05/Kosh-AI). The batch handoff uses CA and Owner accounts in the same test tenant.
 - **Existing video evidence.** [Launch film](https://drive.google.com/file/d/1IvURcGzEn39LC_90PNz5x6MewT3-Sznk/view?usp=sharing) and [local cut](assets/video-explanation.mp4).
 - **Supporting evidence.** [Saved GST filing simulation](assets/storyline-3-human-gate.jpg), [AI evaluation](LIVE_CLAUDE.md), [WhatsApp test-phone run](WHATSAPP.md#live-phone-run-10-dec-2026), [language review](I18N_REVIEW.md) and the CI evidence below.
 

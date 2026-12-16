@@ -158,7 +158,7 @@ MEDIA = f"https://api.twilio.com/2010-04-01/Accounts/{SID}/Messages/MM1/Media/ME
 
 def post_twilio(client, sid, *, token=TWILIO_TOKEN, **fields):
     form = {"AccountSid": SID, "MessageSid": sid, "From": f"whatsapp:+{OWNER}", "To": f"whatsapp:+{SANDBOX}", "NumMedia": "0", **fields}
-    sig = whatsapp_routes.twilio_signature(token, "https://taxsetu-ai.vercel.app" + whatsapp_routes.TWILIO_PATH, form)
+    sig = whatsapp_routes.twilio_signature(token, "https://kosh-ai-api.vercel.app" + whatsapp_routes.TWILIO_PATH, form)
     return client.post(whatsapp_routes.TWILIO_PATH, data=form, headers={"X-Twilio-Signature": sig})
 
 

@@ -10,7 +10,7 @@ Include what you found, how to reproduce it, and what an attacker could do. We a
 
 ## Scope
 
-In scope: the API gateway (`apps/api-gateway`), the workbench (`apps/ca-workbench-web`), the Tally bridge (`apps/tally-bridge`), the database migrations and row-level security (`infra/`), and the hosted demo at kosh-ai-app.vercel.app (formerly taxsetu-workbench.vercel.app) and the API at taxsetu-ai.vercel.app.
+In scope: the API gateway (`apps/api-gateway`), the workbench (`apps/ca-workbench-web`), the Tally bridge (`apps/tally-bridge`), the database migrations and row-level security (`infra/`), and the hosted demo at kosh-ai-web.vercel.app (formerly kosh-ai-web.vercel.app) and the API at kosh-ai-api.vercel.app.
 
 Out of scope: the shared demo account (it is public by design and reaches only generated data), denial of service by volume, and findings that need a compromised device.
 

@@ -12,7 +12,7 @@ Meta app "Kosh AI" (WhatsApp use case) on an unverified, free test portfolio, wi
 - No messages were billed: replies were inside the 24-hour customer window on a test number, and no payment method is on the account.
 - Business profile on the test number: picture (`docs/assets/whatsapp-profile.png`), about, description, category and website. Meta keeps the display name "Test Number" until a real number passes display-name review.
 
-Migrations `0010`–`0012` were applied to Neon on 9 Dec; the hosted site needs only the variables in step 3 and the webhook pointed at `https://taxsetu-ai.vercel.app/api/v1/webhooks/whatsapp`.
+Migrations `0010`–`0012` were applied to Neon on 9 Dec; the hosted site needs only the variables in step 3 and the webhook pointed at `https://kosh-ai-api.vercel.app/api/v1/webhooks/whatsapp`.
 
 1. Apply `infra/migrations/0010_whatsapp_events.sql` and `infra/migrations/0011_request_budgets.sql` to the database used by the gateway. Use a demo tenant and a Tally company intended for the rehearsal.
 2. Create or select the WhatsApp test phone number in the Meta app. Add a teammate's number to the test recipients and complete Meta's verification on that phone. Use a generated invoice photo for the rehearsal. [Meta Cloud API setup](https://developers.facebook.com/documentation/business-messaging/whatsapp/get-started)
@@ -29,7 +29,7 @@ Each incoming message ID is recorded in Postgres. A card can be acted on once an
 Meta refuses business setup for recently created Facebook accounts. The Twilio WhatsApp sandbox carries the same photo flow without one. The sandbox has no reply buttons, so the card ends with **Reply 1 to Approve or 2 to ask your CA**, and the number answers the newest open card. Staging, expiry, replay protection and the photo budget are the same as for the Cloud API path.
 
 1. Create a free Twilio trial account. Under **Messaging → Try it out → Send a WhatsApp message**, send the shown `join <code>` text to the sandbox number from the owner's phone. The sandbox session lasts three days; send the join text again to renew it.
-2. In the sandbox settings, set **When a message comes in** to `https://taxsetu-ai.vercel.app/api/v1/webhooks/twilio-whatsapp`, method `POST`.
+2. In the sandbox settings, set **When a message comes in** to `https://kosh-ai-api.vercel.app/api/v1/webhooks/twilio-whatsapp`, method `POST`.
 3. In the gateway environment set `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` (sensitive), `TAXSETU_TWILIO_NUMBER` (the sandbox number), `TAXSETU_WA_OWNER_PHONE`, `TAXSETU_WA_TENANT_ID`, `TAXSETU_WA_COMPANY`, `TAXSETU_WA_STATE_CODE` and `TAXSETU_WA_LIVE=1`. If the webhook URL differs from the one above, set `TAXSETU_TWILIO_WEBHOOK_URL` to it, because the signature covers the exact URL.
 4. Send a generated bill photo, reply `1`, and confirm one batch under **Tally → Approvals**.
 

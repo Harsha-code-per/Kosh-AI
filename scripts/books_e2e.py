@@ -1,6 +1,6 @@
 """Smoke test of the single-entry books against a deployed API (Vercel + Neon): a simulated shop's full-year cash book is saved, corrected,
 converted, closed, rolled into the next year and staged for Tally, and the converted profit is compared with the TRUE profit that only the
-simulator knows. Usage: E2E_ADMIN_KEY=... [TAXSETU_API=https://taxsetu-ai.vercel.app] [SEED=7] python scripts/books_e2e.py"""
+simulator knows. Usage: E2E_ADMIN_KEY=... [TAXSETU_API=https://kosh-ai-api.vercel.app] [SEED=7] python scripts/books_e2e.py"""
 import importlib.util
 import json
 import os
@@ -11,7 +11,7 @@ import urllib.request
 from decimal import Decimal as D
 from pathlib import Path
 
-API = os.environ.get("TAXSETU_API", "https://taxsetu-ai.vercel.app").rstrip("/")
+API = os.environ.get("TAXSETU_API", "https://kosh-ai-api.vercel.app").rstrip("/")
 KEY = os.environ["E2E_ADMIN_KEY"]
 results = []
 

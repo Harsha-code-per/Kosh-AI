@@ -6,8 +6,8 @@ import sys
 import urllib.error
 import urllib.request
 
-API = (sys.argv[1] if len(sys.argv) > 1 else "https://taxsetu-ai.vercel.app").rstrip("/")
-WEB = (sys.argv[2] if len(sys.argv) > 2 else "https://taxsetu-workbench.vercel.app").rstrip("/")
+API = (sys.argv[1] if len(sys.argv) > 1 else "https://kosh-ai-api.vercel.app").rstrip("/")
+WEB = (sys.argv[2] if len(sys.argv) > 2 else "https://kosh-ai-web.vercel.app").rstrip("/")
 PAGES = ["/", "/signin", "/signup", "/clients", "/owner", "/impact", "/clients/ca-001", "/books", "/books/summary", "/books/statements", "/books/ledgers", "/books/journal", "/books/checks", "/books/saved", "/tally", "/tally/bank", "/tally/approvals", "/tally/setup", "/tally/connection", "/compliance/calendar", "/compliance/notices", "/compliance/msme", "/cash/forecast", "/cash/discounting", "/vendors", "/audit", "/import", "/reconcile", "/privacy", "/terms"]
 
 

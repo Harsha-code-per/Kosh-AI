@@ -72,9 +72,9 @@ test("console error allow-list filters harmless noise and preserves real errors"
     {
       source: "Log.entryAdded(network)",
       message: "Failed to load resource: the server responded with a status of 404 ()",
-      url: "https://taxsetu-workbench.vercel.app/favicon.ico",
+      url: "https://kosh-ai-web.vercel.app/favicon.ico",
     },
-    "GET https://taxsetu-workbench.vercel.app/favicon.ico 404 (Not Found)",
+    "GET https://kosh-ai-web.vercel.app/favicon.ico 404 (Not Found)",
     "ResizeObserver loop limit exceeded",
     { source: "console.error", message: "ResizeObserver loop completed with undelivered notifications." },
     { source: "Log.entryAdded(network)", message: "Failed to load resource: net::ERR_ABORTED", url: "https://example/hero.webp" },
@@ -90,17 +90,17 @@ test("console error allow-list filters harmless noise and preserves real errors"
     {
       source: "Log.entryAdded(network)",
       message: "Failed to load resource: the server responded with a status of 500 ()",
-      url: "https://taxsetu-workbench.vercel.app/api/v1/audit",
+      url: "https://kosh-ai-web.vercel.app/api/v1/audit",
     },
     {
       source: "Log.entryAdded(network)",
       message: "Failed to load resource: the server responded with a status of 404 ()",
-      url: "https://taxsetu-workbench.vercel.app/api/v1/books",
+      url: "https://kosh-ai-web.vercel.app/api/v1/books",
     },
     {
       source: "Log.entryAdded(network)",
       message: "Failed to load resource: the server responded with a status of 500 ()",
-      url: "https://taxsetu-workbench.vercel.app/favicon.ico",
+      url: "https://kosh-ai-web.vercel.app/favicon.ico",
     },
     "Hydration failed because the server rendered HTML didn't match the client",
     { source: "Log.entryAdded(network)", message: "Failed to load resource: the server responded with a status of 404 ()", url: "https://example/api/v1/supplier-replies/eyJhIjoxfQ.sig" },

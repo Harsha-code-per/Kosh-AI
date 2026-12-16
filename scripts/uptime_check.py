@@ -15,8 +15,8 @@ import urllib.request
 from dataclasses import dataclass
 from typing import Callable, Iterable
 
-DEFAULT_API_URL = "https://taxsetu-ai.vercel.app"
-DEFAULT_WEB_URL = "https://kosh-ai-app.vercel.app"
+DEFAULT_API_URL = "https://kosh-ai-api.vercel.app"
+DEFAULT_WEB_URL = "https://kosh-ai-web.vercel.app"
 # public/deck/slides.html is the static deck file (there is no public/deck/index.html route).
 DEFAULT_WORKBENCH_PAGES = ("/", "/signin", "/signup", "/deck/slides.html")
 DEFAULT_TIMEOUT_S = 25.0

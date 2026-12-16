@@ -25,7 +25,7 @@ const securityHeaders = [
 
 const config: NextConfig = {
   async rewrites() {
-    return [{ source: "/api/:path*", destination: `${process.env.TAXSETU_API ?? "https://taxsetu-ai.vercel.app"}/api/:path*` }];
+    return [{ source: "/api/:path*", destination: `${process.env.TAXSETU_API ?? "https://kosh-ai-api.vercel.app"}/api/:path*` }];
   },
   async redirects() {
     return [{ source: "/pricing", destination: "/#pricing", permanent: false }];      // pricing lives on the landing page, in its three languages

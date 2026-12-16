@@ -6,6 +6,10 @@ This guide covers database migrations, rollback and backup procedures, HTTP secu
 
 Only `main` deploys, on both projects (API from the repo root, workbench from `apps/ca-workbench-web`): `git.deploymentEnabled` in each `vercel.json` turns off previews for every other branch. The Hobby plan allows 100 deployments a day per account, previews included; with two projects, previews for every PR push used up the day on 16 Dec 2026 and production stopped updating. CI (workbench, python, mobile) still checks every PR. To try a branch, run it locally.
 
+Since 16 Dec 2026 production runs on a fresh setup: Vercel projects `kosh-ai-api` (https://kosh-ai-api.vercel.app) and `kosh-ai-web` (https://kosh-ai-web.vercel.app, `TAXSETU_API` points at the API), and Neon project `kosh-ai` (all migrations applied with `scripts/migrate.py`). Vercel's GitHub app can only see the fork `Harsha-code-per/Kosh-AI`, so both projects build from the fork's `main`: production updates when someone runs `gh repo sync Harsha-code-per/Kosh-AI -b main` after a merge here. That also keeps the deployment count low.
+
+On a new Neon database, create the app role yourself before the first migration: Neon refuses the placeholder password in `0001_core.sql`, which only creates the role if it is missing. Run `CREATE ROLE taxsetu_app LOGIN PASSWORD '<strong password>' NOSUPERUSER NOBYPASSRLS` as the owner, then point `DATABASE_URL_APP` at the pooled URL with that role.
+
 ## Database migrations (`scripts/migrate.py`)
 
 `scripts/migrate.py` applies SQL files from [`infra/migrations/`](../infra/migrations/) in lexical filename order and tracks applied checksums in `schema_migrations(filename text primary key, applied_at timestamptz default now(), checksum text)`.
@@ -144,9 +148,9 @@ Every route (`/:path*`) sets:
 
 `.github/workflows/uptime.yml` runs `python scripts/uptime_check.py` every hour (`cron: "0 * * * *"`) and via manual `workflow_dispatch`. It requires no secrets or sign-in and verifies:
 
-- `GET https://taxsetu-ai.vercel.app/health` returns `200` with `ok: true`, `store: "postgres"`, and `bypass_rls: false`.
+- `GET https://kosh-ai-api.vercel.app/health` returns `200` with `ok: true`, `store: "postgres"`, and `bypass_rls: false`.
 - Public workbench pages (`/`, `/signin`, `/signup`, `/deck/slides.html`) return `200`.
-- `GET https://taxsetu-ai.vercel.app/api/v1/books` without credentials refuses with `401` or `403`.
+- `GET https://kosh-ai-api.vercel.app/api/v1/books` without credentials refuses with `401` or `403`.
 
 Any failure exits `1` and fails the GitHub Actions run so GitHub notifies the repository owner.
 
@@ -164,8 +168,8 @@ node scripts/e2e_browser.mjs
 
 Environment variables (also available as CLI flags `--base-url`, `--api-url`, `--chrome-path`, and `--report`):
 
-- `BASE_URL`: workbench URL (default `https://kosh-ai-app.vercel.app`)
-- `API_URL`: FastAPI gateway URL (default `https://taxsetu-ai.vercel.app`)
+- `BASE_URL`: workbench URL (default `https://kosh-ai-web.vercel.app`)
+- `API_URL`: FastAPI gateway URL (default `https://kosh-ai-api.vercel.app`)
 - `CHROME_PATH`: optional path to Chrome or Chromium; when unset, the script checks standard Windows, macOS, and Linux locations and adds `--no-sandbox` on Linux
 - `E2E_REPORT_PATH`: output path for the JSON report (default `e2e-report.json` in the current directory)
 

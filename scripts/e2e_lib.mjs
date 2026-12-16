@@ -4,8 +4,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
-export const DEFAULT_BASE_URL = "https://kosh-ai-app.vercel.app";
-export const DEFAULT_API_URL = "https://taxsetu-ai.vercel.app";
+export const DEFAULT_BASE_URL = "https://kosh-ai-web.vercel.app";
+export const DEFAULT_API_URL = "https://kosh-ai-api.vercel.app";
 export const DEFAULT_REPORT_PATH = "e2e-report.json";
 export const DEFAULT_SCENARIO_TIMEOUT_MS = 90_000;
 

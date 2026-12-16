@@ -21,8 +21,8 @@ import {
 const USAGE = `Usage: node scripts/e2e_browser.mjs [options]
 
 Options:
-  --base-url <url>     Workbench URL (env: BASE_URL, default: https://kosh-ai-app.vercel.app)
-  --api-url <url>      API URL (env: API_URL, default: https://taxsetu-ai.vercel.app)
+  --base-url <url>     Workbench URL (env: BASE_URL, default: https://kosh-ai-web.vercel.app)
+  --api-url <url>      API URL (env: API_URL, default: https://kosh-ai-api.vercel.app)
   --chrome-path <path> Chrome/Chromium executable path (env: CHROME_PATH)
   --report <path>      Output JSON report path (env: E2E_REPORT_PATH, default: e2e-report.json)
   --timeout-ms <ms>    Per-scenario timeout in ms (default: 90000)

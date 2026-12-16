@@ -1,6 +1,6 @@
 """Smoke test of the full Tally flow against a deployed API (Vercel + Neon): sign in, draft, stage, pair the REAL tally_bridge.py,
 approve, post into a FAKE Tally on localhost:19000 (default) or into a REAL TallyPrime (set TALLY_URL and E2E_COMPANY), then check audit, isolation and revocation.
-Usage: E2E_ADMIN_KEY=... [TAXSETU_API=https://taxsetu-ai.vercel.app] python scripts/tally_e2e.py
+Usage: E2E_ADMIN_KEY=... [TAXSETU_API=https://kosh-ai-api.vercel.app] python scripts/tally_e2e.py
 It creates two throwaway tenants (admin endpoint) and leaves harmless residue on them: a POSTED batch, a revoked bridge, two synced ledger names. Never prints tokens or keys."""
 import hashlib
 import json
@@ -15,7 +15,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
-API = os.environ.get("TAXSETU_API", "https://taxsetu-ai.vercel.app").rstrip("/")
+API = os.environ.get("TAXSETU_API", "https://kosh-ai-api.vercel.app").rstrip("/")
 TALLY_URL = os.environ.get("TALLY_URL", "")               # set (with E2E_COMPANY) to post into a real TallyPrime instead of the fake
 LIVE = bool(TALLY_URL)
 COMPANY = os.environ.get("E2E_COMPANY", "E2E Demo Books")
