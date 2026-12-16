@@ -5,6 +5,7 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useWorkbenchLanguage } from "../../lib/assistantContext";
 import { AUDIT_TEXT } from "../../lib/auditText";
+import { SHARED_PAGE_TEXT } from "../../lib/sharedPageText";
 import { invalidate, revalidate, scope } from "../../lib/cache";
 import { currentSession } from "../../lib/session";
 import { ApiError, call } from "../../lib/tallyApi";
@@ -127,7 +128,7 @@ export function AuditTrail() {
     ? t.unknownBreak : t.broken.replace("{n}", String(audit.first_bad_index + 1));
 
   return <div lang={lang}>
-    <section className="page-heading"><div><h1>{t.title}</h1><p className="muted">{t.proof} {t.limit}</p></div>
+    <section className="page-heading"><div><h1>{t.title}</h1><p className="muted">{SHARED_PAGE_TEXT[lang].scope}</p><p className="muted">{t.proof} {t.limit}</p></div>
       {audit && <button className="primary" type="button" disabled={loading || verifying} onClick={() => void verify()}>{verifying ? t.verifying : t.verify}</button>}
     </section>
     {issue && <section className="panel exceptions" role="status">

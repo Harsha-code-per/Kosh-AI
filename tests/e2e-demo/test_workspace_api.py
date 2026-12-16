@@ -16,7 +16,7 @@ NOTICES = f"{ROOT}/notice"
 APP = os.environ.get("DATABASE_URL_APP", "postgresql://taxsetu_app:taxsetu_app@localhost:5432/taxsetu")
 
 
-def token(tenant="tenant-a", role="OWNER"):
+def token(tenant="tenant-a", role="CA"):
     return {"Authorization": "Bearer " + auth.encode({"tenant_id": tenant, "role": role}, SECRET)}
 
 
@@ -133,7 +133,7 @@ def test_quota_is_per_kind_and_tenant_and_allows_updates(client):
 
 
 def test_workspace_roles(client):
-    for role in ("DRIVER", "EMPLOYEE", "BRIDGE", "PAIR"):
+    for role in ("OWNER", "DRIVER", "EMPLOYEE", "BRIDGE", "PAIR"):
         headers = token(role=role)
         assert client.get(NOTICES, headers=headers).status_code == 403
         url = f"{NOTICES}/item"
@@ -141,8 +141,26 @@ def test_workspace_roles(client):
         assert client.put(url, headers=headers, json={"data": {}}).status_code == 403
         assert client.delete(url, headers=headers).status_code == 403
     assert client.get(NOTICES).status_code == 401
-    for role in ("OWNER", "CA", "CLERK"):
+    for role in ("CA", "CLERK"):
         assert client.put(f"{NOTICES}/item", headers=token(role=role), json={"data": {}}).status_code == 200
+
+
+@pytest.mark.parametrize("role", ["CA", "CLERK", "OWNER"])
+def test_notice_page_role(client, role):
+    path = f"{NOTICES}/tracker"
+    item = {"id": 1, "type": "ASMT-10", "dueDate": "2026-12-18", "progress": "drafting",
+            "outline": "staff-only draft", "reference": "staff-only reference"}
+    assert client.put(path, headers=token(), json={"data": {"items": [item]}}).status_code == 200
+    headers = token(role=role)
+    raw = client.get(path, headers=headers)
+    summary = client.get(f"{ROOT}/notice-summary", headers=headers)
+    if role == "OWNER":
+        assert raw.status_code == 403
+        assert summary.json() == {"items": [{"id": 1, "type": "ASMT-10", "dueDate": "2026-12-18", "progress": "drafting"}]}
+        assert client.get(f"{ROOT}/notice-summary", headers=token("tenant-b", role)).json() == {"items": []}
+    else:
+        assert raw.json()["data"] == {"items": [item]}
+        assert summary.status_code == 403
 
 
 def assert_tenant_isolation(client, a, b):
@@ -176,9 +194,16 @@ def test_postgres_tenant_isolation(monkeypatch):
         with pg.tx(tenant) as conn:
             conn.execute("INSERT INTO tenants (tenant_id, legal_name, entity_type) VALUES (%s, %s, 'PROPRIETORSHIP')",
                          (tenant, f"Workspace test {tenant[:8]}"))
+            conn.execute("INSERT INTO gst_registrations (tenant_id, gstin, state_code, filing_frequency) "
+                         "VALUES (%s, %s, '29', 'MONTHLY')", (tenant, tenant.replace("-", "")[:15]))
     with TestClient(create_app(secret=SECRET)) as client:
         assert_tenant_isolation(client, a, b)
         assert client.get("/api/v1/audit", headers=token(b)).json()["valid"]
+        for role in ("OWNER", "CA", "CLERK"):
+            response = client.get("/api/v1/compliance/calendar", headers=token(a, role))
+            assert response.json() == {"registrations": [
+                {"gstin": a.replace("-", "")[:15], "state_code": "29", "filing_frequency": "MONTHLY"}
+            ]}
     with pg.tx(a) as conn:
         assert conn.execute("SELECT 1 FROM workspace_docs WHERE tenant_id = %s", (b,)).fetchone() is None
         assert conn.execute("UPDATE workspace_docs SET data = '{}' WHERE tenant_id = %s", (b,)).rowcount == 0

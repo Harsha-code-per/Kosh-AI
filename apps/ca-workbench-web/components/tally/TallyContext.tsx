@@ -5,8 +5,6 @@ import { tallyApi, type Batch, type Bill, type Draft, type Staged } from "../../
 import { emptyTallyDrafts, readTallyDrafts, tallyCachePrefix, tallyStatusText, writeTallyDrafts, type TallyDrafts, type TallyMode } from "../../lib/tallyDrafts";
 import { clearToken, getToken, setToken, tallySignOutEvent } from "../../lib/tallyFlow";
 import { useTallyResource } from "./useTallyResource";
-import { roleOf } from "../../lib/access";
-import { currentSession } from "../../lib/session";
 
 function batchMetadata({ batch_id, sha256, status, company, kind, summary, ack, created_at }: Batch): Batch {
   return { batch_id, sha256, status, company, kind, summary, ack, created_at };
@@ -27,15 +25,12 @@ function useTallyWorkspace() {
   const generation = useRef(0);
   const session = generation.current;
   const { mode, setup, batch, statement } = drafts;
-  const [owner, setOwner] = useState(false);
-  // An owner cannot open Tally setup to switch modes, and the bills waiting for them live on the server: always use their token.
-  const auth = mode === "connected" || owner ? token : "";
+  const auth = mode === "connected" ? token : "";
   const locked = !ready || busy || (mode === "connected" && !auth);
 
   useEffect(() => {
     const storedToken = getToken();
     updateToken(storedToken);
-    setOwner(roleOf(currentSession()?.user?.role ?? undefined) === "OWNER");
     setDrafts(readTallyDrafts(storedToken));
     setReady(true);
 
@@ -74,11 +69,12 @@ function useTallyWorkspace() {
   const needsLedgers = path === "/tally/setup" || (path === "/tally/bank" && !!statement?.drafts.length);
   const loadPack = useCallback(() => tallyApi.starterPack(setup.business_type, setup.state_code), [setup.business_type, setup.state_code]);
   const loadLedgers = useCallback(async () => (await tallyApi.ledgers(auth)).ledgers, [auth]);
-  const loadBatches = useCallback(async () => (await tallyApi.batches(auth)).batches, [auth]);
+  const batchToken = path === "/tally/approvals" ? token : auth;
+  const loadBatches = useCallback(async () => (await tallyApi.batches(batchToken)).batches, [batchToken]);
   const loadBridges = useCallback(async () => (await tallyApi.bridges(auth)).bridges, [auth]);
   const pack = useTallyResource(`tally:starter-pack:${setup.business_type}:${setup.state_code}`, loadPack, ready && needsLedgers);
   const ledgers = useTallyResource(prefix + "ledgers", loadLedgers, !!auth && needsLedgers);
-  const batches = useTallyResource(prefix + "batches", loadBatches, !!auth);
+  const batches = useTallyResource(tallyCachePrefix(batchToken) + "batches", loadBatches, !!batchToken);
   const bridges = useTallyResource(prefix + "bridges", loadBridges, !!auth && path === "/tally/connection");
 
   const patchDrafts = useCallback((patch: Partial<TallyDrafts>) => {
@@ -163,7 +159,7 @@ function useTallyWorkspace() {
   }
 
   return {
-    drafts, patchDrafts, auth, owner, ready, locked, busy, notice, message, error, run,
+    drafts, patchDrafts, auth, ready, locked, busy, notice, message, error, run,
     changeMode, tenant, setTenant, signIn, signOut: () => clearToken(token), pack, ledgers, batches, bridges,
     selectBatch, updateBatch, staged, addDrafts, billFile, setBillInput: updateBillInput, pairing, setPairing: updatePairing,
   };
@@ -185,7 +181,7 @@ export function TallyProvider({ children }: { children: ReactNode }) {
     <div className="tally-assistant">
       <div className="tally-status" role="region" aria-label="Tally status">
         <span className="chip neutral">{status.connection}</span>
-        {!tally.owner && <strong>{status.company}</strong>}
+        <strong>{status.company}</strong>
         <span role="status">{batches.loading ? "Checking approvals…" : status.approvals}</span>
         <span>{status.notice}</span>
       </div>

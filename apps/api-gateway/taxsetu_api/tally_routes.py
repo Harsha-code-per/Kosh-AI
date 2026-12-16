@@ -421,7 +421,18 @@ def mount(app, *, secret: bytes, gate, tally, who, need, budget) -> None:
 
     @app.get("/api/v1/tally/batches", tags=["tally"])
     def batches(c: dict = Depends(need("OWNER", "CA", "CLERK", "EMPLOYEE"))):
-        return {"batches": [{k: v for k, v in i.items() if k != "xml"} for i in tally.outbox_list(c["tenant_id"])]}
+        rows = tally.outbox_list(c["tenant_id"])
+        if c["role"] == "OWNER":
+            return {"batches": [owner_batch(row) for row in rows]}
+        return {"batches": [{k: v for k, v in i.items() if k != "xml"} for i in rows]}
+
+    def owner_batch(row: dict) -> dict:
+        summary = row["summary"]
+        return {
+            **{key: row[key] for key in ("batch_id", "status", "company", "kind", "sha256")},
+            "summary": {**summary, "items": [{key: value for key, value in item.items() if key != "flags"}
+                                             for item in summary["items"]]},
+        }
 
     @app.get("/api/v1/tally/batches/{batch_id}", tags=["tally"])
     def batch(batch_id: str, c: dict = Depends(need("OWNER", "CA", "CLERK", "EMPLOYEE"))):
@@ -431,7 +442,7 @@ def mount(app, *, secret: bytes, gate, tally, who, need, budget) -> None:
         return i
 
     @app.post("/api/v1/tally/batches/{batch_id}/approve", tags=["tally"])
-    def approve(batch_id: str, b: ApproveIn, c: dict = Depends(need("OWNER", "CA"))):
+    def approve(batch_id: str, b: ApproveIn, c: dict = Depends(need("OWNER"))):
         i = tally.outbox_get(c["tenant_id"], batch_id)
         if not i:
             raise HTTPException(404, "batch not found")
@@ -443,7 +454,7 @@ def mount(app, *, secret: bytes, gate, tally, who, need, budget) -> None:
         return {"status": "APPROVED", "note": "Your Tally bridge will post it within about a minute."}
 
     @app.post("/api/v1/tally/batches/{batch_id}/reject", tags=["tally"])
-    def reject(batch_id: str, c: dict = Depends(need("OWNER", "CA"))):
+    def reject(batch_id: str, c: dict = Depends(need("OWNER"))):
         if not tally.set_status(c["tenant_id"], batch_id, "PENDING_APPROVAL", "REJECTED", approved_by=c["role"]):
             raise HTTPException(409, "batch not found or already decided")
         audit.append(c["tenant_id"], c["role"], "TALLY_BATCH_REJECTED", batch_id=batch_id)

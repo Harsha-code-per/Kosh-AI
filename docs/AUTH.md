@@ -45,8 +45,8 @@ Accounts can be `OWNER`, `CA` or `CLERK`. `EMPLOYEE` exists only in development 
 | POST | `/tally/setup` | OWNER, CA | Stages new ledgers in the client's Tally |
 | GET | `/tally/batches` | OWNER, CA, CLERK, EMPLOYEE | People who draft can follow their batch |
 | GET | `/tally/batches/{batch_id}` | OWNER, CA, CLERK, EMPLOYEE | People who draft can follow their batch |
-| POST | `/tally/batches/{batch_id}/approve` | OWNER, CA | See the decision below |
-| POST | `/tally/batches/{batch_id}/reject` | OWNER, CA | Same people as approve |
+| POST | `/tally/batches/{batch_id}/approve` | OWNER | Approval is bound to the staged content hash |
+| POST | `/tally/batches/{batch_id}/reject` | OWNER | Rejects a pending batch |
 | POST | `/tally/aliases` | OWNER, CA, CLERK | Remembers which ledger a payee belongs to |
 | GET | `/tally/ledgers` | OWNER, CA, CLERK, EMPLOYEE | Needed to draft |
 | POST | `/tally/bridges` | OWNER, CA | Pairs a computer with the client's Tally |
@@ -73,11 +73,16 @@ Accounts can be `OWNER`, `CA` or `CLERK`. `EMPLOYEE` exists only in development 
 | GET | `/workspace/{kind}/{doc_id}` | OWNER, CA, CLERK | Saved work in the caller's tenant |
 | PUT | `/workspace/{kind}/{doc_id}` | OWNER, CA, CLERK | Saved work in the caller's tenant |
 | DELETE | `/workspace/{kind}/{doc_id}` | OWNER, CA, CLERK | Saved work in the caller's tenant |
+| GET | `/workspace/notice-summary` | OWNER | Shared notice types, deadlines and progress for the caller's tenant |
+| GET | `/compliance/calendar` | OWNER, CA, CLERK | GST registrations for the caller's tenant |
 | POST | `/assistant/ask` | OWNER, CA, CLERK | Explains the figures on screen |
 | GET | `/audit` | OWNER, CA | The caller's own tenant only |
 | GET | `/audit/verify` | OWNER, CA | The caller's own tenant only |
+| GET | `/audit/activity` | OWNER, CA, CLERK | Event times, actions and actor roles for the caller's tenant |
 
-**Who approves what.** The owner or the CA can approve a batch for Tally, because posting to the books is bookkeeping the CA already does for the client. Only the owner can authorise a filing, with an OTP bound to the exact draft, because the return is filed in the owner's name.
+The owner approves or rejects batches staged for Tally. The owner authorises a filing with an OTP bound to the exact draft.
+
+CA and CLERK can read and write raw notice workspace documents. Owners read the shared summary.
 
 **CA and clients.** Every route reads one tenant, the one in the session token. A CA account therefore sees only the tenant it was created in. Linking a CA firm to several client tenants is [issue #86](https://github.com/loktrishal-05/Kosh-AI/issues/86); until it lands, no CA can read another tenant, linked or not.
 

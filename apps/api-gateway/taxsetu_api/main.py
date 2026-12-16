@@ -466,6 +466,18 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
     workspace_routes.mount(app, need=need, workspace=workspace_store.MemoryWorkspace(gate.audit) if drafts is None else workspace_store.PgWorkspace(drafts.pg, gate.audit))
     assistant.mount(app, need, budget=request_budget)
 
+    @app.get("/api/v1/compliance/calendar")
+    def calendar(c: dict = Depends(need("OWNER", "CA", "CLERK"))):
+        if drafts is None:
+            return {"registrations": []}
+        with drafts.pg.tx(c["tenant_id"]) as conn:
+            rows = conn.execute(
+                "SELECT gstin, state_code, filing_frequency FROM gst_registrations WHERE tenant_id = %s ORDER BY gstin",
+                (c["tenant_id"],),
+            ).fetchall()
+        return {"registrations": [{"gstin": gstin, "state_code": state, "filing_frequency": frequency}
+                                  for gstin, state, frequency in rows]}
+
     @app.get("/api/v1/audit")
     def audit_log(c: dict = Depends(need("OWNER", "CA"))):
         result = gate.audit.verification(c["tenant_id"], include_events=True)
@@ -475,6 +487,11 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
     @app.get("/api/v1/audit/verify")
     def audit_verify(c: dict = Depends(need("OWNER", "CA"))):
         return gate.audit.verification(c["tenant_id"])
+
+    @app.get("/api/v1/audit/activity")
+    def audit_activity(c: dict = Depends(need("OWNER", "CA", "CLERK"))):
+        return {"events": [{"sequence": i, "ts": event["ts"], "action": event["action"], "actor_role": event["actor_role"]}
+                           for i, event in enumerate(gate.audit.events(c["tenant_id"]), 1)]}
 
     return app
 

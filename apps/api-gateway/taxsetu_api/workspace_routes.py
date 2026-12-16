@@ -1,5 +1,6 @@
 """Signed-in workspace document API."""
 import json
+from datetime import date
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Response
@@ -42,12 +43,41 @@ def mount(app, *, workspace, need):
     router = APIRouter(prefix="/api/v1/workspace", tags=["workspace"], route_class=WorkspaceRoute)
     writer = Depends(need("OWNER", "CA", "CLERK"))
 
+    @router.get("/notice-summary")
+    def notice_summary(c: dict = Depends(need("OWNER"))):
+        doc = workspace.get(c["tenant_id"], "notice", "tracker")
+        items = doc["data"].get("items") if doc else None
+        visible = []
+        for row in items if isinstance(items, list) else []:
+            if not isinstance(row, dict) or type(row.get("id")) is not int or not isinstance(row.get("type"), str):
+                continue
+            notice_type = row["type"]
+            if notice_type not in ("ASMT-10", "DRC-01", "DRC-01A", "DRC-01B", "DRC-01C", "REG-03",
+                                   "GSTR-3A", "ADT-01", "RFD-08", "CMP-05", "unknown"):
+                continue
+            progress = row.get("progress")
+            due_date = row.get("dueDate")
+            try:
+                due_date = date.fromisoformat(due_date).isoformat()
+            except (TypeError, ValueError):
+                due_date = None
+            visible.append({"id": row["id"], "type": notice_type,
+                            "dueDate": due_date,
+                            "progress": progress if progress in ("reviewing", "drafting", "replied") else "tracked"})
+        return {"items": visible}
+
+    def require_notice_staff(kind: Kind, c: dict):
+        if kind == "notice" and c["role"] == "OWNER":
+            raise HTTPException(403, "Notice workspace is read-only for owners")
+
     @router.get("/{kind}")
     def listing(kind: Kind, c: dict = writer):
+        require_notice_staff(kind, c)
         return {"docs": workspace.list(c["tenant_id"], kind)}
 
     @router.get("/{kind}/{doc_id}")
     def get(kind: Kind, doc_id: DocId, c: dict = writer):
+        require_notice_staff(kind, c)
         doc = workspace.get(c["tenant_id"], kind, doc_id)
         if doc is None:
             raise HTTPException(404, "Workspace document not found")
@@ -55,6 +85,7 @@ def mount(app, *, workspace, need):
 
     @router.put("/{kind}/{doc_id}")
     def save(kind: Kind, doc_id: DocId, body: DocumentIn, c: dict = writer):
+        require_notice_staff(kind, c)
         try:
             payload = json.dumps(body.data, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
         except (ValueError, RecursionError):
@@ -71,6 +102,7 @@ def mount(app, *, workspace, need):
 
     @router.delete("/{kind}/{doc_id}", status_code=204)
     def delete(kind: Kind, doc_id: DocId, c: dict = writer):
+        require_notice_staff(kind, c)
         workspace.delete(c["tenant_id"], kind, doc_id, c["role"])
         return Response(status_code=204)
 

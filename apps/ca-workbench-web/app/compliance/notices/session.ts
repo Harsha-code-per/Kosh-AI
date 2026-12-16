@@ -2,11 +2,12 @@ import { NOTICE_TYPES, type NoticeType } from "../../../lib/notices/classify";
 import type { noticeDeadline } from "../../../lib/notices/deadline";
 import { parseNoticeDate } from "../../../lib/notices/extract";
 import { workspaceTabKeys } from "../../../lib/workspacePrefs";
+import { NOTICE_PROGRESS, type NoticeProgress } from "../../../lib/sharedPages";
 
 type Source = NonNullable<ReturnType<typeof noticeDeadline>>["source"];
 export type TrackedNotice = {
   id: number; type: NoticeType; reference?: string; dueDate?: string; source?: Source; edited?: boolean;
-  calendarId?: string; period?: string;
+  calendarId?: string; period?: string; progress?: NoticeProgress;
 };
 
 const trackerKey = workspaceTabKeys.notices;
@@ -21,6 +22,7 @@ export function parseTracker(value: unknown): TrackedNotice[] {
     && (row.calendarId === undefined || typeof row.calendarId === "string")
     && (row.period === undefined || typeof row.period === "string")
     && (row.edited === undefined || typeof row.edited === "boolean")
+    && (row.progress === undefined || NOTICE_PROGRESS.includes(row.progress))
     && (row.dueDate === undefined || (typeof row.dueDate === "string" && parseNoticeDate(row.dueDate) === row.dueDate))
     && (row.source === undefined || ["explicit", "stated", "typical"].includes(row.source))) : [];
 }

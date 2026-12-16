@@ -117,6 +117,31 @@ def test_audit_returns_only_the_callers_tenant(app):
         assert len(body["events"]) == 1 and "Other" not in str(body)
 
 
+@pytest.mark.parametrize("role", ["CA", "CLERK", "OWNER"])
+def test_shared_audit_activity_role(app, role):
+    tenant = f"activity-{role}"
+    app.state.gate.audit.append("T-other", "CA", "OTHER_ACTION")
+    app.state.gate.audit.append(tenant, "CA", "RECON_COMPLETED", internal="staff detail")
+    token = auth.encode({"role": role, "tenant_id": tenant}, SECRET)
+    client = TestClient(app)
+    headers = {"Authorization": f"Bearer {token}"}
+    activity = client.get("/api/v1/audit/activity", headers=headers)
+    assert activity.status_code == 200
+    event, = activity.json()["events"]
+    assert event == {"sequence": 1, "actor_role": "CA", "action": "RECON_COMPLETED", "ts": event["ts"]}
+    assert client.get("/api/v1/audit", headers=headers).status_code == (403 if role == "CLERK" else 200)
+
+
+@pytest.mark.parametrize("role", ["CA", "CLERK", "OWNER", "EMPLOYEE"])
+def test_calendar_roles_without_saved_registrations(app, role):
+    token = auth.encode({"role": role, "tenant_id": "T-mine"}, SECRET)
+    response = TestClient(app).get("/api/v1/compliance/calendar", headers={"Authorization": f"Bearer {token}"})
+    if role == "EMPLOYEE":
+        assert response.status_code == 403
+    else:
+        assert response.status_code == 200 and response.json() == {"registrations": []}
+
+
 def test_auth_md_role_table_matches_the_code(app):
     rows = re.findall(r"^\| (GET|POST|PUT|DELETE) \| `(/[^`]+)` \| ([A-Z, ]+) \| \S", AUTH_MD.read_text(encoding="utf-8"), re.M)
     documented = {(method, "/api/v1" + path): frozenset(roles.split(", ")) for method, path, roles in rows}

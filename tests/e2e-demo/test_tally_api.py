@@ -84,6 +84,24 @@ def test_sandbox_limits_input_size(client):
 
 
 # ---- stage -> approve -> bridge -> ack -----------------------------------------------------------------------------------
+@pytest.mark.parametrize("role", ["OWNER", "CA", "CLERK"])
+def test_approval_page_role(client, role):
+    root = "/api/v1/tally/batches"
+    stages = [client.post(root, headers=tok(tenant, "CA"), json={"company": tenant, "drafts": [payment()]}).json()
+              for tenant in ("tenant-a", "tenant-a", "tenant-b")]
+    headers = tok("tenant-a", role)
+    batches = client.get(root, headers=headers).json()["batches"]
+    assert {item["batch_id"] for item in batches} == {stage["batch_id"] for stage in stages[:2]}
+    batch = next(item for item in batches if item["batch_id"] == stages[0]["batch_id"])
+    assert batch["status"] == "PENDING_APPROVAL"
+    assert batch["sha256"] == stages[0]["payload_sha256"]
+    assert "xml" not in batch
+    assert ("flags" in batch["summary"]["items"][0]) == (role != "OWNER")
+    approved = client.post(f"{root}/{batch['batch_id']}/approve", headers=headers, json={"payload_sha256": batch["sha256"]})
+    rejected = client.post(f"{root}/{stages[1]['batch_id']}/reject", headers=headers)
+    assert approved.status_code == rejected.status_code == (200 if role == "OWNER" else 403)
+
+
 def test_full_flow_posts_only_what_the_human_approved(client):
     t = str(uuid.uuid4())
     b = staged(client, t).json()

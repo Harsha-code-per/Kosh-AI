@@ -16,6 +16,8 @@ import { noticeGuidance, NOTICE_REVIEW } from "../../../lib/notices/guidance";
 import { MAX_NOTICE_LENGTH } from "../../../lib/notices/input";
 import type { Lang } from "../../../lib/ownerText";
 import { useWorkspace } from "../../../lib/useWorkspace";
+import { NOTICE_PROGRESS, type NoticeProgress } from "../../../lib/sharedPages";
+import { SHARED_PAGE_TEXT } from "../../../lib/sharedPageText";
 import { workspaceTabKeys } from "../../../lib/workspacePrefs";
 import { displayDate, StatusChip } from "../presentation";
 import { NoticeDetailsTable, type DetailField } from "./NoticeDetails";
@@ -147,11 +149,12 @@ export function NoticeAssistant() {
   function track() {
     if (!analysis) return;
     const id = analysis.trackedId ?? Math.max(0, ...tracker.map(row => row.id)) + 1;
-    const calendarId = tracker.find(row => row.id === id)?.calendarId ?? crypto.randomUUID();
+    const existing = tracker.find(row => row.id === id);
+    const calendarId = existing?.calendarId ?? crypto.randomUUID();
     updateTracker([...tracker.filter(row => row.id !== id), {
       id, calendarId, type: analysis.classification.type, reference: analysis.details.reference,
       period: analysis.details.taxPeriod ?? analysis.details.financialYear,
-      dueDate: due?.dueDate, source: due?.source, edited: correctedDeadline,
+      dueDate: due?.dueDate, source: due?.source, edited: correctedDeadline, progress: existing?.progress,
     }]);
     setAnalysis({ ...analysis, trackedId: id });
     setMessage(analysis.trackedId === undefined ? "tracked" : "updated");
@@ -294,6 +297,13 @@ export function NoticeAssistant() {
                   <td>{row.dueDate ? <time dateTime={row.dueDate}>{displayDate(row.dueDate, lang)}</time> : "—"}
                     {row.source && <small>{deadlineSource(t, row.source, row.edited)}</small>}</td>
                   <td>{status ? <DeadlineChip {...{ lang, status }} /> : <span className="chip neutral">{t.noDate}</span>}
+                    <label>{SHARED_PAGE_TEXT[lang].caProgress}<select value={row.progress ?? "tracked"}
+                      onChange={event => {
+                        const progress = event.target.value as NoticeProgress;
+                        updateTracker(tracker.map(entry => entry.id === row.id ? { ...entry, progress } : entry));
+                      }}>
+                      {NOTICE_PROGRESS.map(value => <option key={value} value={value}>{SHARED_PAGE_TEXT[lang].progress[value]}</option>)}
+                    </select></label>
                     <button className="notice-remove" type="button" aria-label={fillCompliance(t.removeEntry, { entry: `${label} #${row.id}` })}
                       onClick={() => {
                         updateTracker(tracker.filter(entry => entry.id !== row.id));
