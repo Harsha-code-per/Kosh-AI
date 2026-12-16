@@ -164,6 +164,15 @@ def test_a_failed_ai_read_gets_an_immediate_try_again_reply(monkeypatch, live):
     assert "send the same photo again" in sent[-1]["text"]["body"]
 
 
+def test_a_bill_sent_as_a_file_is_read_and_a_voice_note_gets_help(monkeypatch, live):
+    sent = fake_graph(monkeypatch)
+    client = TestClient(create_app(SECRET, WA_SECRET))
+    assert post(client, "wamid.as-file", kind="document", document={"id": "4321", "mime_type": "image/jpeg"}).json()["new_messages"] == 1
+    assert "Example Traders" in sent[-1]["interactive"]["body"]["text"]
+    assert post(client, "wamid.voice", kind="audio", audio={"id": "99"}).json()["new_messages"] == 1
+    assert "photo of a supplier bill" in sent[-1]["text"]["body"]
+
+
 def test_flagged_invoice_only_offers_ca_review(monkeypatch, live):
     headers, _ = live
     sent = fake_graph(monkeypatch, bill={**BILL, "total_amount": "1200"})

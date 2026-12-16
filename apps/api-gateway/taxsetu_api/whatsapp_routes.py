@@ -186,7 +186,8 @@ def _process(app, graph, store, config, messages, budget):
         if phone_id != config.phone_id or sender not in config.owners:
             continue
         binding = hashlib.sha256(f"{config.phone_id}|{sender}|{config.company}|{config.state_code}".encode()).hexdigest()
-        if message.get("type") not in ("image", "interactive", "text"):
+        # A bill sent as a file arrives as a document; voice notes, videos and stickers get the help text, never silence.
+        if message.get("type") not in ("image", "document", "interactive", "text", "audio", "video", "sticker"):
             continue
         try:
             stamp = int(message.get("timestamp", ""))
@@ -202,13 +203,13 @@ def _process(app, graph, store, config, messages, budget):
             c.execute("UPDATE whatsapp_events SET draft=NULL, reply=NULL WHERE created_at < now() - interval '24 hours'"
                       " AND (draft IS NOT NULL OR reply IS NOT NULL)")
             if not c.execute("SELECT 1 FROM whatsapp_events WHERE wamid=%s", (wamid,)).fetchone():
-                if message["type"] == "image":
+                if message["type"] in ("image", "document"):
                     # Count attempted provider work even when Graph or the bill reader fails.
                     budget.charge(config.tenant, "whatsapp_photo", PHOTOS_PER_HOUR)
                     card, draft, reply = _photo(graph, store, config, message, c)
                 else:
                     card, draft = None, None
-                    reply = _text(HELP) if message["type"] == "text" else _button(app, c, config, binding, message)
+                    reply = _button(app, c, config, binding, message) if message["type"] == "interactive" else _text(HELP)
                 c.execute("INSERT INTO whatsapp_events (tenant_id, wamid, binding, card_id, draft, reply) VALUES (%s,%s,%s,%s,%s,%s)",
                           (config.tenant, wamid, binding, card, json.dumps(draft) if draft else None, json.dumps(reply) if reply else None))
                 n += 1
@@ -223,7 +224,7 @@ def _process(app, graph, store, config, messages, budget):
 
 def _photo(graph, store, config, message, conn):
     try:
-        photo, mime = graph.image(_object(message.get("image")).get("id"))
+        photo, mime = graph.image(_object(message.get("image") or message.get("document")).get("id"))
         result = tally.read_bill("", photo, mime, tally._ctx(store, config.tenant, config.company, config.state_code, "Bank Account", "Cash"))
     except HTTPException as exc:
         if exc.status_code in (413, 415, 422):

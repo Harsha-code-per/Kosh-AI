@@ -15,7 +15,7 @@ from typing import Annotated, Literal
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.exception_handlers import http_exception_handler, request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from pydantic import AfterValidator, BaseModel, Field, field_validator, model_validator
 from taxsetu_engine import ewb, gst, itr, recon, refund
 from taxsetu_engine.money import r2
@@ -193,6 +193,8 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
 
     @app.get("/", response_class=HTMLResponse, include_in_schema=False)
     def landing():
+        if os.environ.get("VERCEL_ENV") == "production":       # customers land on the product, not the developer sandbox
+            return RedirectResponse(os.environ.get("TAXSETU_WEB_URL", "https://kosh-ai-web.vercel.app"), status_code=307)
         return (Path(__file__).parent / "landing.html").read_text(encoding="utf-8")
 
     @app.get("/api/v1/demo/storyline", tags=["sandbox"])
