@@ -21,7 +21,7 @@ from taxsetu_engine.money import r2
 
 from fastapi import encoders
 
-from . import assistant, auth, books_routes, books_store, demo, gsp_live, login, store, tally_routes, tally_store, users, workspace_routes, workspace_store
+from . import assistant, auth, books_routes, books_store, demo, gsp_live, login, store, supplier_replies, tally_routes, tally_store, users, workspace_routes, workspace_store
 from .hitl import HitlGate
 from .portal import PortalError
 from .request_budget import RequestBudget
@@ -288,12 +288,19 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
         mk = lambda x: recon.Inv(**x.model_dump())
         out = recon.reconcile([mk(p) for p in body.purchases], [mk(g) for g in body.gstr2b], carried=[mk(p) for p in body.carried])
 
+        replies = supplier_replies.latest_replies(gate.audit.events(c["tenant_id"]))
+
         def show(row):
             invoice, status, matched = row["invoice"], row["status"], row["matched"]
+            said = replies.get((invoice.gstin, recon.norm_inv(invoice.inv_no))) if invoice.kind == "INV" else None
+            reason = _recon_row_reason(row)
+            if said and said["answer"] == "FILED" and status == "MISSING_2B":       # the supplier's word against the portal: flag it
+                reason = " ".join(filter(None, [reason, "The supplier said this is filed, but it is not in this 2B."]))
             return {"inv_no": invoice.inv_no, "gstin": invoice.gstin, "status": status, "claim": row["claim"],
                          **({"kind": invoice.kind} if invoice.kind != "INV" else {}),
                          "matched": {k: v for k, v in _known(matched).items() if k != "gstin"} if matched is not None else None,
-                         "reason": _recon_row_reason(row), **({"itc_ineligible": True} if row["itc_ineligible"] else {})}
+                         "reason": reason, **({"itc_ineligible": True} if row["itc_ineligible"] else {}),
+                         **({"supplier_reply": {"answer": said["answer"], "by": said.get("by")}} if said else {})}
 
         rows, carried = [show(row) for row in out["rows"]], [show(row) for row in out["carried"]]
         unmatched_2b = [{**_known(invoice), **({"claim": verdict} if (verdict := recon.claim(None, invoice, "EXACT")) != "NOT_IN_REGISTER" else {})}
@@ -447,6 +454,7 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
         return {"active": s.active}
 
     from . import supplier_reminders, whatsapp_routes
+    supplier_replies.mount(app, secret=secret, need=need, audit=gate.audit)
     tally = tally_store.MemoryTally() if drafts is None else tally_store.PgTally(drafts.pg)
     tally_routes.mount(app, secret=secret, gate=gate, who=who, need=need, tally=tally, budget=request_budget)
     whatsapp_routes.mount(app, wa_secret, tally, request_budget)

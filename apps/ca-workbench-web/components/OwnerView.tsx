@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { clients } from "../lib/mock";
 import { formatMoney } from "../lib/money";
+import { currentSession } from "../lib/session";
+import { makeReplyLink } from "../lib/supplierReply";
 import { DEMO_DAY } from "../lib/month";
 import { LANGS, LISTEN, OWNER, ownerCards, ownerStep, ownerTax, ownerTitle, type Lang } from "../lib/ownerText";
 import { OWNER_APPROVAL } from "../lib/ownerApproval";
@@ -42,6 +44,14 @@ function OwnerContent({ lang, setLang }: { lang: Lang; setLang: (lang: Lang) => 
   const cards = ownerCards(c, lang, today), o = OWNER[lang], approveText = OWNER_APPROVAL[lang];
   const card = (id: string) => cards.find(k => k.id === id), tax = ownerTax(c), step = ownerStep(c);
   const listenButton = (id: string, text: string) => canSpeak && <button type="button" className="owner-listen" aria-pressed={speaking === id} onClick={() => listen(id, text)}>{LISTEN[lang][speaking === id ? 1 : 0]}</button>;
+  const [replyPath, setReplyPath] = useState<string | null>(null);
+  async function remind() {
+    setReminded(true);
+    // a real signed link for the first missing bill, so the demo can open the supplier's page; no message is sent
+    const bill = c.invoices.find(i => i.status === "MISSING_2B"), session = currentSession()?.token;
+    if (bill && session) setReplyPath(await makeReplyLink(session, { supplier_gstin: bill.vendorGstin, invoice_no: bill.register.invoiceNumber.replace(/[^A-Za-z0-9/-]/g, "-").slice(0, 64),
+      invoice_date: bill.date.replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3"), taxable: (bill.register.taxablePaise / 100).toFixed(2), tax: (bill.register.taxPaise / 100).toFixed(2), period: "102026", buyer_name: c.businessName }));
+  }
   const suppliers = Object.entries(c.invoices.filter(i => i.status === "MISSING_2B").reduce<Record<string, number>>((all, i) => ({ ...all, [i.vendor]: (all[i.vendor] ?? 0) + i.register.taxPaise }), {}));
   const pay = `${card("pay")!.text}. ${tax.waiting ? o.waiting(formatMoney(tax.waiting)) : ""}`;
   const bar = (paise: number) => `${paise / Math.max(1, tax.sales) * 100}%`;
@@ -71,7 +81,7 @@ function OwnerContent({ lang, setLang }: { lang: Lang; setLang: (lang: Lang) => 
       <p>{k.text}</p>
       {k.id === "bills" && <Link className="button-link primary owner-do" href="/owner/approve" onClick={() => stop()}>{approveText.openApprove}</Link>}
       {k.id === "missing" && <><h3>{o.suppliersTitle}</h3><ul className="owner-suppliers">{suppliers.map(([name, paise]) => <li key={name}><span>{name}</span><b>{formatMoney(paise)}</b></li>)}</ul>
-        {reminded ? <p className="owner-done" role="status">✓ {o.reminded}</p> : <button type="button" className="primary owner-do" onClick={() => setReminded(true)}>{o.remind}</button>}</>}
+        {reminded ? <p className="owner-done" role="status">✓ {o.reminded}{replyPath && <> <a href={replyPath} target="_blank" rel="noreferrer">{o.supplierSees}</a></>}</p> : <button type="button" className="primary owner-do" onClick={remind}>{o.remind}</button>}</>}
       {listenButton(k.id, k.text)}
     </li>)}</ul>
     {!card("bills") && <div className="owner-card act"><p>{approveText.openApproveHint}</p><Link className="button-link primary owner-do" href="/owner/approve" onClick={() => stop()}>{approveText.openApprove}</Link></div>}

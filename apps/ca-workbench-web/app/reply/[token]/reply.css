@@ -1,0 +1,19 @@
+/* One invoice on a phone: single column, big tap targets. */
+.reply{max-width:34rem;margin:0 auto;padding:1.5rem 1.25rem 3rem;line-height:1.5}
+.reply h1{font-size:1.5rem;line-height:1.25;margin:1rem 0 0.5rem}
+.reply-langs{display:flex;gap:0.5rem;flex-wrap:wrap}
+.reply-langs button{min-height:2.75rem;padding:0 0.875rem}
+.reply-langs button[aria-pressed="true"]{font-weight:700;outline:2px solid currentColor;outline-offset:-2px}
+.reply-invoice{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem 1rem;margin:1.25rem 0;padding:1rem;border:1px solid var(--border);border-radius:0.75rem}
+.reply-invoice dt{font-size:0.875rem;color:var(--muted)}
+.reply-invoice dd{margin:0;font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.reply-answers{border:0;padding:0;margin:0 0 1rem;display:grid;gap:0.5rem}
+.reply-answers label{font-size:1rem;font-weight:500;letter-spacing:normal;text-transform:none;color:inherit;display:flex;gap:0.75rem;align-items:center;min-height:2.75rem;padding:0.5rem 0.75rem;border:1px solid var(--border);border-radius:0.5rem}
+.reply-answers label:has(input:checked){border-color:currentColor;font-weight:650}
+.reply-answers input[type=radio]{width:1.25rem;height:1.25rem}
+.reply-date{flex-wrap:wrap}
+.reply-date input{min-height:2.5rem}
+.reply .primary{min-height:3rem;width:100%}
+.reply-error{color:var(--accent);font-weight:650}
+.reply-note{font-size:0.875rem;color:var(--muted);margin-top:1.5rem}
+.reply .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

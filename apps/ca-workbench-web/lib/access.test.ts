@@ -32,6 +32,7 @@ test("the longest matching prefix decides, and trailing slashes do not change th
 test("public pages are open to everyone and unknown pages to no one", () => {
   for (const path of PUBLIC_PATHS) assert.ok(isPublic(path) && canOpen(null, path), path);
   assert.ok(isPublic("/privacy/") && !isPublic("/privacy-extra"));
+  assert.ok(isPublic("/reply/abc.def") && !isPublic("/reply") && !isPublic("/replyx/abc"));
   assert.ok(!canOpen("CA", "/nowhere") && !canOpen(null, "/clients"));
 });
 

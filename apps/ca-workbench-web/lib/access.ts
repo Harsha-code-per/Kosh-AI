@@ -2,6 +2,8 @@
 export type Role = "CA" | "CLERK" | "OWNER";
 
 export const PUBLIC_PATHS = ["/", "/signin", "/signup", "/privacy", "/terms"];
+/** Pages under these prefixes are public too: a supplier answers a signed link without an account (the API checks the link). */
+export const PUBLIC_PREFIXES = ["/reply/"];
 
 const CA: Role[] = ["CA", "CLERK"], OWNER: Role[] = ["OWNER"], BOTH: Role[] = [...CA, ...OWNER];
 
@@ -14,7 +16,7 @@ export const ACCESS: Record<string, Role[]> = {
 
 const clean = (path: string) => (path.length > 1 ? path.replace(/\/+$/, "") : path);
 
-export function isPublic(path: string): boolean { return PUBLIC_PATHS.includes(clean(path)); }
+export function isPublic(path: string): boolean { return PUBLIC_PATHS.includes(clean(path)) || PUBLIC_PREFIXES.some(p => path.startsWith(p)); }
 
 /** The role a session's role string stands for here, or null when it is missing or unknown (the person signs in again). */
 export function roleOf(role: string | undefined): Role | null {

@@ -23,6 +23,8 @@ PUBLIC = {
     ("POST", "/api/v1/auth/mfa/confirm"), ("POST", "/api/v1/auth/mfa/disable"),
     # checked by a provider signature or verify token
     ("GET", "/api/v1/webhooks/whatsapp"), ("POST", "/api/v1/webhooks/whatsapp"), ("POST", "/api/v1/webhooks/twilio-whatsapp"),
+    # checked by a signed, expiring link for one invoice (supplier_replies.py); the supplier has no account
+    ("GET", "/api/v1/supplier-replies/{token}"), ("POST", "/api/v1/supplier-replies/{token}"),
     # checked by a single-use pairing code
     ("POST", "/api/v1/tally/bridge/pair"),
     # stateless, fake data only

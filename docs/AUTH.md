@@ -57,6 +57,7 @@ Accounts can be `OWNER`, `CA` or `CLERK`. `EMPLOYEE` exists only in development 
 | POST | `/tally/bridge/ledgers` | BRIDGE | The paired program only |
 | GET | `/whatsapp/supplier-reminders` | OWNER, CA | Reminder status |
 | POST | `/whatsapp/supplier-reminders` | OWNER, CA | Sends a message outside Kosh AI |
+| POST | `/supplier-replies/links` | OWNER, CA, CLERK | Makes a signed 14-day link for one invoice; the supplier answers it without an account |
 | POST | `/books` | OWNER, CA, CLERK, EMPLOYEE | Record keeping |
 | GET | `/books` | OWNER, CA, CLERK, EMPLOYEE | Record keeping |
 | GET | `/books/{book_id}` | OWNER, CA, CLERK, EMPLOYEE | Record keeping |
