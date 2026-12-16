@@ -2,7 +2,9 @@
 
 import { useState, type FormEvent } from "react";
 import { useWorkbenchLanguage } from "../../lib/assistantContext";
+import { driverWhatsAppLink, formatEwbValidity, type EwbDraft } from "../../lib/ewbDriver";
 import { EWB } from "../../lib/ewbText";
+import { LANGS, type Lang } from "../../lib/ownerText";
 import { currentSession } from "../../lib/session";
 import { ApiError, call } from "../../lib/tallyApi";
 import { WORKBENCH } from "../../lib/workbenchText";
@@ -33,7 +35,8 @@ export function EwayBill({ client }: { client?: { businessName: string; gstin: s
   const locale = `${lang}-IN`;
   const [interstate, setInterstate] = useState(true);
   const [required, setRequired] = useState<boolean>();
-  const [validUntil, setValidUntil] = useState<string>();
+  const [draft, setDraft] = useState<EwbDraft>();
+  const [invalidPhone, setInvalidPhone] = useState(false);
   const [generationError, setGenerationError] = useState<ErrorKey>();
   const [generating, setGenerating] = useState(false);
   const [defect, setDefect] = useState<(typeof defects)[number]>("OTHER");
@@ -43,19 +46,19 @@ export function EwayBill({ client }: { client?: { businessName: string; gstin: s
 
   async function checkOrGenerate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (generating || validUntil) return;
+    if (generating || draft) return;
     const fields = new FormData(event.currentTarget);
-    const consignment = { consignment_value: fields.get("value"), interstate };
+    const consignment = { consignment_value: String(fields.get("value")), interstate };
     setGenerating(true);
     setGenerationError(undefined);
-    setValidUntil(undefined);
     try {
       if (required) {
-        const result = await request<Generation>({
-          mode: "GENERATE_EWB", ...consignment, gstin: String(fields.get("gstin")).trim().toUpperCase(),
-          vehicle_no: String(fields.get("vehicle")).trim().toUpperCase(), distance_km: fields.get("distance"),
-        });
-        if (result.required) setValidUntil(result.valid_until);
+        const details = {
+          ...consignment, gstin: String(fields.get("gstin")).trim().toUpperCase(),
+          vehicle_no: String(fields.get("vehicle")).trim().toUpperCase(), distance_km: String(fields.get("distance")),
+        };
+        const result = await request<Generation>({ mode: "GENERATE_EWB", ...details });
+        if (result.required) setDraft({ ...details, valid_until: result.valid_until });
         setRequired(result.required);
       } else {
         const result = await request<Check>({ mode: "CHECK_EWB", ...consignment });
@@ -66,6 +69,19 @@ export function EwayBill({ client }: { client?: { businessName: string; gstin: s
     } finally {
       setGenerating(false);
     }
+  }
+
+  function openWhatsApp(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!draft) return;
+    const form = event.currentTarget;
+    const fields = new FormData(form);
+    const url = driverWhatsAppLink(String(fields.get("phone")), draft, fields.get("driverLanguage") as Lang);
+    if (!url) {
+      setInvalidPhone(true);
+      return;
+    }
+    window.open(url, "_blank", "noopener,noreferrer");
   }
 
   async function prepareReply(event: FormEvent<HTMLFormElement>) {
@@ -128,7 +144,8 @@ export function EwayBill({ client }: { client?: { businessName: string; gstin: s
       <div className="panel-heading"><h2 id="ewb-consignment">{t.consignment}</h2></div>
       <form className="panel-body" onSubmit={checkOrGenerate} onChange={event => {
         if (["value", "movement"].includes((event.target as HTMLInputElement).name)) setRequired(undefined);
-        setValidUntil(undefined);
+        setDraft(undefined);
+        setInvalidPhone(false);
         setGenerationError(undefined);
       }}>
         <fieldset className="compliance-fields ewb-fields" disabled={generating}>
@@ -149,19 +166,34 @@ export function EwayBill({ client }: { client?: { businessName: string; gstin: s
             <label>{t.vehicle}<input name="vehicle" autoCapitalize="characters" pattern={/.*\S.*/.source} required /></label>
             <label>{t.distance}<input name="distance" type="number" min="0" max="10000" step="0.0001" inputMode="decimal" required /></label>
           </>}
-          <div className="ewb-wide"><button className="primary" disabled={!!validUntil}>{required ? t.generate : t.check}</button></div>
+          <div className="ewb-wide"><button className="primary" disabled={!!draft}>{required ? t.generate : t.check}</button></div>
         </fieldset>
         <div className="ewb-result" role="status">
           {generating && <p>{t.working}</p>}
           {generationError && <p className="error-text">{t[generationError]}</p>}
-          {validUntil && <>
+          {draft && <>
             <p><strong>{t.staged}</strong></p>
-            <p>{t.validUntil} <strong><time dateTime={validUntil}>{new Date(validUntil).toLocaleString(locale, {
-              timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "medium",
-            })}</time></strong></p>
+            <p>{t.draftWarning}</p>
+            <p>{t.validUntil} <strong><time dateTime={draft.valid_until}>{formatEwbValidity(draft.valid_until, lang)}</time></strong></p>
           </>}
         </div>
       </form>
+      {draft && <form className="panel-body" onSubmit={openWhatsApp}>
+        <fieldset className="compliance-fields ewb-fields">
+          <p className="footnote ewb-wide">{t.shareNote}</p>
+          <label>{t.driverPhone}
+            <input name="phone" type="tel" autoComplete="off" required aria-invalid={invalidPhone}
+              onChange={() => setInvalidPhone(false)} />
+          </label>
+          <label>{t.driverLanguage}
+            <select name="driverLanguage" defaultValue={lang}>
+              {LANGS.map(({ code, label }) => <option key={code} value={code} lang={code}>{label}</option>)}
+            </select>
+          </label>
+          {invalidPhone && <p className="error-text ewb-wide" role="alert">{t.invalidPhone}</p>}
+          <div className="ewb-wide"><button className="primary">{t.openWhatsApp}</button></div>
+        </fieldset>
+      </form>}
     </section>
   </div>;
 }
