@@ -17,6 +17,8 @@ Edit the last two columns and send back the edited file. Mark **OK** or **change
 
 Back-translation check (10 Dec 2026): all 55 owner-screen rows (`ownerText`, `ownerApproval`) in each language were translated back to English with Google Translate and every one kept the English meaning, including the safety footnote and the overdue line. This checks meaning, not how natural the wording sounds; other screens were checked only by the AI-assisted read below.
 
+Back-translation of the owner GST rule alerts (16 Dec 2026, issue #103): the 8 owner messages per language (3 rule `changed` texts and 5 `impactText` texts in `lib/compliance/ruleAlerts.ts`) were translated back to English by the AI assistant, not by Google Translate. All 16 kept the English meaning, including the turnover and filing-history caveats and the CA referral. This is not the same check as the 10 Dec run: a Google Translate pass is still needed to match it, and native sign-off is still pending.
+
 ## Mechanical issues found
 
 None. All entries passed the non-empty text, placeholder and script checks.
