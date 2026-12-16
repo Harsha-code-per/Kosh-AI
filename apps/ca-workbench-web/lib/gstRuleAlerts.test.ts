@@ -10,8 +10,10 @@ test("bill and return dates select the previous or new version at each change", 
   assert.equal(gstRuleAt("rates", "2025-09-23")?.effective_from, "2025-09-22");
   assert.equal(gstRuleAt("einvoice", "2025-03-31")?.value.minimumTurnoverCrore, 100);
   assert.deepEqual(gstRuleAt("einvoice", "2025-04-01")?.value, { minimumTurnoverCrore: 10, maximumAgeDays: 30 });
+  assert.equal(gstRuleAt("einvoice", "2025-04-02")?.value.minimumTurnoverCrore, 10);
   assert.equal(gstRuleAt("returns", "2023-09-30")?.value.maximumYearsAfterDue, null);
   assert.equal(gstRuleAt("returns", "2023-10-01")?.value.maximumYearsAfterDue, 3);
+  assert.equal(gstRuleAt("returns", "2023-10-02")?.value.maximumYearsAfterDue, 3);
 
   const changes = gstRuleChanges("2025-09-22");
   assert.deepEqual(changes.map(change => change.id), ["rates", "einvoice", "returns"]);

@@ -33,6 +33,20 @@ The tracker assumes a single full payment per invoice. Payments after the assess
 - **Income-tax calendar.** Check Income-tax Rules rule 30 for TDS and Income-tax Act section 211 for advance tax. Government deductors, special TDS provisions and presumptive taxpayers can follow different schedules.
 - **MSME assessment.** Check Income-tax Act section 43B(h), MSMED Act sections 2, 15 and 16, and current Udyam eligibility and trader guidance. Verify supplier classification and acceptance against actual records, including objections or deemed acceptance. The full taxable value, purchase-year attribution and year-end risk projection are modelling inputs. The indicative interest uses a fixed bank rate across the delay and a taxable-value basis. Verify the applicable bank rate history, amount payable and rest convention before calculating an actual liability.
 
+## Historical rule coverage
+
+`gstRuleAt` selects the documented GST rate change, e-invoice reporting threshold and return filing limit. The rules page uses the entered bill or return date to show the applicable version. The CA impact list and owner messages assess the sample records as of today. For the filing limit, the assessment date selects the rule and the return due date starts the three-year clock. Confirming rate or e-invoice impact requires sales tax classifications or annual turnover. Confirming return impact beyond the recorded period requires filing history.
+
+| Caller | Date used and coverage |
+| --- | --- |
+| `gstDeadlines`, including registration calendars and cash forecasts | The filing period would determine which standard schedule applies. The baseline has no documented effective range or rule-specific source link. Period-specific extensions can still be supplied explicitly. |
+| `lateFee` and `LateFeeCalculator` | Due, filing and payment dates measure the delay. The repo names the cap notifications and the interest provisions. It lacks effective periods and earlier values, so the calculator uses the same baseline for every date. The pre-filing estimate receives elapsed days only. |
+| `financialYearEnd`, `msme43bh` and the MSME tracker | The invoice date assigns the purchase year. Acceptance and payment dates drive payment timing. These are financial-year and MSME/income-tax calculations with their own source references and no documented version history. The demo defaults are estimates. |
+| `prepareGstr1` | Uses the ₹1 lakh B2C Large threshold documented from August 2024 (Notification 12/2024-Central Tax) and the B2B/B2C HSN split documented from the April 2025 return period. Rule-specific links and the earlier threshold and HSN layout are missing, so historical returns still use the current layout and threshold. |
+| GST ledger and return totals | Tax comes from the recorded amounts or the rate supplied on the transaction. The versioned rate change identifies a schedule change and supplies no item-level rate table. |
+
+The undated baselines in `COMPLIANCE_RULES` use `source: null` for unsourced values and null bounds for unknown effective dates. The references above are starting points for documenting historical versions.
+
 ## Updating a rule
 
 1. Keep standard dates, slabs, rates and caps in [`lib/compliance/rules.ts`](../apps/ca-workbench-web/lib/compliance/rules.ts). Engine code interprets those constants. If a notification applies only to one period, keep the standard schedule and pass a scoped `extensions` list to `gstDeadlines`. Each entry takes `form`, `standardDate`, the new `date` and an optional `reference`. Supply only applicable overrides for a given taxpayer. If multiple entries match, the last one wins. Cross-month extensions appear in the new month.
