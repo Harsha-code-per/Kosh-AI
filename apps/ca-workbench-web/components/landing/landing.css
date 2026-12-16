@@ -71,8 +71,8 @@ body:has(.kw){background:#F4EEE1;color:#1D2421}
 .kw[lang=hi] .kw-statement p,.kw[lang=kn] .kw-statement p{line-height:1.3;letter-spacing:0}
 
 /* sections share one rhythm */
-.kw-rise,.kw-agents,.kw-flow,.kw-proof{padding:clamp(4.5rem,12vh,8rem) var(--gutter)}
-.kw-rise h2,.kw-agents h2,.kw-flow h2,.kw-proof h2{font-size:clamp(2.125rem,4.2vw,3.75rem);max-width:20ch}
+.kw-rise,.kw-agents,.kw-flow,.kw-proof,.kw-pricing{padding:clamp(4.5rem,12vh,8rem) var(--gutter)}
+.kw-rise h2,.kw-agents h2,.kw-flow h2,.kw-proof h2,.kw-pricing h2{font-size:clamp(2.125rem,4.2vw,3.75rem);max-width:20ch}
 .kw-sub{color:var(--muted);max-width:56ch;font-size:1.1875rem;margin:1rem 0 0}
 
 /* the accountant's queue */
@@ -151,3 +151,22 @@ body:has(.kw){background:#F4EEE1;color:#1D2421}
   .kw-foot-in{flex-direction:column;align-items:flex-start}
 }
 @media(prefers-reduced-motion:reduce){.kw *{animation:none!important;transition:none!important}}
+/* Pricing: four plans in a row (owner set apart as free), then a client-count calculator. */
+.kw-pricing{border-top:1px solid var(--line)}
+.kw-plans{list-style:none;margin:3rem 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.5rem}
+.kw-plan{border-top:2px solid var(--ink);padding-top:1.125rem}
+.kw-plan-owner{border-top-color:var(--accent)}
+.kw-plan h3{margin:0;font-size:1.125rem}
+.kw-plan-who{margin:0.25rem 0 0;color:var(--muted)}
+.kw-plan-price{font-family:var(--f-display),serif;font-size:clamp(2rem,4vw,2.75rem);font-weight:600;letter-spacing:-.03em;margin:0.875rem 0 0.5rem;line-height:1.1}
+.kw-plan-price small{font-family:var(--f-text,inherit);font-size:0.9375rem;font-weight:400;letter-spacing:0;color:var(--muted)}
+.kw-plan p:last-child{margin:0;font-size:0.9375rem;color:var(--muted)}
+.kw-plans-all{margin:2rem 0 0;max-width:70ch}
+.kw-calc{margin:2.5rem 0 0;padding:1.5rem;border:1px solid var(--line);border-radius:0.75rem;max-width:40rem}
+.kw-calc label{font-weight:650;display:block}
+.kw-calc-row{display:flex;gap:1rem;align-items:center;margin:0.75rem 0}
+.kw-calc-row input[type=range]{flex:1;min-height:2.75rem;accent-color:var(--accent)}
+.kw-calc-row input[type=number]{width:5.5rem;min-height:2.75rem;font-size:1.125rem;padding:0 0.5rem}
+.kw-calc p{margin:0;font-size:1.125rem;font-weight:600}
+@media (max-width:56.25em){.kw-plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:30em){.kw-plans{grid-template-columns:minmax(0,1fr)}}

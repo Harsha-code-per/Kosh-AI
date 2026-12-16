@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Pricing } from "./Pricing";
+import { PRICING_TEXT } from "../../lib/pricing";
 import Link from "next/link";
 import { clients } from "../../lib/mock";
 import { priorityScore } from "../../lib/priority";
@@ -94,6 +96,7 @@ export function Landing() {
     { href: "#flow", label: t.navFlow },
     { href: "#product", label: t.navProduct },
     { href: "#proof", label: t.navProof },
+    { href: "#pricing", label: PRICING_TEXT[lang].nav },
   ];
   const languages = (
     <div className="kw-lang" role="group" aria-label={t.languageLabel}>
@@ -214,6 +217,8 @@ export function Landing() {
             <p className="kw-note">{t.proofNote}</p>
           </div>
         </section>
+
+        <Pricing lang={lang} />
 
         <section className="kw-close" aria-labelledby="kw-close-title">
           <div className="kw-stamp" aria-hidden="true"><KMark /></div>
