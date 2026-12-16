@@ -10,7 +10,7 @@ from .graph import Graph
 
 def _inv(r: dict) -> recon.Inv:
     return recon.Inv(r["gstin"], r["inv_no"], d(r["taxable"]), d(r["tax"]), r.get("pos", ""),
-                     *(d(r[k]) if r.get(k) is not None else None for k in ("igst", "cgst", "sgst", "cess")), r.get("inv_type"))
+                     *(d(r[k]) if r.get(k) is not None else None for k in ("igst", "cgst", "sgst", "cess")), r.get("inv_type"), r.get("kind", "INV"), r.get("amends"))
 
 
 class ReconChaseAgent:
@@ -29,7 +29,7 @@ class ReconChaseAgent:
 
     def reconcile(self, s):
         s["recon"] = recon.reconcile([_inv(p) for p in s["purchases"]], [_inv(r) for r in s["b"]])
-        s["by_key"] = {(p["gstin"], p["inv_no"]): p for p in s["purchases"]}
+        s["by_key"] = {(p["gstin"], p["inv_no"], p.get("kind", "INV")): p for p in s["purchases"]}
 
     def rule37(self, s):
         for p in s["purchases"]:
@@ -40,10 +40,10 @@ class ReconChaseAgent:
     def chase(self, s):
         for row in s["recon"]["rows"]:
             status = row["status"]
-            if status not in ("MISSING_2B", "MISMATCH"):
+            if status not in ("MISSING_2B", "MISMATCH") or row["invoice"].kind == "C":      # a missing credit note is not credit at risk
                 continue
             inv = row["invoice"]
-            p = s["by_key"][(inv.gstin, inv.inv_no)]
+            p = s["by_key"][(inv.gstin, inv.inv_no, inv.kind)]
             inv_no = " ".join(inv.inv_no.split())[:64]
             period = " ".join(s["period"].split())[:6]
             issue = ("does not appear in our GSTR-2B" if status == "MISSING_2B"

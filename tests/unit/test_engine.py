@@ -319,6 +319,56 @@ def test_wrong_head_on_a_mistyped_invoice_number_is_a_mismatch_not_missing():
     assert out["rows"][0]["status"] == "MISMATCH" and out["unmatched_2b"] == []
 
 
+def test_credit_note_debit_note_and_amended_invoice_net_to_the_hand_calculated_credit():
+    purchases = [I(G1, "INV-1", 10000, 1800), I(G1, "INV-2", 5000, 900),
+                 recon.Inv(G1, "CN-1", D(1000), D(180), kind="C"), recon.Inv(G1, "DN-1", D(500), D(90), kind="D")]
+    two_b = [I(G1, "INV-1", 10000, 1800), I(G1, "INV-2", 4000, 720),                      # INV-2 first reported too low
+             recon.Inv(G1, "INV-2", D(5000), D(900), kind="INV", amends="INV-2"),          # then corrected
+             recon.Inv(G1, "CN-1", D(1000), D(180), kind="C"), recon.Inv(G1, "DN-1", D(500), D(90), kind="D")]
+    out = recon.reconcile(purchases, two_b)
+    assert [r["status"] for r in out["rows"]] == ["EXACT"] * 4 and out["unmatched_2b"] == []
+    # by hand: 1,800 + 900 (as amended) + 90 debit note - 180 credit note = 2,610
+    assert (out["eligible_itc"], out["deferred_itc"], out["credit_note_itc"]) == (D(2610), D(0), D(180))
+    assert [(a["record"].amends, a["replaced"]) for a in out["amendments"]] == [("INV-2", True)]
+
+
+def test_credit_note_is_deducted_as_2b_has_it_even_when_the_books_differ():
+    note = lambda tax, n="CN-1", kind="C": recon.Inv(G1, n, D(1000), D(tax), kind=kind)
+    invoice = I(G1, "INV-1", 10000, 1800)
+    unbooked = recon.reconcile([invoice], [invoice, note(180)])
+    assert unbooked["eligible_itc"] == D(1620) and unbooked["unmatched_2b"] == [note(180)]
+    differs = recon.reconcile([invoice, note(100)], [invoice, note(180)])
+    assert differs["rows"][1]["status"] == "MISMATCH" and differs["eligible_itc"] == D(1620)
+    not_filed = recon.reconcile([invoice, note(180)], [invoice])
+    assert not_filed["eligible_itc"] == D(1800) and not_filed["deferred_itc"] == D(0) and not_filed["chase"] == []
+    only_note = recon.reconcile([], [note(180)])
+    assert only_note["eligible_itc"] == D(-180)                                            # more to give back than to claim
+
+
+def test_unmatched_debit_note_waits_and_one_only_in_2b_is_not_claimed():
+    debit = recon.Inv(G1, "DN-1", D(1000), D(180), kind="D")
+    waiting = recon.reconcile([debit], [])
+    assert (waiting["eligible_itc"], waiting["deferred_itc"], waiting["chase"]) == (D(0), D(180), [debit])
+    assert recon.reconcile([], [debit])["eligible_itc"] == D(0)
+
+
+def test_a_note_never_matches_an_invoice_with_the_same_number():
+    out = recon.reconcile([I(G1, "77", 1000, 180)], [recon.Inv(G1, "77", D(1000), D(180), kind="C")])
+    assert out["rows"][0]["status"] == "MISSING_2B"
+
+
+def test_amendments_new_number_last_one_wins_and_earlier_month_original():
+    renumbered = recon.Inv(G1, "NEW-900", D(1000), D(180), amends="OLD-1")
+    out = recon.reconcile([I(G1, "OLD-1", 1000, 180)], [I(G1, "OLD-1", 1000, 100), renumbered])
+    assert out["rows"][0]["status"] == "FUZZY" and out["eligible_itc"] == D(180)
+    twice = [recon.Inv(G1, "A1", D(1000), D(t), amends="A1") for t in (90, 180)]
+    assert recon.reconcile([I(G1, "A1", 1000, 180)], twice)["rows"][0]["status"] == "EXACT"
+    earlier = recon.reconcile([], [renumbered])
+    assert earlier["amendments"] == [{"record": renumbered, "replaced": False}] and earlier["eligible_itc"] == D(0)
+    other_supplier = recon.reconcile([I(G2, "OLD-1", 1000, 180)], [I(G2, "OLD-1", 1000, 180), renumbered])
+    assert other_supplier["rows"][0]["status"] == "EXACT"                                  # only the same supplier's record is replaced
+
+
 @pytest.mark.parametrize("sent,hrs,verdict", [(0, None, "SEND"), (1, 49, "SEND"), (1, 47.9, "WAIT"), (2, 100, "SEND"),
                                               (3, 500, "ESCALATE_CA"), (9, None, "ESCALATE_CA")])
 def test_nudge_cap(sent, hrs, verdict):

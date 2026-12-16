@@ -157,6 +157,23 @@ def test_recon_accepts_limits_and_returns_all_unmatched_2b(client):
                                 "missing_2b": 0, "unmatched_2b": 5000}
 
 
+def test_recon_nets_notes_and_applies_amendments(client):
+    path = f"/api/v1/gst/{G1}/reconcile-2b"
+    row = lambda number, tax, **kw: {"gstin": G2, "inv_no": number, "taxable": "1000", "tax": tax, "pos": "33", **kw}
+    result = client.post(path, headers=hdr("CA"), json={"return_period": "102026",
+        "purchases": [row("A1", "180"), row("CN1", "18", kind="C"), row("CN9", "9", kind="C")],
+        "gstr2b": [row("A1", "100"), row("A2", "180", amends="A1"), row("CN1", "18", kind="C"), row("CN2", "36", kind="C")]}).json()
+    assert [(r["status"], r.get("kind"), r["reason"]) for r in result["rows"]] == [
+        ("FUZZY", None, "The supplier changed the invoice number, but GSTIN and amounts match. The supplier amended A1"),
+        ("EXACT", "C", "Matches GSTR-2B"),
+        ("MISSING_2B", "C", "The supplier has not reported this credit note yet, so it is not deducted")]
+    assert (result["eligible_itc"], result["credit_note_itc"], result["deferred_itc"]) == ("126.00", "54.00", "0.00")     # 180 - 18 - 36
+    assert result["amendments"] == [{"gstin": G2, "inv_no": "A2", "amends": "A1", "kind": "INV", "replaced": True}]
+    assert result["to_chase"] == [] and [r["kind"] for r in result["unmatched_2b"]] == ["C"]
+    assert result["counts"] == {"purchases": 3, "gstr2b": 4, "exact": 0, "fuzzy": 1, "mismatch": 0, "missing_2b": 0, "unmatched_2b": 0, "notes": 3}
+    assert client.post(path, headers=hdr("CA"), json={"return_period": "1", "purchases": [row("X", "1", kind="Z")], "gstr2b": []}).status_code == 422
+
+
 def test_recon_reports_a_wrong_tax_head(client):
     path = f"/api/v1/gst/{G1}/reconcile-2b"
     split = lambda igst, cgst, sgst: {"igst": igst, "cgst": cgst, "sgst": sgst}

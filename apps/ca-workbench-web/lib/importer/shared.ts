@@ -7,9 +7,14 @@ export const MAX_AMOUNT_PAISE = Math.floor(Number.MAX_SAFE_INTEGER / (2 * MAX_IN
 
 /** How the tax splits, in paise. Absent when the source gave only a total. */
 export type TaxHeads = { igst: number; cgst: number; sgst: number };
+export type NoteKind = "C" | "D";
 export type ImportInvoice = {
   gstin: string; name?: string; invNo: string; date?: string; row: string;
   taxablePaise: number; taxPaise: number; cessPaise?: number; pos: string; itcAvailable?: boolean; heads?: TaxHeads; invType?: string;
+  /** Absent for an invoice. C credit note, D debit note, as the supplier names them. */
+  kind?: NoteKind;
+  /** GSTR-2B amendment: the number of the record this one replaces. */
+  amends?: string;
 };
 export type Issue = { row: string; code: "gstin" | "invoice" | "amount" | "zeroTax" | "duplicate" | "date" | "outside" | "record" | "columns" };
 export type Parsed = {
@@ -19,7 +24,7 @@ export type Parsed = {
 
 export const clean = (value: unknown) => typeof value === "string" || typeof value === "number" ? String(value).trim() : "";
 export const gstinOf = (value: unknown) => clean(value).toUpperCase();
-export const invoiceKey = (gstin: string, invNo: string) => JSON.stringify([gstinOf(gstin), invNo]);
+export const invoiceKey = (gstin: string, invNo: string, kind?: string) => JSON.stringify([gstinOf(gstin), invNo, ...(kind && kind !== "INV" ? [kind] : [])]);
 export const validInvoiceNo = (value: string) => /[a-z0-9]/i.test(value);
 export const validPeriod = (value: string) => /^(0[1-9]|1[0-2])\d{4}$/.test(value);
 export const parsed = (): Parsed => ({ invoices: [], issues: [], skipped: 0 });

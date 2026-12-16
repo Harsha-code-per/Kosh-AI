@@ -47,8 +47,10 @@ export function fromImport(plan?: ImportPlan, matches?: readonly Match[]) {
   // Same rule as the GSTR-2B match: only exact and near matches are claimable (CGST Act s.16(2)(aa)).
   const matched = new Map((matches ?? []).filter(match => match.status === "EXACT" || match.status === "FUZZY")
     .map(match => [key(match.source), match.matched?.invoiceNumber ?? match.source.invNo]));
-  const unavailable = new Set((plan.sources.gstr2b ?? []).filter(record => record.itcAvailable === false).map(record => key(record)));
+  const unavailable = new Set((plan.sources.gstr2b ?? []).filter(record => !record.kind && record.itcAvailable === false).map(record => key(record)));
   for (const invoice of plan.sources.purchases) {
+    // ponytail: the tracker has no notes yet, so a credit or debit note is reported as skipped, never added as a purchase.
+    if (invoice.kind) { skipped++; continue; }
     const gstin = gstinOf(invoice.gstin);
     const supplierState = gstin.slice(0, 2);
     const placeOfSupply = invoice.pos.length === 2 && /^\d{2}$/.test(invoice.pos) ? invoice.pos : buyerGstin.slice(0, 2);

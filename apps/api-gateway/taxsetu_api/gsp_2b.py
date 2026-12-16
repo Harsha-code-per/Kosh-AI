@@ -24,14 +24,18 @@ def _amount(value) -> Decimal:
     return amount
 
 
-def _invoice(gstin, number, taxable, tax, pos="", heads=None, inv_type=None) -> recon.Inv:
+# section -> (record list, number, original number). Amended sections name the record they replace.
+SECTIONS = {"b2b": ("inv", "inum", None), "b2ba": ("inv", "inum", "oinum"), "cdnr": ("nt", "ntnum", None), "cdnra": ("nt", "ntnum", "ontnum")}
+
+
+def _invoice(gstin, number, taxable, tax, pos="", heads=None, inv_type=None, kind="INV", amends=None) -> recon.Inv:
     if not isinstance(gstin, str) or not GSTIN_SHAPE.fullmatch(gstin):
         raise GspError("invalid supplier GSTIN")
     if not isinstance(number, str) or len(number) > 64 or not recon.norm_inv(number):
         raise GspError("invalid invoice number")
     if not isinstance(pos, str) or pos and not re.fullmatch(r"[0-9]{2}", pos):
         raise GspError("invalid place of supply")
-    return recon.Inv(gstin, number, _amount(taxable), _amount(tax), pos, **(heads or {}), inv_type=inv_type)
+    return recon.Inv(gstin, number, _amount(taxable), _amount(tax), pos, **(heads or {}), inv_type=inv_type, kind=kind, amends=amends)
 
 
 def purchase_rows(rows: list) -> list[recon.Inv]:
@@ -50,22 +54,26 @@ def parse_document(reply: dict, buyer: str, period: str) -> list[recon.Inv]:
         document = reply["data"]["data"]["data"]
         if document["gstin"] != buyer or document["rtnprd"] != period:
             raise GspError("the statement belongs to a different GSTIN or period")
-        suppliers = document["docdata"]["b2b"]
-        if not isinstance(suppliers, list):
-            raise TypeError
         rows = []
-        for supplier in suppliers:
-            invoices = supplier["inv"]
+        entries = [(section, supplier) for section in SECTIONS
+                   for supplier in (document["docdata"][section] if section == "b2b" else document["docdata"].get(section) or [])]
+        for section, supplier in entries:
+            records, number, original = SECTIONS[section]
+            invoices = supplier[records]
             if not isinstance(invoices, list):
                 raise TypeError
             for invoice in invoices:
+                note = records == "nt"
+                if note and invoice["typ"] not in ("C", "D"):
+                    raise GspError("a note is neither a credit nor a debit note")
                 if len(rows) >= MAX_INVOICES:
-                    raise GspError("the statement exceeds 5000 B2B invoices")
+                    raise GspError("the statement exceeds 5000 records")
                 lines = invoice.get("items") or [invoice]  # the real response lists tax per line item and omits zero-tax keys
                 taxable = sum((_amount(line["txval"]) for line in lines), Decimal(0))
                 heads = {key: sum((_amount(line.get(key, 0)) for line in lines), Decimal(0)) for key in ("igst", "cgst", "sgst", "cess")}
                 tax = heads["igst"] + heads["cgst"] + heads["sgst"]
-                rows.append(_invoice(supplier["ctin"], invoice["inum"], taxable, tax, invoice.get("pos", ""), heads, invoice.get("typ")))
+                rows.append(_invoice(supplier["ctin"], invoice[number], taxable, tax, invoice.get("pos", ""), heads,
+                                     invoice.get("suptyp" if note else "typ"), invoice["typ"] if note else "INV", invoice[original] if original else None))
         return rows
     except (AttributeError, KeyError, TypeError):
         raise GspError("expected detailed docdata.b2b invoices in the provider response") from None

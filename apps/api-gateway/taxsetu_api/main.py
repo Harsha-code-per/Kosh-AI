@@ -9,6 +9,7 @@ from datetime import date, datetime
 from decimal import Decimal
 
 from pathlib import Path
+from typing import Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.exception_handlers import http_exception_handler, request_validation_exception_handler
@@ -47,7 +48,14 @@ HEAD_REASONS = {
 
 
 def _recon_row_reason(row: dict) -> str:
-    """The amount difference, if any, then the wrong tax head, if any."""
+    """The amount difference, if any, then the wrong tax head, then what the supplier amended."""
+    matched, reason = row["matched"], _recon_base_reason(row)
+    if row["invoice"].kind == "C" and matched is None:
+        return "The supplier has not reported this credit note yet, so it is not deducted"
+    return f"{reason}. The supplier amended {matched.amends}" if matched is not None and matched.amends else reason
+
+
+def _recon_base_reason(row: dict) -> str:
     invoice, matched, issue = row["invoice"], row["matched"], row["head_issue"]
     if issue is None:
         return _recon_reason(row["status"], invoice, matched)
@@ -57,7 +65,7 @@ def _recon_row_reason(row: dict) -> str:
 
 
 def _known(invoice: recon.Inv) -> dict:
-    return {key: value for key, value in asdict(invoice).items() if value is not None}
+    return {key: value for key, value in asdict(invoice).items() if value is not None and (key, value) != ("kind", "INV")}
 
 
 def _recon_reason(status: str, invoice: recon.Inv, matched: recon.Inv | None) -> str:
@@ -66,6 +74,8 @@ def _recon_reason(status: str, invoice: recon.Inv, matched: recon.Inv | None) ->
     if status == "EXACT":
         return "Matches GSTR-2B"
     if status == "FUZZY":
+        if matched.amends and recon.norm_inv(matched.amends) == recon.norm_inv(invoice.inv_no):
+            return "The supplier changed the invoice number, but GSTIN and amounts match"
         distance = recon.levenshtein(recon.norm_inv(invoice.inv_no), recon.norm_inv(matched.inv_no))
         return f"Invoice number differs slightly ({distance} character{'' if distance == 1 else 's'}) but GSTIN and amounts match"
 
@@ -239,6 +249,8 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
         sgst: Decimal | None = Field(default=None, ge=0, **MONEY)
         cess: Decimal | None = Field(default=None, ge=0, **MONEY)
         inv_type: str | None = Field(default=None, max_length=10)
+        kind: Literal["INV", "C", "D"] = "INV"
+        amends: str | None = Field(default=None, min_length=1, max_length=64)
 
         @field_validator("taxable", "tax", "igst", "cgst", "sgst", "cess")
         @classmethod
@@ -267,15 +279,20 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
         for row in out["rows"]:
             invoice, status, matched = row["invoice"], row["status"], row["matched"]
             rows.append({"inv_no": invoice.inv_no, "gstin": invoice.gstin, "status": status,
+                         **({"kind": invoice.kind} if invoice.kind != "INV" else {}),
                          "matched": {k: v for k, v in _known(matched).items() if k != "gstin"} if matched is not None else None,
                          "reason": _recon_row_reason(row)})
         unmatched_2b = [_known(invoice) for invoice in out["unmatched_2b"]]
-        statuses = Counter(row["status"] for row in rows)
+        statuses = Counter(row["status"] for row in rows if "kind" not in row)      # invoices; notes are counted on their own
         counts = {"purchases": len(body.purchases), "gstr2b": len(body.gstr2b), "exact": statuses["EXACT"],
                   "fuzzy": statuses["FUZZY"], "mismatch": statuses["MISMATCH"], "missing_2b": statuses["MISSING_2B"],
-                  "unmatched_2b": len(unmatched_2b)}
+                  "unmatched_2b": sum("kind" not in record for record in unmatched_2b)}
+        if notes := sum("kind" in record for record in [*rows, *unmatched_2b]):
+            counts["notes"] = notes
         gate.audit.append(c["tenant_id"], c["role"], "RECON_COMPLETED", period=body.return_period, counts=counts)
-        return {"rows": rows, "eligible_itc": out["eligible_itc"], "deferred_itc": out["deferred_itc"],
+        return {"rows": rows, "eligible_itc": out["eligible_itc"], "deferred_itc": out["deferred_itc"], "credit_note_itc": out["credit_note_itc"],
+                "amendments": [{"gstin": a["record"].gstin, "inv_no": a["record"].inv_no, "amends": a["record"].amends,
+                                "kind": a["record"].kind, "replaced": a["replaced"]} for a in out["amendments"]],
                 "to_chase": [i.inv_no for i in out["chase"]], "unmatched_2b": unmatched_2b, "counts": counts}
 
     # ---- e-Way Bill: generate (staged, 1-tap) or defend MOV-07 -------------------------------------------------

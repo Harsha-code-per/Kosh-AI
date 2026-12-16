@@ -9,6 +9,7 @@ import type { AssistantFacts } from "../../lib/assistantFacts";
 import { IMPORT_TEXT } from "../../lib/importText";
 import { downloadCsv } from "../../lib/importer/exportCsv";
 import type { TaxHeads } from "../../lib/importer/shared";
+import type { NoteRow } from "../../lib/importer/results";
 import { useImportRun } from "../../lib/importer/sessionRun";
 import type { InvoiceStatus } from "../../lib/mock";
 import { decimalPaise, formatMoney } from "../../lib/money";
@@ -42,6 +43,7 @@ export function ReconResults() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [limit, setLimit] = useState(pageSize);
+  const [noteLimit, setNoteLimit] = useState(pageSize);
   const [extraLimit, setExtraLimit] = useState(pageSize);
   const [copyState, setCopyState] = useState<{ gstin: string; copied: boolean; draft: string }>();
   const facts = useMemo<AssistantFacts | null>(() => {
@@ -73,7 +75,7 @@ export function ReconResults() {
       <Link className="button-link" href="/import?sample=1">{t.sample}</Link></div>
   </section>;
   if (result) {
-    const { rows, chase, counts, eligiblePaise, deferredPaise, extra, extraCount } = result;
+    const { rows, chase, counts, eligiblePaise, deferredPaise, extra, extraCount, notes, creditNotePaise } = result;
     const query = search.trim().toLowerCase();
     const visible = rows.filter(row => (!status || row.status === status) &&
       [row.name, row.source.gstin, row.source.invNo, row.matched?.invoiceNumber].some(value => value?.toLowerCase().includes(query)));
@@ -82,6 +84,8 @@ export function ReconResults() {
       `${t.gstr2b} · ${t.invoice}`, `${t.gstr2b} · ${t.taxable}`, t.portalTax, `${t.gstr2b} · ${t.pos}`, t.reason,
       ...["IGST", "CGST", "SGST"], ...["IGST", "CGST", "SGST"].map(head => `${t.gstr2b} · ${head}`)];
     const headCells = (heads?: TaxHeads) => [decimal(heads?.igst), decimal(heads?.cgst), decimal(heads?.sgst)];
+    const noteReason = (note: NoteRow) => note.note === "onlyIn2b" ? (note.kind === "C" ? t.creditOnly2b : t.debitOnly2b)
+      : note.note ? `${(note.note === "replaced" ? t.amendReplaced : t.amendEarlier).replace("{number}", note.amends ?? "")}` : note.reason ?? "—";
     const exportRows = (items: typeof rows) => items.map(({ name, source, status, matched, matchedPos, matchedHeads, reason }) =>
       [v[status], name, source.gstin, source.invNo, source.date, decimal(source.taxablePaise), decimal(source.taxPaise),
         source.pos, matched?.invoiceNumber, decimal(matched?.taxablePaise), decimal(matched?.taxPaise), matchedPos, reason, ...headCells(source.heads), ...headCells(matchedHeads)]);
@@ -93,6 +97,7 @@ export function ReconResults() {
         {[[t.matched, counts.EXACT + counts.FUZZY], [t.differences, counts.MISMATCH], [t.missing, counts.MISSING_2B],
           [t.only2b, extraCount ?? "—"], [t.eligible, formatMoney(eligiblePaise)], [t.deferred, formatMoney(deferredPaise)]].map(([label, value], index) =>
           <div className={`tile tile-${index}`} key={label}><span>{label}</span><strong className={index >= 4 ? "amount" : undefined}>{value}</strong>
+            {index === 4 && creditNotePaise > 0 && <small>{t.afterCreditNotes} {formatMoney(-creditNotePaise)}</small>}
             {index === 0 && <small>{v.EXACT} {counts.EXACT} · {v.FUZZY} {counts.FUZZY}</small>}</div>)}
       </section>
       <div className="charts-grid">
@@ -124,6 +129,22 @@ export function ReconResults() {
         </InvoiceTable> : <p className="empty" role="status">{t.none}</p>}
         {visible.length > limit && <div className="table-more"><button type="button" onClick={() => setLimit(limit + pageSize)}>{t.more} ({Math.min(pageSize, visible.length - limit)})</button></div>}
       </section>
+      {notes.length > 0 && <section className={`panel ${styles.body}`} aria-labelledby="recon-notes">
+        <h2 id="recon-notes">{t.notesTitle}</h2>
+        <p className="muted">{t.notesHelp}</p>
+        <div className={styles.actions}><button type="button" onClick={() => downloadCsv("gstr-2b-notes.csv", [
+          [t.noteType, t.name, t.supplierGstin, t.noteNumber, t.yourTax, t.portalTax, t.noteEffect, t.reason],
+          ...notes.map(note => [t[`note_${note.kind}`], note.name, note.gstin, note.number, decimal(note.bookedPaise), decimal(note.portalPaise), decimal(note.effectPaise), noteReason(note)])])}>{t.downloadNotes}</button></div>
+        <InvoiceTable title={t.notesTitle} headings={[t.noteType, t.name, t.noteNumber, t.yourTax, t.portalTax, t.noteEffect, t.reason]}>
+          {notes.slice(0, noteLimit).map((note, index) => <tr key={index}>
+            <td>{t[`note_${note.kind}`]}</td><th scope="row">{note.name}<small className="mono">{note.gstin}</small></th>
+            <td>{note.number}</td><td>{note.bookedPaise === undefined ? "—" : formatMoney(note.bookedPaise)}</td>
+            <td>{note.portalPaise === undefined ? "—" : formatMoney(note.portalPaise)}</td>
+            <td>{note.effectPaise === undefined ? "—" : formatMoney(note.effectPaise)}</td><td>{noteReason(note)}</td>
+          </tr>)}
+        </InvoiceTable>
+        {notes.length > noteLimit && <div className="table-more"><button type="button" onClick={() => setNoteLimit(noteLimit + pageSize)}>{t.more} ({Math.min(pageSize, notes.length - noteLimit)})</button></div>}
+      </section>}
       <section className={`panel ${styles.body}`} aria-labelledby="recon-chase">
         <h2 id="recon-chase">{t.chase}</h2>
         {chase.length ? <>

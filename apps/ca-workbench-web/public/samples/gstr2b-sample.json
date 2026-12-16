@@ -439,9 +439,16 @@
           "ctin": "27ZZZZZ9101Z1Z6",
           "nt": [
             {
-              "ntn": "SYN-CN-1",
-              "ntt": "C",
-              "dt": "25-11-2026"
+              "ntnum": "SYN-CN-1",
+              "typ": "C",
+              "suptyp": "R",
+              "dt": "25-11-2026",
+              "txval": "200.00",
+              "cgst": "18.00",
+              "sgst": "18.00",
+              "pos": "27",
+              "rev": "N",
+              "itcavl": "Y"
             }
           ]
         }

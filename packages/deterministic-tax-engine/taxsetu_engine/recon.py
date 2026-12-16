@@ -1,5 +1,6 @@
 """4-way GSTR-2B vs Purchase Register reconciliation (FR-007). Exact / Fuzzy / Mismatch / Missing-in-2B."""
 import re
+from collections import Counter
 from dataclasses import dataclass
 from decimal import Decimal
 
@@ -19,6 +20,8 @@ class Inv:
     sgst: Decimal | None = None
     cess: Decimal | None = None
     inv_type: str | None = None  # GSTR-2B "typ": R regular, SEWP/SEWOP SEZ, DE deemed export, CBW bonded warehouse
+    kind: str = "INV"           # INV invoice, C credit note, D debit note, named from the supplier's side as GSTR-2B does
+    amends: str | None = None   # GSTR-2B B2BA/CDNRA: the number of the record this one replaces
 
 
 def levenshtein(a: str, b: str) -> int:
@@ -62,25 +65,42 @@ def head_issue(purchase: Inv, two_b: Inv) -> str | None:
     return None
 
 
+def _key(gstin: str, number: str, kind: str) -> tuple:
+    return gstin, kind == "INV", norm_inv(number)
+
+
+def apply_amendments(gstr2b: list) -> tuple:
+    """An amendment takes the place of the record it amends. Returns (records to match, what each amendment did).
+
+    replaced=False means the original is not in this 2B, so it was reported in an earlier month."""
+    latest = {_key(g.gstin, g.amends, g.kind): g for g in gstr2b if g.amends}      # amended twice: the last one stands
+    originals = Counter(_key(g.gstin, g.inv_no, g.kind) for g in gstr2b if not g.amends)
+    kept = [g for g in gstr2b if not g.amends and _key(g.gstin, g.inv_no, g.kind) not in latest]
+    return kept + list(latest.values()), [{"record": g, "replaced": originals[key] > 0} for key, g in latest.items()]
+
+
 def reconcile(purchases: list, gstr2b: list, max_edit: int = 2) -> dict:
-    """Each purchase is matched to at most one 2B record. Returns per-invoice status + ITC totals."""
-    left = list(gstr2b)
+    """Each purchase is matched to at most one 2B record of the same kind. Returns per-record status + ITC totals.
+
+    Debit notes add credit the way invoices do. Every credit note in 2B reduces eligible credit, booked or not, because the
+    portal reduces it too; one that is only in the register is reported but not deducted until the supplier files it."""
+    left, amendments = apply_amendments(gstr2b)
     rows = []
     for p in purchases:
         pn, status, hit = norm_inv(p.inv_no), "MISSING_2B", None
-        same_party = [g for g in left if g.gstin == p.gstin]
+        same_party = [g for g in left if g.gstin == p.gstin and g.kind == p.kind]
         for g in same_party:                       # tier 1: exact
             if norm_inv(g.inv_no) == pn and _same_amounts(p, g):
                 status, hit = "EXACT", g
                 break
         if hit is None:
             for g in same_party:                   # tier 3: right invoice, wrong tax/POS
-                if norm_inv(g.inv_no) == pn:
+                if norm_inv(g.inv_no) == pn or (g.amends and norm_inv(g.amends) == pn and not _same_amounts(p, g)):
                     status, hit = "MISMATCH", g
                     break
         if hit is None:
             for g in same_party:                   # tier 2: typo'd number with identical GSTIN + amounts
-                if levenshtein(norm_inv(g.inv_no), pn) <= max_edit and _same_amounts(p, g):
+                if _same_amounts(p, g) and (levenshtein(norm_inv(g.inv_no), pn) <= max_edit or (g.amends and norm_inv(g.amends) == pn)):
                     status, hit = "FUZZY", g
                     break
         issue = None
@@ -89,10 +109,13 @@ def reconcile(purchases: list, gstr2b: list, max_edit: int = 2) -> dict:
             if issue := head_issue(p, hit):        # credit under the wrong head is not claimable as it stands
                 status = "MISMATCH"
         rows.append({"invoice": p, "status": status, "matched": hit, "head_issue": issue})
-    eligible = sum((r["invoice"].tax for r in rows if r["status"] in ("EXACT", "FUZZY")), D(0))
-    deferred = sum((r["invoice"].tax for r in rows if r["status"] in ("MISSING_2B", "MISMATCH")), D(0))
-    return {"rows": rows, "eligible_itc": r2(eligible), "deferred_itc": r2(deferred), "unmatched_2b": left,
-            "chase": [r["invoice"] for r in rows if r["status"] in ("MISSING_2B", "MISMATCH")]}
+    credits = [r for r in rows if r["invoice"].kind != "C"]
+    waiting = [r["invoice"] for r in credits if r["status"] in ("MISSING_2B", "MISMATCH")]
+    reversed_itc = sum((r["matched"].tax for r in rows if r["invoice"].kind == "C" and r["matched"]), D(0)) + sum(
+        (g.tax for g in left if g.kind == "C"), D(0))
+    eligible = sum((r["invoice"].tax for r in credits if r["status"] in ("EXACT", "FUZZY")), D(0)) - reversed_itc
+    return {"rows": rows, "eligible_itc": r2(eligible), "deferred_itc": r2(sum((i.tax for i in waiting), D(0))),
+            "credit_note_itc": r2(reversed_itc), "unmatched_2b": left, "amendments": amendments, "chase": waiting}
 
 
 def can_nudge(nudges_sent: int, hours_since_last: float | None, max_nudges: int = 3, cooldown_h: int = 48) -> str:

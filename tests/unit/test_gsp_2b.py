@@ -42,7 +42,10 @@ def test_rejects_wrong_taxpayer_or_period_and_summary_only_response():
 def test_parses_a_real_sandbox_response_with_line_items_and_non_checksum_test_gstins():
     # Captured from the Sandbox.co.in test environment (Dec 2023); amounts live in items[], and its test GSTINs fail the real checksum.
     invoices = gsp_2b.parse_document(load("sandbox_2b_real_dec2023.json"), "29AAACQ3770E000", "122023")
-    assert len(invoices) == 24
+    assert len([i for i in invoices if i.kind == "INV" and not i.amends]) == 24
+    notes = [i for i in invoices if i.kind == "C"]
+    assert sum(n.igst for n in notes) == Decimal("82786.26")      # the portal's own itcsumm total for credit notes
+    assert [(i.inv_no, i.amends) for i in invoices if i.amends] == [("RN1/FAMA-16557", "RN1/FAMA-16557")]
     assert (invoices[0].taxable, invoices[0].tax) == (Decimal("1950"), Decimal("351"))
     first = invoices[0]
     assert (first.igst, first.cgst, first.sgst, first.inv_type) == (0, Decimal("175.5"), Decimal("175.5"), "R")

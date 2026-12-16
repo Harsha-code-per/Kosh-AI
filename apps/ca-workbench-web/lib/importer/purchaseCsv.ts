@@ -1,5 +1,6 @@
+import { decimalPaise } from "../money.ts";
 import { parseNoticeDate, validGstin } from "../notices/extract.ts";
-import { amountPaise, gstinOf, invoiceKey, MAX_INVOICES, parsed, placeOfSupply, sumTax, validInvoiceNo, validPeriod, type Parsed } from "./shared.ts";
+import { amountPaise, gstinOf, invoiceKey, MAX_INVOICES, parsed, placeOfSupply, sumTax, validInvoiceNo, validPeriod, type NoteKind, type Parsed } from "./shared.ts";
 
 const aliases = {
   supplierGstin: ["gstin", "gstinuin", "partygstin", "suppliergstin", "gstno", "gstnumber"],
@@ -12,6 +13,7 @@ const aliases = {
   igst: ["igst", "igstamount", "integratedtax"],
   totalTax: ["totaltax", "tax", "taxamount", "gstamount", "totalgst", "totalgstamount"],
   pos: ["pos", "placeofsupply", "placeofsupplycode", "statecode"],
+  noteType: ["vouchertype", "vchtype", "documenttype", "doctype", "notetype", "invoicetype"],
 };
 export type MappingKey = keyof typeof aliases;
 export type Mapping = Partial<Record<MappingKey, number>>;
@@ -19,6 +21,15 @@ export const mappingKeys = Object.keys(aliases) as MappingKey[];
 export type PurchaseCsv = Parsed & {
   needsMapping?: { headers: string[]; suggested: Mapping; applyMapping: (mapping: Mapping) => Parsed };
 };
+
+/** Tally names a voucher from the buyer's side: goods returned to a supplier are the buyer's debit note and the supplier's credit note. */
+function noteKind(value: string, header: string): NoteKind | undefined {
+  const kind = /^(c|cn|cdn|crn|credit note\b.*)$/i.test(value) ? "C" : /^(d|dn|dbn|debit note\b.*)$/i.test(value) ? "D" : undefined;
+  return kind && /^(voucher|vch)/i.test(header.trim()) ? (kind === "C" ? "D" : "C") : kind;
+}
+
+/** A negative row is a return, so it reads as a credit note with positive amounts. */
+const unsigned = (paise: number | undefined, negative: boolean) => paise === undefined ? undefined : negative ? (paise > 0 ? undefined : Math.abs(paise)) : paise;
 
 function* records(text: string, delimiter: string) {
   let cells: string[] = [], cell = "", line = 1, start = 1, quoted = false, closed = false;
@@ -108,14 +119,18 @@ export function parsePurchaseCsv(text: string, period?: string): PurchaseCsv {
         if (++count > MAX_INVOICES) return { ...out, error: "rowLimit" };
         if (cells.length !== headers.length) { out.issues.push({ row, code: "columns" }); out.skipped++; continue; }
         const invNo = value("invoice");
-        const taxablePaise = amountPaise(value("taxable"));
-        const taxPaise = mapping.totalTax !== undefined ? amountPaise(value("totalTax")) : sumTax([value("cgst"), value("sgst"), value("igst")]);
-        const [igst, cgst, sgst] = [sumTax([value("igst")]), sumTax([value("cgst")]), sumTax([value("sgst")])];
+        const signed = amountPaise(value("taxable")), negative = signed !== undefined && signed < 0;
+        const taxablePaise = unsigned(signed, negative);
+        const part = (key: "igst" | "cgst" | "sgst") => value(key) ? unsigned(amountPaise(value(key)), negative) : 0;
+        const [igst, cgst, sgst] = [part("igst"), part("cgst"), part("sgst")];
+        const split = igst !== undefined && cgst !== undefined && sgst !== undefined ? sumTax([igst, cgst, sgst].map(decimalPaise)) : undefined;
+        const taxPaise = mapping.totalTax !== undefined ? unsigned(amountPaise(value("totalTax")), negative) : split;
+        const kind = noteKind(value("noteType"), headers[mapping.noteType ?? -1] ?? "") ?? (negative ? "C" : undefined);
         // A split that does not add up to the stated total is not trusted; the total still is.
-        const heads = igst !== undefined && cgst !== undefined && sgst !== undefined && igst + cgst + sgst === taxPaise ? { igst, cgst, sgst } : undefined;
+        const heads = split !== undefined && split === taxPaise ? { igst: igst!, cgst: cgst!, sgst: sgst! } : undefined;
         const validSupplier = validGstin(gstin);
         const validNumber = validInvoiceNo(invNo);
-        const key = invoiceKey(gstin, invNo);
+        const key = invoiceKey(gstin, invNo, kind);
         if (!validSupplier) out.issues.push({ row, code: "gstin" });
         if (!validNumber) out.issues.push({ row, code: "invoice" });
         if (taxablePaise === undefined || taxablePaise <= 0 || taxPaise === undefined || taxPaise < 0) {
@@ -128,7 +143,7 @@ export function parsePurchaseCsv(text: string, period?: string): PurchaseCsv {
         const date = parseNoticeDate(value("date"));
         if (value("date") && !date) out.issues.push({ row, code: "date" });
         if (outsidePeriod(date, period)) out.issues.push({ row, code: "outside" });
-        out.invoices.push({ gstin, invNo, date, row, taxablePaise, taxPaise, heads, pos: placeOfSupply(value("pos")), name: value("name") || undefined });
+        out.invoices.push({ gstin, invNo, date, row, taxablePaise, taxPaise, heads, ...(kind && { kind }), pos: placeOfSupply(value("pos")), name: value("name") || undefined });
       }
     } catch (error) {
       out.issues.push({ row: (error as Error).message, code: "record" });

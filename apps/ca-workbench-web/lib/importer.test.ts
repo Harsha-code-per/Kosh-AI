@@ -39,7 +39,8 @@ test("GSTR-2B sums direct and nested items, prefers invoice totals and counts un
       { inum: "I-2", txval: "50.01", igst: "1.25", items: [{ txval: "3.50", igst: "7", cess: "3" }] },
     ] }], cdnr: [{ nt: [{}, {}] }], b2ba: [{ inv: [{}] }], impg: [{}], isd: [] } },
   }));
-  assert.deepEqual(result.ignored, { cdnr: 2, b2ba: 1, impg: 1 });
+  assert.deepEqual(result.ignored, { impg: 1 });
+  assert.deepEqual(result.issues.map(issue => [issue.row, issue.code]), [["b2ba[1].inv[1]", "record"], ["cdnr[1].nt[1]", "record"], ["cdnr[1].nt[2]", "record"]]);
   assert.deepEqual(result.invoices.map(i => [i.taxablePaise, i.taxPaise, i.cessPaise]), [[30, 5, 1], [5001, 125, 300]]);
 });
 
@@ -142,8 +143,8 @@ test("sample plan contains only Decimal invoice fields and reports exclusions an
   assert.ok([...purchases.invoices, ...gstr.invoices].every(i => validGstin(i.gstin)));
   assert.equal(plan.body.return_period, "112026");
   assert.deepEqual(plan.body.purchases[0], { gstin, inv_no: "SYN-001", taxable: "1100.00", tax: "198.00", pos: "27" });
-  assert.deepEqual(plan.quality.counts, { purchases: 40, gstr2b: 39 });
-  assert.deepEqual(plan.quality.ignored, { cdnr: 1 });
+  assert.deepEqual(plan.quality.counts, { purchases: 40, gstr2b: 40 });
+  assert.deepEqual(plan.quality.ignored, {});
   assert.deepEqual(plan.quality.warnings, { itcUnavailable: 1, outsidePeriod: 0 });
   assert.equal(buildReconPlan(gstr, purchases, "112026", { buyerGstin: gstin }).error, "buyerMismatch");
   assert.equal(buildReconPlan(gstr, purchases, "2026-11").error, "invalidPeriod");
@@ -187,6 +188,49 @@ test("fixed sample response maps by supplier and invoice, with engine counts, ch
   assert.equal(old.rows.at(-1)?.matched, undefined);
   assert.deepEqual(old.counts, result.counts);
   assert.throws(() => mapReconResponse({ ...response, rows: response.rows.slice(1) }, plan), /Invalid reconciliation response/);
+});
+
+test("GSTR-2B notes and amendments are read with their kind and original number", () => {
+  const note = { dt: "02-11-2026", txval: 100, cgst: 9, sgst: 9, pos: "27", suptyp: "R" };
+  const result = parseGstr2b(JSON.stringify({ data: { docdata: { b2b: [],
+    b2ba: [{ ctin: gstin, inv: [{ ...basic, inum: "I-1A", oinum: "I-1" }, { ...basic, oinum: "I-2", txval: 0, igst: 0 }, { ...basic }] }],
+    cdnr: [{ ctin: gstin, nt: [{ ...note, ntnum: "C-1", typ: "C" }, { ...note, ntnum: "D-1", typ: "D" }, { ...note, ntnum: "X", typ: "R" }] }],
+    cdnra: [{ ctin: gstin, nt: [{ ...note, ntnum: "C-9", typ: "C", ontnum: "C-8" }] }] } } }));
+  assert.equal(result.error, undefined);
+  assert.deepEqual(result.invoices.map(i => [i.invNo, i.kind, i.amends, i.taxablePaise]), [["I-1A", undefined, "I-1", 123456], ["S-01", undefined, "I-2", 0],
+    ["C-1", "C", undefined, 10000], ["D-1", "D", undefined, 10000], ["C-9", "C", "C-8", 10000]]);
+  assert.deepEqual(result.issues.map(issue => issue.row), ["b2ba[1].inv[3]", "cdnr[1].nt[3]"]);
+});
+
+test("register notes are named from the supplier's side, and a negative row is a credit note", () => {
+  const read = (header: string, ...rows: string[]) => parsePurchaseCsv([`GSTIN,Invoice No,Taxable Value,CGST,SGST,${header}`, ...rows.map(row => `${gstin},${row}`)].join("\n"));
+  const kinds = (csv: ReturnType<typeof read>) => csv.invoices.map(i => [i.invNo, i.kind, i.taxablePaise, i.taxPaise]);
+  assert.deepEqual(kinds(read("Note Type", "A,100,9,9,", "B,100,9,9,Credit Note", "C,100,9,9,D")), [["A", undefined, 10000, 1800], ["B", "C", 10000, 1800], ["C", "D", 10000, 1800]]);
+  // Tally: the buyer's debit note voucher is a purchase return, which the supplier reports as a credit note
+  assert.deepEqual(kinds(read("Voucher Type", "A,100,9,9,Purchase", "B,100,9,9,Debit Note", "C,-100,-9,-9,Debit Note")), [["A", undefined, 10000, 1800], ["B", "C", 10000, 1800], ["C", "C", 10000, 1800]]);
+  const negative = read("Place of supply", "A,-100,-9,-9,27", "A,100,9,9,27", "B,-100,9,9,27");
+  assert.deepEqual(kinds(negative), [["A", "C", 10000, 1800], ["A", undefined, 10000, 1800]]);      // same number, different kind: not a duplicate
+  assert.deepEqual(negative.issues.map(issue => [issue.row, issue.code]), [["4", "amount"]]);        // signs disagree
+});
+
+test("notes leave the invoice counts alone and explain their effect on credit", () => {
+  const two = parseGstr2b(JSON.stringify({ b2b: [{ ctin: gstin, trdnm: "Sample Supplier", inv: [basic] }],
+    b2ba: [{ ctin: gstin, inv: [{ ...basic, inum: "S-02", oinum: "OLD" }] }],
+    cdnr: [{ ctin: gstin, nt: [{ ntnum: "S-01", typ: "C", txval: 100, igst: 18 }, { ntnum: "CN-2", typ: "C", txval: 50, igst: 9 }] }] }));
+  const books = parsePurchaseCsv(`GSTIN,Invoice No,Taxable Value,IGST,Note Type\n${gstin},S-01,1234.56,102.08,\n${gstin},S-01,100,18,C\n${gstin},D-1,10,1.80,D`);
+  const plan = buildReconPlan(two, books, "112026", { buyerGstin: gstr.buyerGstin });
+  assert.deepEqual(plan.body.purchases.map(item => item.kind), [undefined, "C", "D"]);
+  assert.equal(plan.body.gstr2b[1].amends, "OLD");
+  const item = (i: number) => plan.body.gstr2b[i];
+  const result = mapReconResponse({ rows: [{ gstin, inv_no: "S-01", status: "EXACT", matched: item(0) },
+    { gstin, inv_no: "S-01", kind: "C", status: "EXACT", matched: item(2) }, { gstin, inv_no: "D-1", kind: "D", status: "MISSING_2B" }],
+    eligible_itc: "-7.00", deferred_itc: "1.80", credit_note_itc: "27.00", unmatched_2b: [item(1), item(3)],
+    amendments: [{ gstin, inv_no: "S-02", amends: "OLD", kind: "INV", replaced: false }] }, plan);
+  assert.deepEqual(result.counts, { EXACT: 1, FUZZY: 0, MISMATCH: 0, MISSING_2B: 0 });
+  assert.deepEqual([result.eligiblePaise, result.creditNotePaise, result.extra?.length], [-700, 2700, 1]);
+  assert.deepEqual(result.notes.map(note => [note.kind, note.number, note.effectPaise, note.note]),
+    [["C", "S-01", -1800, undefined], ["D", "D-1", 0, undefined], ["C", "CN-2", -900, "onlyIn2b"], ["AMEND", "S-02", undefined, "earlier"]]);
+  assert.deepEqual(result.chase.map(row => row.source.invNo), ["D-1"]);
 });
 
 test("tax heads travel from both files to the request and back, and stay out when only a total is known", () => {

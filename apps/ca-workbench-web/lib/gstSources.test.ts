@@ -46,6 +46,12 @@ test("imports skip invalid supplier or supply states and negative amounts", () =
   assert.equal(skipped, 5);
 });
 
+test("imported credit and debit notes are skipped, not counted as purchases", () => {
+  const { rows, skipped } = imports(invoice, { ...invoice, kind: "C" }, { ...invoice, kind: "D" });
+  assert.equal(rows.length, 1);
+  assert.equal(skipped, 2);
+});
+
 test("Books take taxable amounts from the GST posting side and ignore set-off, cash payments and refunds", () => {
   const setOff = item("Set off input tax credit against output GST", [
     { ledger: "Output GST", side: "Dr", amount: "18.01" }, { ledger: "Input GST", side: "Cr", amount: "18.01" },
