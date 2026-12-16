@@ -5,7 +5,7 @@ import re
 import uuid
 from collections import Counter
 from dataclasses import asdict, fields
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 
 from pathlib import Path
@@ -321,9 +321,9 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
 
     # ---- e-Way Bill: generate (staged, 1-tap) or defend MOV-07 -------------------------------------------------
     class EwbIn(BaseModel):
-        mode: str = Field(pattern="^(GENERATE_EWB|DEFEND_MOV07)$")
-        gstin: str
-        vehicle_no: str
+        mode: str = Field(pattern="^(CHECK_EWB|GENERATE_EWB|DEFEND_MOV07)$")
+        gstin: str = ""
+        vehicle_no: str = ""
         consignment_value: Rupees = Decimal(0)
         distance_km: Annotated[Decimal, Field(ge=0, le=10_000, decimal_places=4), plain] = Decimal(0)
         interstate: bool = True
@@ -335,18 +335,21 @@ def create_app(secret: bytes | None = None, wa_secret: bytes | None = None, gsp=
 
     @app.post("/api/v1/ewb/generate-or-defend")
     def ewb_route(b: EwbIn, c: dict = Depends(need("OWNER", "CA", "CLERK"))):
+        if b.mode == "CHECK_EWB":
+            return {"required": ewb.ewb_required(b.consignment_value, b.interstate)}
         if b.mode == "GENERATE_EWB":
             if not gst.is_valid_gstin(b.gstin):
                 raise HTTPException(422, "invalid GSTIN checksum")
             if not ewb.ewb_required(b.consignment_value, b.interstate):
                 return {"required": False}
-            valid = ewb.ewb_valid_until(datetime.now(), b.distance_km)
+            valid = ewb.ewb_valid_until(datetime.now(timezone(timedelta(hours=5, minutes=30))), b.distance_km)
             d = gate.agent_tools.stage(c["tenant_id"], "EWB", {"gstin": b.gstin, "vehicle_no": b.vehicle_no,
                                                               "distance_km": str(b.distance_km), "valid_until": valid.isoformat()})
             return {"required": True, "valid_until": valid.isoformat(), "alert_at": ewb.expiry_alert_time(valid).isoformat(), **d}
         v = ewb.classify_mov07(b.defect, b.valid_invoice_on_file, b.tax_payable,
                                declared=b.declared_vehicle, actual=b.actual_vehicle)
-        letter = (f"Reply to MOV-07: defect '{b.defect}'. Valid tax invoice on file; tax fully paid. "
+        invoice = "A matching tax invoice is available." if b.valid_invoice_on_file else "A matching tax invoice is unavailable."
+        letter = (f"Reply to MOV-07: defect '{b.defect}'. {invoice} "
                   + ("Relief sought under CBIC Circular No. 64/38/2018-GST: penalty limited to Rs 1,000 under Section 125."
                      if v.circular_64_38_applies else "Circular 64/38/2018-GST is NOT cited: " + v.reason + "."))
         return {"circular_64_38_applies": v.circular_64_38_applies, "penalty": v.penalty, "basis": v.basis,

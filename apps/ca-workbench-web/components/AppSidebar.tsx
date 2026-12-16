@@ -25,7 +25,7 @@ const GROUP_ICONS: Record<GroupId, () => ReactNode> = {
 };
 const ICONS: Record<NavId, () => ReactNode> = {
   gstRuleUpdates: BellIcon,
-  clients: DashboardIcon, importData: UploadIcon, gstr2bMatch: MatchIcon, deadlines: CalendarIcon, notices: BellIcon, msmePayments: ClockIcon, vendorRisk: VendorIcon, cashForecast: TrendIcon, discounting: PercentIcon, loanReadiness: ScaleIcon, schemes: StampIcon, filingGuide: FileIcon, gstCredit: PercentIcon, gstTrade: UploadIcon,
+  clients: DashboardIcon, importData: UploadIcon, gstr2bMatch: MatchIcon, deadlines: CalendarIcon, notices: BellIcon, msmePayments: ClockIcon, vendorRisk: VendorIcon, cashForecast: TrendIcon, discounting: PercentIcon, loanReadiness: ScaleIcon, schemes: StampIcon, filingGuide: FileIcon, gstCredit: PercentIcon, gstTrade: UploadIcon, ewb: FileIcon,
   notebook: BooksIcon, summary: PieIcon, statements: FileIcon, ledgers: ScaleIcon, journal: ListIcon, checks: CheckIcon, myBooks: ArchiveIcon,
   tallyEntry: TallyIcon, bankImport: BankIcon, approvals: StampIcon, tallySetup: SlidersIcon, connection: PlugIcon,
   owner: OwnerIcon, impact: ImpactIcon, auditTrail: HistoryIcon,

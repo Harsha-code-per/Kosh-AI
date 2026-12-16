@@ -24,7 +24,8 @@ test("exactly one destination is current on every route, including trailing slas
 test("every destination appears once and groups are found from the path", () => {
   const hrefs = NAV_GROUPS.flatMap(group => group.items.map(item => item.href));
   assert.equal(new Set(hrefs).size, hrefs.length);
-  assert.equal(hrefs.length, 30);
+  assert.equal(hrefs.length, 31);
+  assert.equal(groupOf("/ewb"), "groupCompliance");
   assert.equal(groupOf("/books/journal"), "groupAccounting");
   assert.equal(groupOf("/tally/connection"), "groupTally");
   assert.equal(groupOf("/clients/ca-002"), "groupOverview");

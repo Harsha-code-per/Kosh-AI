@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { useAssistantFacts } from "../lib/assistantContext";
+import { useAssistantFacts, useWorkbenchLanguage } from "../lib/assistantContext";
 import { clientFacts } from "../lib/assistantFacts";
 import type { Client } from "../lib/mock";
 import { formatMoney } from "../lib/money";
@@ -18,6 +18,7 @@ import { statusLabels } from "./StatusChip";
 const LEVEL: Record<Level, string> = { ok: "✓ Clear", warn: "! Fix before filing", notice: "✕ Would bring a notice" };
 
 export function ClientDetail({ client }: { client: Client }) {
+  const { lang } = useWorkbenchLanguage();
   const t = WORKBENCH.en;
   const [message, setMessage] = useState("");
   const [verification, setVerification] = useState<Awaited<ReturnType<typeof verifyReconciliation>>>();
@@ -52,6 +53,7 @@ export function ClientDetail({ client }: { client: Client }) {
     <p className="live-status" role="status" aria-live="polite">{message}</p>
     <section className="summary" aria-label="Client summary"><div className="tile"><span>Net GST payable</span><strong className="amount">{formatMoney(client.netGstPayablePaise)}</strong><small>Illustrative liability</small></div><div className="tile"><span>Reporting period</span><strong className="amount">{client.period}</strong><small>{client.filing} · Due {client.deadline}</small></div><div className="tile"><span>Open exceptions</span><strong>{client.exceptions}</strong><small>{client.pendingVendor2b} missing vendor 2B records</small></div><div className="tile"><span>Readiness</span><strong className="amount">{client.readyToFile ? "✓ Ready" : "! Review needed"}</strong><small>Clients approve and file themselves</small></div></section>
     <div className="toolbar">
+      <Link className="client-link" href={`/clients/${client.id}/ewb`}>{WORKBENCH[lang].ewb}</Link>
       <button type="button" className="primary" disabled={verifying} onClick={verify}>{t.verifyWithServer}</button>
       <p role="status">{verifying ? t.verifying : verification && "error" in verification ? t[verification.error] : result ? t.checkedDemoData : t.generatedDemoData}</p>
     </div>

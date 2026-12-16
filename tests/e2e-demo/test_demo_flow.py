@@ -2,10 +2,12 @@
 import hashlib
 import hmac
 import json
+from datetime import datetime
 
 import pytest
 from fastapi.testclient import TestClient
 from taxsetu_api import auth
+from taxsetu_api import main as api_main
 from taxsetu_api.main import create_app
 from taxsetu_engine import gst
 
@@ -252,6 +254,32 @@ def test_demo_mov07_72k_to_1k(client):
     assert r["circular_64_38_applies"] and r["penalty"] == "1000" and "64/38/2018-GST" in r["draft_reply"]
     r = client.post("/api/v1/ewb/generate-or-defend", headers=hdr("CLERK"), json={**body, "valid_invoice_on_file": False}).json()
     assert not r["circular_64_38_applies"] and r["penalty"] == "72000.00" and "NOT cited" in r["draft_reply"]
+    assert "A matching tax invoice is unavailable." in r["draft_reply"]
+    assert "tax fully paid" not in r["draft_reply"]
+
+
+@pytest.mark.parametrize("interstate", [True, False])
+@pytest.mark.parametrize("value,required", [("49999.99", False), ("50000", False), ("50000.01", True)])
+def test_ewb_requirement_check_returns_only_the_engine_decision(client, interstate, value, required):
+    response = client.post(EWB, headers=hdr(), json={
+        "mode": "CHECK_EWB", "consignment_value": value, "interstate": interstate})
+    assert response.status_code == 200
+    assert response.json() == {"required": required}
+
+
+@pytest.mark.parametrize("distance,expiry_day", [("0", 17), ("200", 17), ("200.0001", 18), ("400", 18), ("400.0001", 19)])
+def test_ewb_validity_uses_distance_and_ends_at_midnight_in_india(client, monkeypatch, distance, expiry_day):
+    class FixedDatetime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2026, 12, 16, 10, tzinfo=tz)
+
+    monkeypatch.setattr(api_main, "datetime", FixedDatetime)
+    response = client.post(EWB, headers=hdr(), json={**EWB_BODY, "distance_km": distance})
+    assert response.status_code == 200
+    result = response.json()
+    assert result["required"] and result["status"] == "DRAFT_STAGED"
+    assert result["valid_until"] == f"2026-12-{expiry_day}T23:59:59+05:30"
 
 
 def test_ewb_generation_is_staged_not_filed(client):
