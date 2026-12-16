@@ -170,3 +170,15 @@ body:has(.kw){background:#F4EEE1;color:#1D2421}
 .kw-calc p{margin:0;font-size:1.125rem;font-weight:600}
 @media (max-width:56.25em){.kw-plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:30em){.kw-plans{grid-template-columns:minmax(0,1fr)}}
+/* Why this price: one bar, running cost then what is left; legend carries the words and figures. */
+.kw-cost{margin:1.5rem 0 0;padding:1.25rem 0 0;border-top:1px solid var(--line)}
+.kw-cost h3{margin:0 0 0.75rem;font-size:1rem}
+.kw-calc .kw-cost p{font-size:0.9375rem;font-weight:400;margin:0.75rem 0 0;max-width:65ch}
+.kw-cost-bar{display:flex;gap:2px;height:0.875rem}
+.kw-cost-bar span{border-radius:4px}
+.kw-cost-run{background:var(--muted)}
+.kw-cost-left{flex:1;background:var(--success)}
+.kw-cost-legend{list-style:none;display:flex;flex-wrap:wrap;gap:0.5rem 1.5rem;margin:0.625rem 0 0;padding:0;font-size:0.875rem}
+.kw-cost-legend li{display:flex;align-items:center;gap:0.5rem}
+.kw-cost-legend span{display:inline-block;width:0.75rem;height:0.75rem;border-radius:3px}
+.kw-earn{margin:1.5rem 0 0;font-weight:650;max-width:65ch}

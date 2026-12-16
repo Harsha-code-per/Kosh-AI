@@ -1,25 +1,68 @@
-# Business case (hypotheses to test in the pilot)
+# Business case
 
-Kosh AI is a prototype. Nothing below is traction or revenue. Prices are hypotheses that the pilot ([PILOT_PLAN.md](PILOT_PLAN.md)) tests by asking owners and CAs to choose between them. Competitor prices were checked on 2 Dec 2026 from vendor pages and review sites; several sources disagree, so the ranges are shown with the source, and they should be re-checked on the vendor's own page before they go on a slide.
+Kosh AI is a prototype. Nothing below is traction or revenue. Prices are set from published costs (below); the pilot ([PILOT_PLAN.md](PILOT_PLAN.md)) checks the usage assumptions and whether CAs choose them. Competitor prices were checked on 2 Dec 2026 from vendor pages and review sites; several sources disagree, so the ranges are shown with the source, and they should be re-checked on the vendor's own page before they go on a slide.
 
 ## Who pays
 
 | User | What they get | Who pays |
 |---|---|---|
 | Shop owner (micro-enterprise) | Photograph a bill, approve it in their language, hear what is due | Free. The owner is how data gets in, not the buyer. |
-| CA or accounting firm | One exception queue across clients, 2B reconciliation, bill drafts that arrive already checked, Tally posting with approval | **Pays per active client per month** |
+| CA or accounting firm | One exception queue across clients, 2B reconciliation, bill drafts that arrive already checked, Tally posting with approval | **Pays a plan by number of clients** |
 
 Why the CA: the CA already does this work for many micro-businesses, already bills them, and feels the cost of chasing bills and suppliers. One CA brings 30 to 200 owners. Selling to owners one by one is slow and expensive.
 
-## Pricing hypotheses (to test, not decided)
+## Pricing, and why it is not a guess
 
-| Option | Price | For a CA with 50 active clients |
+Prices are on the landing page (`lib/pricing.ts`). The cost model behind them is code (`lib/costs.ts`), and `lib/costs.test.ts` fails if a paid plan stops covering its running cost with at least 35% left, if an extra client costs more than it pays, or if the 2B add-on stops covering the GSP. Change a rate below and the tests say whether the price still works.
+
+| Plan | Price (before 18% GST) | Per client at full load |
 |---|---|---|
-| A | ₹49 per active client per month | ₹2,450 a month |
-| B | ₹99 per active client per month | ₹4,950 a month |
-| C | ₹2,999 a month flat, up to 50 clients | ₹2,999 a month |
+| Business owner | Free | n/a. Their CA's plan covers them. |
+| CA Starter | Free, up to 5 clients | We pay about ₹66 a month per free CA, as the cost of a CA trying Kosh |
+| Practice | ₹999 a month (₹9,990 a year), up to 30 clients | ₹33 |
+| Firm | ₹2,499 a month, up to 100 clients, then ₹25 each | ₹25 |
+| Automatic 2B fetch (add-on) | ₹99 per client a month | Optional. Without it, the CA downloads 2B from the GST portal (free) and drops the file in. |
 
-"Active" means at least one bill or reconciliation that month, so a CA pays nothing for dormant clients. The pilot asks each CA and owner which option they would choose (the `price_choice` column in the measurement sheet). Report the choices as counts.
+### What one client costs us a month (heavy use on purpose)
+
+Assumed usage per client a month: 30 WhatsApp messages from Kosh, 60 bill photos read by hosted AI, 30 questions to the assistant, photos kept for 72 months.
+
+| Line | Rate (source) | ₹ a month |
+|---|---|---|
+| WhatsApp | Utility message to an Indian number ₹0.115 + 18% GST. Messages the owner sends, and our replies within 24 hours, are free. ([Meta pricing](https://developers.facebook.com/docs/whatsapp/pricing), [Interakt summary of the INR card](https://www.interakt.shop/whatsapp-business-api/whatsapp-business-api-pricing/)) | 4.07 |
+| AI | Claude Haiku 5.5: $0.10 per million input tokens, $0.50 per million output ([Anthropic pricing](https://platform.claude.com/docs/en/about-claude/pricing)). About 1,600 tokens in and 400 out per bill; 6,000 in and 600 out per question. By default the small on-server model reads bills at no per-call cost, so this is the worst case. | 4.37 |
+| Storage | Object storage about $0.025 per GB-month (assumption). 0.5 MB a photo, kept 72 months as CGST Act s.36 asks, at steady state. | 4.75 |
+| **Per client** | | **13.19** |
+
+Per paying CA, we also count **support, ₹150 a month** (assumption: one support person at ₹30,000 a month for 200 CA accounts) and the **payment gateway fee, 2% + GST** (assumption, typical Indian gateway rate).
+
+Fixed a month: hosting about $79 (web host $20, Postgres $25, API server $24, backups and monitoring $10; [Vercel Pro](https://vercel.com/pricing), [Supabase Pro](https://neon.com/guides/neon-launch-plan-vs-supabase-pro-plan)) = ₹7,110, at ₹90 to the dollar. The team: ₹2,00,000 a month (assumption: three people).
+
+### What a CA pays against what it costs us (from `economics()`)
+
+| CA size | Pays | Costs us | Left | Share left |
+|---|---|---|---|---|
+| 5 clients (Starter) | ₹0 | ₹66 | −₹66 | n/a |
+| 20 clients (Practice) | ₹999 | ₹437 | ₹562 | 56% |
+| 30 clients (Practice, full) | ₹999 | ₹569 | ₹430 | 43% |
+| 100 clients (Firm, full) | ₹2,499 | ₹1,528 | ₹971 | 39% |
+| 150 clients (Firm) | ₹3,749 | ₹2,217 | ₹1,532 | 41% |
+
+**Break-even:** hosting plus the team (₹2,07,110 a month) is covered by about **370 Practice CAs with 20 clients each**, or about **215 Firm CAs with 100**. India has about 1.55 to 1.6 lakh CAs in practice ([ICAI annual report 2024-25, via JurisHour](https://www.jurishour.in/?p=1448116); [Careers360](https://finance.careers360.com/articles/icai-student-and-member-report-2025)), so break-even is about 0.25% of them. There are about 1.5 crore active GST taxpayers ([iPleaders, secondary](https://blog.ipleaders.in/did-gst-create-a-lot-of-new-jobs-in-tax-and-compliance-sector/)).
+
+### Why 2B fetch is an add-on
+
+Fetching 2B and filing through a GST Suvidha Provider costs about ₹60 + GST per GSTIN a month ([SahiGST estimate](https://sahigst.freshdesk.com/support/solutions/articles/31000131736-understanding-gsp-charges)); another provider charges ₹5 a call ([GSTZen](https://gstzen.in/pricing-tax-practitioner)). That is ₹71 per client, more than a Practice CA pays per client. Putting it in every plan would mean either a loss or a price the mentor review already called too high. So the plans use the free 2B download from the portal, and automatic fetch is ₹99 per client for CAs who want it (GSTBrew charges ₹199 per GSTIN for its plan: [GSTBrew](https://gstbrew-staging.pages.dev/pricing)).
+
+### Is it worth it to the CA?
+
+CAs charge a small business about ₹500 to ₹2,500 a month for GSTR-1 and GSTR-3B, more with reconciliation ([IndiaFilings](https://www.indiafilings.com/gst-return-filing/charges), [Patron Accounting](https://www.patronaccounting.com/blog/ca-charges-for-monthly-accounting-india), [TaxGarden](https://taxgarden.in/blog/gst-filing-cost-small-business-india-2026)). Kosh costs a full Practice CA ₹33 per client, which is 1.3% to 6.6% of that fee. CA-side tools cost ₹1,499 a month (GST Copilot) and about ₹20,000 a year (Suvit); see below.
+
+### "What are you trying to get out of it?"
+
+We earn from CA subscriptions, and only from them. The owner never pays, there are no ads, and we never sell taxpayer data. The CA pays because Kosh does the work that eats their month: chasing bills, matching 2B, catching notice-triggering gaps before filing. The owner gets it free because the owner is how the bills get in on time. Each plan keeps 39% to 56% after running costs, and that pays the people who build and run Kosh. At about 370 paying CAs, Kosh pays for itself.
+
+**Still assumptions, to be checked in the pilot:** the usage figures, the support load per CA, the storage rate, the payment gateway rate, the dollar rate, the team cost, and whether CAs choose these plans ([PILOT_PLAN.md](PILOT_PLAN.md), `price_choice`).
 
 ## Competitors
 
